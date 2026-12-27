@@ -1,0 +1,22 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {policy}=require('./fixtures/rate-formulas.cjs');
+test('Exact schedule preview traces the matching tier and final rounding',async()=>{
+ const {rateExample}=await import('../gui/web/domain.mjs');
+ const {rate}=policy();
+ const example=(v,mode='halfEven',p=20,s=2)=>rateExample(rate,v,mode,p,s);
+ assert.deepEqual(example('10.10'),{minimum:"0",bps:500,exact:"0.505",result:"0.50"});
+ assert.equal(example('10.10','halfUp').result,'0.51');
+ assert.equal(example('20.00').result,'1.50');
+ assert.equal(example('9007199254740993.00').result,'675539944105574.48');
+ assert.equal(example('19.99','truncate').result,'0.99');
+ assert.throws(()=>example('10.10','exact'),/round/i);
+ assert.throws(()=>example('25000','halfEven',3),/precision/i);
+ for(const value of ['-1','2e7','',' ','1/2'])assert.throws(()=>example(value));
+ rate.origin='external';
+ assert.throws(()=>example('20'),/authority/i);
+ Object.assign(rate,{authority:'Example Council',reference:'Example-001'});
+ assert.equal(example('20').result,'1.50');
+ rate.origin='fictional';
+ assert.throws(()=>example('20'));
+});

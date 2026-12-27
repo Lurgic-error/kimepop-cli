@@ -1,0 +1,54 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path"),
+  fs = require("node:fs");
+const setup = require("./workspace-fixture.cjs");
+test("associate explicitly selected service roots once without touching their source", async (t) => {
+  const ws = require("../gui/service-workspace");
+  assert.equal(typeof ws.associate, "function");
+  const { root } = await setup(t);
+  const manifest = path.join(root, "services.json");
+  const before = fs.readFileSync(manifest);
+  const entries = JSON.parse(before).services.map((s) => s.name + "=" + s.port);
+  const revision = ws(root).read().revision;
+  assert.throws(() => ws.associate(root, entries));
+  fs.unlinkSync(manifest);
+  assert.throws(() => ws.associate(root, ["../bad=1"]));
+  assert.throws(() => ws.associate(root, [entries[0], entries[0]]));
+  const plan = ws.associate(root, entries);
+  assert.ok(!fs.existsSync(manifest));
+  assert.throws(() => ws.associate(root, entries, "stale"));
+  assert.equal(fs.existsSync(manifest), false);
+  ws.associate(root, entries, plan.revision);
+  assert.deepEqual(JSON.parse(fs.readFileSync(manifest)), JSON.parse(before));
+  assert.equal(ws(root).read().revision, revision);
+  assert.throws(() => ws.associate(root, entries, plan.revision));
+});
+
+test("folder receipts bind the selected root, proposed names and reviewed source", async (t) => {
+  const ws = await require("./workspace-fixture.cjs")(t);
+  const file = path.join(ws.root, "services.json");
+  const before = fs.readFileSync(file);
+  const call = (data, code = 200) => ws.request("/associate", data, code, "");
+  await call({ action: "select" }, 422);
+  await call({ action: "select", path: ws.root }, 422);
+  assert.deepEqual(fs.readFileSync(file), before);
+  fs.unlinkSync(file);
+  const { ticket, names } = await call({ action: "select" });
+  assert.deepEqual(names, ["catalog", "vendors"]);
+  await call({ action: "preview", ticket, assignments: ["other=3000"] }, 422);
+  const review = () => call({ action: "preview", ticket, assignments: ["catalog=3000", "vendors=3001"] });
+  const { revision } = await review();
+  const apply = () => call({ action: "apply", ticket, revision }, 422);
+  const hook = path.join(ws.root, "services/catalog/internal/modules/product/hooks.go");
+  fs.appendFileSync(hook, "\n// concurrent change\n");
+  await apply();
+  assert.equal(fs.existsSync(file), false);
+  await review();
+  await apply();
+  const children = path.join(ws.root, "services");
+  fs.renameSync(children, children + "-original");
+  fs.mkdirSync(children);
+  await call({ action: "preview", ticket, assignments: ["catalog=3000", "vendors=3001"] }, 422);
+  assert.equal(fs.existsSync(file), false);
+});

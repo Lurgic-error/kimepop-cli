@@ -1,0 +1,64 @@
+package application
+
+import (
+ "encoding/json"
+ "slices"
+ "testing"
+ "testing/quick"
+ "github.com/Lurgic-error/kimepop-cli/internal/schema"
+)
+
+func generatedModels(t *testing.T)[]schema.Module{
+ var models []schema.Module
+ if err:=json.Unmarshal([]byte({{MODELS}}),&models);err!=nil{t.Fatal(err)}
+ return models
+}
+
+func TestGeneratedAccess(t *testing.T){
+ auth:=Auth{}
+ if auth.Allows(nil,[]string{"*"},""){t.Fatal("blank permission accepted")}
+ for _,model:=range generatedModels(t){
+ m:=Module{Module:model}
+ for _,route:=range m.Routes{
+ if auth.Allows(nil,nil,route.Permission){t.Fatal("ungranted",m.Key,route.Action)}
+ if route.Permission!=""&&!auth.Allows(nil,[]string{route.Permission},route.Permission){t.Fatal("exact permission denied",m.Key,route.Action)}
+ }
+ for name,field:=range m.Fields{
+ // Internal controls client writes. Only sensitive declarations are
+ // subject to the independent assertion about response visibility.
+ if field.Internal&&!field.Locked(){t.Fatal("unlocked internal field",m.Key,name)}
+ credential:=m.IAM&&slices.Contains([]string{"password","passwordHash","refreshTokenHash","credentialRevision"},name)
+ if !field.Protected()&&!field.InputOnly&&!credential&&!(m.PrivacySubject!=""&&field.Internal){continue}
+ row:=Record{name:"restricted-synthetic"}
+ if _,found:=public(m,row,false)[name];found{t.Fatal("public field",m.Key,name)}
+ if presentation(m,row,false,nil)[name]==row[name]{t.Fatal("ungranted field",m.Key,name)}
+ if field.ReadPermission!=""&&field.Visible(row)&&presentation(m,row,false,[]string{field.ReadPermission})[name]!=row[name]{t.Fatal("missing granted field",m.Key,name)}
+ }
+ }
+}
+func TestGeneratedWorkflow(t *testing.T){
+ for _,model:=range generatedModels(t){
+ m:=Module{Module:model}
+ for _,from:=range m.Statuses{
+ for _,to:=range m.Statuses{
+ row:=Record{"status":from}
+ expected:=from==to||m.Transitions==nil||slices.Contains(m.Transitions[from],to)
+ err:=transition(m,row,to)
+ if (err==nil)!=expected||err==nil&&row["status"]!=to||err!=nil&&row["status"]!=from{t.Fatal(m.Key,from,to,err)}
+ }
+ }
+ }
+}
+func TestTagProperties(t *testing.T){
+ if err:=quick.Check(func(a,b string)bool{
+ x,y:=Record{"a":a,"b":b},Record{"b":b,"a":a}
+ return Tag(x)!=""&&Tag(x)==Tag(y)&&Matches(Tag(x),Tag(y),false)&&!Matches("W/"+Tag(x),Tag(y),false)
+ },nil);err!=nil{t.Fatal(err)}
+}
+func FuzzStrictJSON(f *testing.F){
+ f.Add([]byte(`{"a":1}`));f.Add([]byte(`{"a":1,"a":2}`))
+ f.Fuzz(func(t *testing.T,raw []byte){
+ if len(raw)>65536{return}
+ if schema.CheckJSON(raw)==nil&&(!json.Valid(raw)||schema.CheckJSON(append(raw,' ','0'))==nil){t.Fatal("ambiguous JSON accepted")}
+ })
+}

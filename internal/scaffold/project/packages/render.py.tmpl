@@ -1,0 +1,39 @@
+"""Offline, single workload rendering. Does not contact a cluster."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+def render(workspace, environment, target, image):
+    if not re.fullmatch(r"[a-z][a-z0-9-]{0,62}", target):
+        raise ValueError("invalid workload")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]*(?::[0-9]+)?/(?:[a-z0-9][a-z0-9._-]*/)*[a-z0-9][a-z0-9._-]*@sha256:[0-9a-f]{64}", image):
+        raise ValueError("a pinned image is required")
+    base = workspace / "deploy"
+    overlay = base / "environments" / environment / target
+    files = json.loads((workspace / "release.json").read_bytes())["files"]
+    if str((overlay / "kustomization.yaml").relative_to(workspace)) not in files:
+        raise ValueError("unregistered workload")
+    for name, digest in files.items():
+        if name.startswith(("deploy/services/", "deploy/environments/")):
+            path = workspace / name
+            if path.resolve() != path or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                raise ValueError("deployment inventory drift")
+    yaml = subprocess.check_output(["kubectl", "kustomize", str(overlay)], text=True, timeout=60)
+    placeholder = "image: registry.invalid/" + target + ":unreviewed"
+    if yaml.count(placeholder) != 1:
+        raise ValueError("unexpected image count")
+    return yaml.replace(placeholder, "image: " + image)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("environment", choices=["development", "testing", "production", "recovery"])
+    parser.add_argument("workload")
+    parser.add_argument("image")
+    args = parser.parse_args()
+    sys.stdout.write(render(Path(__file__).resolve().parents[1], args.environment, args.workload, args.image))

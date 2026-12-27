@@ -1,0 +1,96 @@
+.field-catalog .adm-table td .adm-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.field-catalog .adm-table td strong {
+  font-weight: 600;
+}
+.field-catalog .adm-table td code {
+  white-space: normal;
+  display: block;
+  text-align: left;
+}
+.field-catalog .adm-table td:last-child .adm-actions > button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+.field-catalog .adm-table thead th button {
+  white-space: nowrap;
+}
+.field-catalog .adm-table thead {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+@container (width > 42rem) {
+  .field-catalog .adm-table td:first-child {
+    min-width: 8rem;
+  }
+  .field-catalog.catalog-numbering .adm-table td:nth-child(2) {
+    min-width: 7rem;
+  }
+  .field-catalog .adm-table td:last-child {
+    width: 1%;
+    min-width: 10rem;
+  }
+  .field-catalog .adm-table td:last-child .adm-actions > button {
+    min-width: max-content;
+  }
+}
+@container (width > 60rem) {
+  .field-catalog .adm-table td:last-child .adm-actions {
+    flex-wrap: nowrap;
+  }
+}
+@container (max-width: 42rem) {
+  .field-catalog .adm-table :is(table, tbody) {
+    display: block;
+  }
+  .field-catalog .adm-table thead,
+  .field-catalog .adm-table tr {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .field-catalog .adm-table thead th:not(:has(button)) {
+    display: none;
+  }
+  .field-catalog .adm-table tbody tr {
+    flex-direction: row;
+    box-shadow: inset 0 1px var(--line);
+    padding: 14px;
+    gap: 12px;
+  }
+  .field-catalog .adm-table tbody td {
+    display: flex;
+    flex: 1 1 8rem;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 100%;
+    box-shadow: none;
+    padding: 0;
+  }
+  .field-catalog .adm-table tbody td:first-child,
+  .field-catalog .adm-table tbody td:last-child {
+    flex-basis: 100%;
+  }
+  .field-catalog .adm-table tbody td::before {
+    display: block;
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .field-catalog .adm-table thead tr {
+    flex: 1;
+    flex-wrap: wrap;
+    background: var(--bg);
+  }
+  .field-catalog .adm-table thead tr th {
+    display: flex;
+    align-items: center;
+    flex: 1 1 5rem;
+    min-width: fit-content;
+    justify-content: center;
+    padding-inline: 6px;
+  }
+}

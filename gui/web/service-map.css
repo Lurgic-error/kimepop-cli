@@ -1,0 +1,314 @@
+/* Contract editor and delivery details share the builder's controls. */
+dialog.link-studio {
+  margin:0 0 0 auto;
+  padding:0;
+  width:min(44rem,100%);
+  max-width:100%;
+  height:100dvh;
+  max-height:100dvh;
+  border-radius:0;
+  overflow-wrap:anywhere;
+  container-type:inline-size;
+}
+dialog.link-studio[open],.link-studio>form {
+  display:flex;
+  flex-flow:column nowrap;
+  min-height:0;
+}
+.link-studio>form {flex:1;min-width:0}
+.link-studio header,.link-studio footer {
+  flex:none; gap:0.625rem; margin:0; display:flex; flex-wrap:wrap;
+  align-items:center; padding:1rem 1.375rem; justify-content:space-between;
+}
+.link-studio header h2{flex:1}
+.link-studio .body {flex:1; min-height:0; overflow:auto; padding:1.375rem; gap:1rem}
+.link-studio .body>* {flex:none}
+.link-studio p, .link-studio h3 {margin:0;line-height:1.5}
+.link-studio .link-note,.link-value small{font-size:.875rem; color:var(--muted);font-weight:450}
+.link-studio .link-page,.link-section,.link-value {display:flex;flex-direction:column;gap:1rem;min-width:0}
+.link-value {gap:0.25rem; font-variant-numeric:tabular-nums}
+.link-value strong {font-weight:600; font-size:.93rem}
+.link-row,.link-actions{display:flex;gap:0.875rem;flex-wrap:wrap;align-items:center;min-width:0}
+.link-row>.control,.link-row>.link-value{flex:1 1 14rem;min-width:0}
+.link-row:has(.control){align-items:flex-end}
+.link-row:has(.link-value){align-items:flex-start}
+.link-row>strong{flex:auto;min-width:0}
+.link-group{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--outline);border-radius:12px;overflow:clip}
+.link-group>*{margin:0;background:var(--surface);border-radius:0;padding:.875rem 1rem}
+.link-section{gap:.75rem}
+.link-chip{display:inline-flex;align-self:center;align-items:center;border-radius:1rem;background:var(--tint);color:var(--ink);font-size:.825rem;font-weight:600;line-height:1.5;min-height:1.625rem;padding:.2rem .625rem}
+.link-chip.enabled{background:var(--lavender);color:var(--purple)}
+.link-studio footer {justify-content:flex-end}
+.link-studio footer button:first-child{margin-inline-end:auto}
+.link-studio button:not(.icon),.link-studio input:not([type=checkbox]){
+ height:auto;min-height:2.75rem;max-width:100%;min-width:0;white-space:normal;
+}
+.link-studio :is(.control button,.control input:not([type=checkbox])) {width:100%;height:2.75rem}
+.link-studio button span {min-width:0;overflow-wrap:anywhere}
+.link-studio .picker span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+/* A standalone selection has no adjacent input to align with. Show both
+   statuses even when a long transition needs more than one line. */
+.link-studio>.body>.link-section>.control>.picker {height:auto;padding-block:.25rem}
+.link-studio>.body>.link-section>.control>.picker .choice {white-space:normal;overflow:visible}
+.link-studio .link-actions button{flex:1 1 8.25rem}
+.link-studio .trace-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));grid-auto-rows:1fr;align-items:stretch}
+.link-studio .trace-actions button[aria-busy=true]{cursor:progress}
+.link-studio .receiver-result:not(:empty){padding:.75rem;background:var(--hover);border-radius:8px}
+.link-studio .link-diagnostics{padding:0.875rem 1rem;border-radius:12px;background:var(--hover)}
+.link-studio .link-diagnostics>summary{display:flex;list-style:none;cursor:pointer;align-items:center;justify-content:space-between;font-weight:600}
+.link-studio .link-diagnostics>summary::-webkit-details-marker{display:none}
+.link-studio .link-diagnostics[open]>summary svg{transform:rotate(180deg)}
+.link-studio .link-diagnostics>*+*{margin-top:0.75rem}
+.link-studio .delivery-open {scroll-margin-block:max(6px,.5rem)}
+.delivery-row {font-variant-numeric:tabular-nums;gap:.625rem}
+.delivery-id {display:flex;align-items:center;gap:.5rem}
+.delivery-id .link-value {flex:1}
+.delivery-id code {font:.8125rem/1.5 var(--mono);overflow-wrap:anywhere}
+.delivery-id button.icon {flex:none}
+.link-studio pre,.link-studio textarea{font:.9rem/1.55 var(--mono);padding:1rem;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;background:var(--bg);color:var(--ink);border-radius:8px}
+.link-studio [role="alert"]:empty{display:none}
+.link-studio .link-section:empty{display:none}
+.link-confirm .link-group,.link-confirm .body{overflow-wrap:anywhere}
+.link-confirm .link-group{flex-shrink:0}
+.link-confirm footer{flex-wrap:wrap}
+dialog.openapi-review {
+  width:min(34rem,calc(100% - 24px));
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+  overflow-wrap:anywhere;
+  container-type:inline-size;
+}
+.openapi-review .body>*:empty:not(input),.openapi-review .openapi-fields:empty{display:none}
+.openapi-preview,.openapi-fields{display:flex;flex-flow:column;gap:1rem;min-width:0}
+.openapi-selection .link-row{flex-wrap:nowrap;align-items:center}
+.openapi-selection .icon{flex:none}
+.openapi-review footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.openapi-review .control{min-width:0}
+.openapi-review header h2{min-width:0}
+@container (width < 31rem){
+  .openapi-review .contract-download{display:grid;align-items:stretch;grid-auto-rows:1fr;grid-template-columns:minmax(0,1fr)}
+  .contract-download button{min-height:44px;height:auto;white-space:normal}
+  .contract-download .download-verb{display:none}
+}
+@container (width < 22rem){
+  .openapi-review :is(header,.body,footer){padding:12px}
+  .openapi-review footer>button{flex:1 1 100%;min-height:44px;height:auto;white-space:normal}
+  .openapi-review .link-group>*{padding:12px}
+}
+.link-studio .control:has([aria-invalid=true]) {color:var(--error)}
+@container(max-width:34rem){
+ .link-studio .body,.link-studio header,.link-studio footer {padding:.875rem;gap:.75rem}
+ .link-studio .link-group>* {padding:.75rem}
+ .link-studio .link-row > .control {flex-basis:100%}
+ .link-studio footer {justify-content:stretch}
+ .link-studio footer button {flex:1 1 auto}
+}
+@container(max-width:22rem){
+ .link-studio:has(>.body>.link-section>.control>.picker)>:is(.body,header),
+ .link-studio>.body>.link-section .link-group>*{padding:12px}
+ .link-studio>.body>.link-section .link-actions button:not(.icon){flex-basis:100%;text-wrap:balance}
+ .link-studio>.body>.link-section .link-actions button:not(.icon)>svg{display:none}
+ .delivery-activity :is(.body,header,footer){padding:12px}
+ .delivery-activity .link-group>*{padding:12px}
+ .delivery-activity .link-diagnostics{padding:0;background:transparent}
+ .delivery-activity .link-diagnostics>summary{padding:10px 12px;border-radius:8px;background:var(--hover)}
+ .delivery-activity .receiver-result:not(:empty){padding:10px}
+ .delivery-activity .trace-actions{gap:10px}
+ .delivery-activity .trace-actions svg{display:none}
+}
+@media(max-height:35rem),(max-width:390px) {
+ dialog.link-studio[open]{overflow:auto;display:block}
+ .link-studio>form{display:block}
+ .link-studio footer{flex-wrap:wrap}
+}
+@media(forced-colors:active){
+ dialog:is(.delivery-activity,.link-studio:has(>.body>.link-section>.control>.picker)) {background:CanvasText;forced-color-adjust:none}
+ dialog:is(.delivery-activity,.link-studio:has(>.body>.link-section>.control>.picker))>* {background:Canvas;forced-color-adjust:auto}
+ .link-studio:has(>.body>.link-section>.control>.picker)>.body {margin-block-start:1px}
+ dialog.delivery-activity>.body {margin-block:1px}
+ .link-group{background:CanvasText}
+ .link-group>*{background:Canvas}
+ .link-chip{border:1px solid CanvasText}
+}
+
+.link-studio .contract-findings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  background: var(--line);
+  list-style: none;
+}
+.link-studio .contract-findings li {
+  padding: .625rem 1rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.link-studio .contract-findings .finding-route {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  padding:.25rem .5rem .25rem 1rem;
+}
+.finding-route span {min-width:0}
+.finding-route button {flex:none}
+.link-studio .link-diagnostics .link-diagnostics {
+  background: var(--surface);
+}
+/* A reopened child disclosure must stay out of the focus order while
+   the containing dependency review is collapsed, including in WebKit. */
+.integration-list .link-diagnostics:not([open]) > :not(summary) { display:none }
+@container (max-width:22rem) {
+  .integration-list :is(header,.body,.link-group>*) { padding:12px }
+  .integration-list .link-diagnostics { padding:0; background:transparent }
+  .integration-list .link-diagnostics>summary {
+    padding:10px 12px;
+    border-radius:8px;
+    gap:8px;
+    background:var(--hover);
+  }
+  .integration-list .link-diagnostics>summary svg { flex:none }
+  .integration-list .link-group>.contract-findings { padding:0 }
+  .integration-list .contract-findings li { padding:8px 12px }
+  .integration-list .contract-findings .finding-route { padding:6px 6px 6px 12px; gap:6px }
+  .integration-list .link-actions {gap:10px}
+  .integration-list .link-actions button:not(.icon) {flex-basis:100%}
+  .integration-list .link-actions button svg { display:none }
+}
+@media (forced-colors:active) {
+  .integration-list .link-group,.integration-list .contract-findings {
+    forced-color-adjust:none;
+    background:CanvasText;
+  }
+  .integration-list .link-group>*,.integration-list .contract-findings li {
+    forced-color-adjust:auto;
+    background:Canvas;
+  }
+}
+
+/* Read-only saved module graph. Keep the DOT drawer compact and give the
+   diagram the available window without changing the underlying draft. */
+dialog:has(> .project-tool-list):has(~ .source-graph[open]) {visibility:hidden}
+dialog.source-graph[open] {
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  font-variant-numeric:tabular-nums;
+}
+.source-graph.show-map {
+  width:100%;
+  max-width:100%;
+  height:100dvh;
+  max-height:100dvh;
+  margin:0;
+  border-radius:0;
+}
+.source-graph > :is(header,footer) {
+  flex:none;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px 16px;
+}
+.source-graph > footer button {min-height:44px}
+.source-graph > .body {
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  padding:16px;
+}
+.source-graph > .body > [hidden],.source-graph > .body > [role=status]:empty {display:none}
+.source-graph .graph-options {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.source-graph .graph-options h3 {margin:0;font-size:1rem}
+.source-graph .graph-options p {margin:3px 0 0;color:var(--muted);font-size:.875rem}
+.source-graph .graph-options .delivery-choices {flex:0 1 17rem}
+.source-graph .graph-pass {display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+.source-graph .graph-pass svg {color:var(--purple)}
+.source-graph.show-map > .body {padding:0;gap:0}
+.source-graph.show-map .graph-options {padding:10px 16px;box-shadow:inset 0 -1px var(--line)}
+.source-graph.show-map > .body > [role=status] {padding:8px 16px;background:var(--tint)}
+.source-graph .saved-map:not(.map-full) {flex:1 0 auto;display:flex;flex-direction:column}
+.source-graph .saved-map:not(.map-full) > .map-frame {flex:1 0 min(42dvh,18rem)}
+.source-graph .saved-map:not(.map-full) .map-viewport {position:absolute;inset:0;max-height:none}
+.source-graph .saved-map .map-viewport {
+  background:radial-gradient(var(--outline) .85px, transparent 1px) 0 0/16px 16px,var(--bg);
+  scrollbar-width:thin;
+  overflow-anchor:none;
+}
+.source-graph .map-bar {--map-control:44px}
+.source-graph .map-bar :is(button,input) {min-height:var(--map-control)}
+.source-graph .map-bar > :is(button,input),.source-graph .map-find input {height:var(--map-control)}
+.source-graph .map-bar .icon {width:var(--map-control)}
+.source-graph .map-bar .graph-back svg{transform:rotate(180deg)}
+.source-graph .saved-board {
+  grid-template-columns:repeat(var(--flow-columns),clamp(224px,min(100vw - 48px,18rem),340px));
+  width:max-content;
+  min-width:100%;
+  min-height:100%;
+  gap:42px 68px;
+  padding:24px;
+}
+.source-graph .flow-card > header {
+  flex:none;
+  background:var(--tint);
+  min-height:46px;
+  padding:0 5px 0 12px;
+  gap:8px;
+}
+.source-graph .flow-card strong {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.source-graph .flow-card .flow-body {max-height:17rem;scrollbar-width:thin}
+.source-graph .flow-body button {
+  justify-content:flex-start;
+  text-align:left;
+  height:auto;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  font-size:.9rem;
+  padding:6px 8px;
+}
+.source-graph .flow-body button.plain {color:var(--purple)}
+.source-graph .map-compact .flow-body button {min-height:30px;padding-block:2px}
+@media(max-width:50rem){
+  .source-graph .graph-options .delivery-choices {flex:1 1 15rem}
+  .source-graph .map-find {flex-basis:calc(100% - 48px)}
+  .source-graph .map-bar {gap:4px;padding:8px}
+  .source-graph .map-bar > button {flex:1 0 auto}
+  .source-graph .map-bar > .graph-back {flex:0 0 44px}
+}
+@media(max-width:32rem){
+  .source-graph > :is(header,footer),.source-graph > .body,.source-graph.show-map .graph-options {padding:8px 10px;gap:8px}
+  .source-graph > header h2 {font-size:1rem}
+  .source-graph > footer {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));grid-auto-rows:1fr}
+  .source-graph > footer button {white-space:normal;min-height:44px;min-width:0;font-size:.875rem;padding:4px}
+  .source-graph > footer button:first-child {margin:0}
+  .source-graph .map-bar > [aria-label="Layout tools"] span {display:none}
+  /* Keep the graph and the view switch above the fold at 200% text.
+     The exact source and counts remain readable below the board. */
+  .source-graph.show-map .graph-options {display:contents}
+  .source-graph.show-map .graph-options > :first-child {order:1;padding:10px}
+  .source-graph.show-map .graph-options .delivery-choices {flex:none;margin:8px 10px}
+}
+@media(forced-colors:active){
+  .source-graph .saved-map .map-viewport {background:Canvas}
+  .source-graph :is(header,.map-bar,footer) {position:relative}
+  .source-graph :is(header,.map-bar,footer)::after {
+    content:"";
+    position:absolute;
+    inset:auto 0 0;
+    height:1px;
+    background:CanvasText;
+    pointer-events:none;
+    forced-color-adjust:none;
+  }
+  .source-graph footer::after {inset:0 0 auto}
+}

@@ -1,0 +1,26 @@
+# Supply an immutable image and existing per-service secrets.
+image: ""
+configSecret: ""
+tlsSecret: ""
+enterprise: true
+outboxWorker: false
+metrics: false
+replicas: 2
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 1Gi
+# Optional operational resources. A separate migration image must contain
+# the approved CLI, service specification and immutable migration files.
+scaleMax: 0
+networkPolicy: false
+disruptionBudget: false
+retentionSchedule: ""
+retentionSecret: ""
+retentionToken: ""
+migrationImage: ""
+migrationSecret: ""
+ingressHost: ""
+ingressSecret: ""

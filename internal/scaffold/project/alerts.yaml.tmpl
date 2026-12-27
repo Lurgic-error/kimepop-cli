@@ -1,0 +1,18 @@
+groups:
+  - name: kimepop-service
+    rules:
+      - alert: KimepopServerFailure
+        expr: sum by (job) (rate(kimepop_http_requests_total{class="5xx"}[5m])) / sum by (job) (rate(kimepop_http_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+      - alert: KimepopDeliveryFailed
+        expr: kimepop_outbox_failed > 0
+        for: 2m
+        labels:
+          severity: critical
+      - alert: KimepopSLAOverdue
+        expr: kimepop_sla_overdue > 0
+        for: 10m
+        labels:
+          severity: warning

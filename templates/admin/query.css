@@ -1,0 +1,131 @@
+.query-builder {
+  container-type: inline-size;
+}
+.query-builder .bar {
+  align-items: center;
+}
+.query-builder .actions {
+  flex-basis: 44rem;
+}
+.query-builder .actions,
+.query-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.query-builder .actions > *,
+.query-line > * {
+  flex: 1 1 10rem;
+}
+.query-line,
+.query-builder p {
+  padding: 0.875rem 1rem;
+  margin: 0;
+  box-shadow: 0 -1px var(--line);
+}
+.query-line {
+  align-items: end;
+}
+.query-line > label,
+.choice-field {
+  display: grid;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+.query-match {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 3rem;
+  padding: 0.1875rem;
+  min-height: 44px;
+  background: var(--wash);
+}
+.query-match button {
+  min-height: 0;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background: transparent;
+  padding: 0.25rem;
+}
+.query-match button:focus-visible {
+  outline-offset: -3px;
+}
+#query[inert] :is(.query-groups, [role="status"]) {
+  visibility: hidden;
+}
+.query-builder p {
+  color: var(--muted);
+}
+@container (max-width:66rem) {
+  .query-builder .actions {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .query-line > * {
+    flex-basis: 40%;
+  }
+}
+@container (max-width:35rem) {
+  .query-line > *,
+  .query-builder .actions > * {
+    flex-basis: 100%;
+  }
+}
+.query-line > label {
+  grid-template-columns: minmax(0, 1fr);
+}
+.query-match button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--card);
+  border-color: var(--line);
+}
+#scope .choice-field {
+  flex: 1 1 16rem;
+}
+#scope-note {
+  flex: 2 1 26rem;
+  color: var(--muted);
+}
+#scope button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.query-groups {
+  overflow: auto;
+}
+.query-groups table {
+  table-layout: fixed;
+}
+.query-groups th,
+.query-groups td {
+  min-width: 0;
+}
+
+.query-clause > .query-line:first-child {
+  background: var(--wash);
+  align-items: center;
+}
+.query-builder .actions {
+  align-items: stretch;
+}
+/* Measure the actual translated labels with the same equal-width tracks. */
+.query-match.measure-choices {
+  position: absolute;
+  width: max-content;
+  white-space: nowrap;
+}
+#scope .query-match.measure-choices button {
+  white-space: nowrap;
+}
+@media (forced-colors: active) {
+  .query-match button[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+  .query-match button:focus-visible {
+    outline-color: CanvasText;
+  }
+}

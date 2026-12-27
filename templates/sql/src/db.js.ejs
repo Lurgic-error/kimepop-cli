@@ -1,0 +1,37 @@
+const { config } = require("./config");
+const sql = require("./core/db/sql");
+const mongoose = require("mongoose");
+
+async function connectDatabase() {
+  await sql.connect(config.database);
+  try {
+    await sql.verifySchema();
+  } catch (error) {
+    await sql.disconnect();
+    throw error;
+  }
+}
+const disconnectDatabase = () => sql.disconnect();
+// Keep schema verification ahead of all identity access. The SQL account
+// profile has no legacy login mode. An absent policy cannot disable MFA.
+async function initializeService() {
+  await connectDatabase();
+  if (require("../package.json").kimepop?.iam === "local" ||
+      require("node:fs").existsSync(require("node:path").join(__dirname, "modules/auth/account-policy"))) {
+    try {
+      const { policy } = require("./modules/auth/account-policy/config");
+      await require("./modules/auth/account-policy/sql").checkInstallation(policy);
+    } catch (error) {
+      await sql.disconnect();
+      throw error;
+    }
+  }
+}
+module.exports = { connectDatabase: initializeService, disconnectDatabase, mongoose, ready: sql.ready };
+
+if (require.main === module && process.argv[2] === "migrate") {
+  sql.connect(config.database, true)
+    .then(() => console.log("SQL document schema ready"))
+    .catch(() => { console.error("Check DATABASE_URL and migration privileges."); process.exitCode = 1; })
+    .finally(disconnectDatabase);
+}

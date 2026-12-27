@@ -1,0 +1,261 @@
+package modules
+
+import (
+	"context"
+	"errors"
+	"maps"
+	"slices"
+	"strings"
+	"testing"
+
+	app "github.com/Lurgic-error/kimepop-cli/internal/application"
+	"github.com/Lurgic-error/kimepop-cli/internal/schema"
+)
+
+// Exercise the generated declarations with a single relation at a time.
+// Unrelated fields, business policies and external subscribers are isolated.
+type contractStore struct {
+	app.Tx
+	app.FileRepository
+	current, related, saved app.Record
+	copied                  int
+	visits                  int
+}
+
+func (s *contractStore) ListFiles(_, _ string) ([]app.FileInfo, error)              { return nil, nil }
+func (s *contractStore) Transaction(_ context.Context, fn func(app.Tx) error) error { return fn(s) }
+func (s *contractStore) Get(_, id string) (app.Record, error) {
+	if id == "row" {
+		return maps.Clone(s.current), nil
+	}
+	if s.related == nil {
+		return nil, app.ErrNotFound
+	}
+	return maps.Clone(s.related), nil
+}
+func (s *contractStore) Visit(_ string, _ app.Query, yield func(app.Record) bool) error {
+	s.visits++
+	if s.related != nil {
+		yield(maps.Clone(s.related))
+	}
+	return nil
+}
+func (s *contractStore) Save(_, _ string, _ int, row app.Record) error { s.saved = row; return nil }
+func (s *contractStore) SaveCopies(_, _ string, version int, row app.Record) error {
+	if version != 1 {
+		return app.ErrConflict
+	}
+	s.copied++
+	s.saved = row
+	return nil
+}
+func (s *contractStore) Delete(_, _ string, _ int) error { return nil }
+func (s *contractStore) Audit(app.Event) error           { return nil }
+
+func isolated(m app.Module) app.Module {
+	m.IAM = false
+	// Relation fixtures deliberately replace the field map. Exclude the
+	// independent calculations, sequences and constraints that use it.
+	m.Calculations, m.Numbers, m.Rules = nil, nil, nil
+	m.QueryPolicy, m.AccessRules = nil, nil
+	m.Authorize = func(app.Record, string, app.Record) bool { return true }
+	m.Validate = func(app.Record) error { return nil }
+	m.OnEvent = nil
+	m.Apply = func(string, app.Record, app.Record, app.Record) error { return nil }
+	return m
+}
+func (s *contractStore) execute(t *testing.T, m app.Module, action string, input app.Record, others ...app.Module) error {
+	t.Helper()
+	service := app.New(s, append([]app.Module{m}, others...), app.Auth{})
+	if m.RequireVersion && action != "create" && s.current != nil {
+		input = maps.Clone(input)
+		if input == nil {
+			input = app.Record{}
+		}
+		input["version"] = s.current["version"]
+	}
+{{if .}}	// Use the creator's own row for dispatch and reference checks. The
+	// permission boundary stays active even with isolated domain callbacks.
+	var grants []string
+	if m.RecordScope == "assigned" {
+		grants = []string{"workflow:human"}
+		if s.current != nil {
+			s.current[m.ID] = "row"
+			s.current["createdBy"] = app.Record{"userId": "fixture"}
+		}
+	}
+{{end}}	_, _, err := service.Execute(t.Context(), app.Request{ {{- if .}}Grants: grants, {{end}}Actor: app.Record{"userId": "fixture", "tenantId": "fixture", "purpose": "testing"}, Module: m, ID: "row", Route: schema.Route{Action: action, Event: "TEST"}, Items: []app.Record{input}})
+	return err
+}
+
+func TestReferenceContracts(t *testing.T) {
+	byKey := map[string]app.Module{}
+	for _, m := range All {
+		byKey[m.Key] = isolated(m)
+	}
+	for _, source := range byKey {
+		t.Run(source.Key, func(t *testing.T) {
+			for name, f := range source.Fields {
+				if f.Type != "ref" {
+					continue
+				}
+				t.Run(name, func(t *testing.T) {
+					target, ok := byKey[f.To]
+					if !ok {
+						t.Fatal("unknown reference target")
+					}
+					m := source
+					// This fixture tests one edge with a single synthetic target.
+					// Link permissions and tree traversal need a real graph and principal.
+					edge := f
+					edge.AuthorizeLink, edge.HierarchyDepth = false, 0
+					m.Fields = map[string]schema.Field{name: edge}
+					// Keep the linked destination metadata. Copy synchronization
+					// must reject missing, public or framework-owned fields.
+					for local := range f.Copy {
+						m.Fields[local] = source.Fields[local]
+					}
+					var value any = "target"
+					if f.Array {
+						value = []any{value}
+					}
+					input := app.Record{name: value}
+					db := &contractStore{}
+					err := db.execute(t, m, "create", input)
+					if f.Checked() != (err != nil) {
+						t.Fatalf("missing reference check: %v", err)
+					}
+					db.related = app.Record{"isArchived": false}
+					if len(f.Status) > 0 {
+						for _, status := range target.Statuses {
+							if !slices.Contains(f.Status, status) {
+								db.related["status"] = status
+								if db.execute(t, m, "create", input) == nil {
+									t.Error("accepted disallowed state")
+								}
+								break
+							}
+						}
+						db.related["status"] = f.Status[0]
+					}
+					for _, field := range f.Copy {
+						db.related[field] = "example"
+					}
+					if err := db.execute(t, m, "create", input); err != nil {
+						t.Fatal(err)
+					}
+					for local := range f.Copy {
+						if db.saved[local] != "example" {
+							t.Error("missing snapshot", local)
+						}
+					}
+					// Use a distinct ID for the incoming row, even for a self-reference.
+					var id any = "row"
+					if f.Array {
+						id = []any{id}
+					}
+					db.related = app.Record{m.ID: "child", name: id, "version": 1, "isArchived": false}
+					db.current = app.Record{target.ID: "row", "version": 1, "isArchived": false}
+					target.Fields = map[string]schema.Field{}
+					for action, restrict := range map[string]bool{"archive": f.OnArchive == "restrict", "delete": f.OnDelete != "allow"} {
+						db.visits = 0
+						err := db.execute(t, target, action, app.Record{"reason": "test"}, m)
+						var p app.Problem
+						expected := "BUSINESS_RULE_ERROR"
+						// This fixture intentionally has no child permissions.
+						if action == "delete" && (f.OnDelete == "cascade" || f.OnDelete == "unlink") {
+							expected = "AUTHORIZATION_ERROR"
+						}
+						if restrict && (!errors.As(err, &p) || p.Code != expected || db.visits == 0) || !restrict && err != nil {
+							t.Errorf("incorrect %s guard: %v", action, err)
+						}
+					}
+					if len(f.Copy) > 0 {
+						db.copied = 0
+						for _, field := range f.Copy {
+							db.current[field] = "new"
+						}
+						if err := db.execute(t, target, "restore", app.Record{}, m); err == nil {
+							t.Error("restored active target")
+						}
+						db.current["isArchived"] = true
+						if err := db.execute(t, target, "restore", app.Record{}, m); err != nil {
+							t.Fatal(err)
+						}
+						if (db.copied == 1) != (f.Mode == "sync") {
+							t.Error("incorrect copy propagation")
+						}
+						if f.Mode == "sync" {
+							for local := range f.Copy {
+								if db.saved[local] != "new" {
+									t.Error("stale copy", local)
+								}
+							}
+						}
+					}
+				})
+			}
+			// A module with no incoming edges must never query an unrelated table.
+			db := &contractStore{current: app.Record{"version": 1}}
+			source.Fields = nil
+			if err := db.execute(t, source, "delete", app.Record{"reason": "fixture"}); err != nil || db.visits != 0 {
+				t.Errorf("unexpected guard: %v", err)
+			}
+		})
+	}
+}
+
+func TestRecordActions(t *testing.T) {
+	for _, raw := range All {
+		m := isolated(raw)
+		for name, a := range m.CustomActions {
+			if raw.Hooks[name] == nil {
+				t.Errorf("%s missing %s", m.Key, name)
+			}
+			if a.Target != "record" {
+				continue
+			}
+			t.Run(m.Key+"/"+name, func(t *testing.T) {
+				current := app.Record{"version": 1, "status": m.InitialStatus}
+				if len(a.From) > 0 {
+					current["status"] = a.From[0]
+				}
+				db := &contractStore{current: current}
+				// Stop at the hook boundary. Domain-specific fixtures belong in hooks_test.go.
+				called := errors.New("record hook reached")
+				m.Hooks = map[string]app.ActionHook{name: func(*app.ActionContext) error { return called }}
+				a.Input = nil
+				m.CustomActions = maps.Clone(m.CustomActions)
+				m.CustomActions[name] = a
+				if a.ConsentNotice != "" {
+					current[m.PrivacySubject] = "subject"
+					if err := db.execute(t, m, name, app.Record{}); err == nil || errors.Is(err, called) {
+						t.Fatal("action accepted missing consent")
+					}
+					db.related = app.Record{"state": "granted", "notice": a.ConsentNotice}
+				}
+				if err := db.execute(t, m, name, app.Record{}); !errors.Is(err, called) {
+					t.Errorf("action dispatch: %v", err)
+				}
+			})
+		}
+		for _, status := range m.ManagedStatuses {
+			if status == "archived" && slices.Contains(m.Actions, "archive") {
+				continue
+			}
+			db := &contractStore{current: app.Record{"version": 1}}
+			err := db.execute(t, m, "changeStatus", app.Record{"status": status})
+			want := "a business action"
+			names := slices.Sorted(maps.Keys(m.CustomActions))
+			for _, key := range names {
+				if slices.Contains(m.CustomActions[key].To, status) {
+					want = "the " + key + " action"
+					break
+				}
+			}
+			if err == nil || !strings.Contains(err.Error(), want) {
+				t.Errorf("%s managed status %s: %v", m.Key, status, err)
+			}
+		}
+	}
+}

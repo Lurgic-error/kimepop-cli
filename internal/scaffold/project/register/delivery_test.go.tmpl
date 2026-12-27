@@ -1,0 +1,41 @@
+package commands
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestRegisteredTransfers(t *testing.T) {
+	for id, r := range routes {
+		t.Run(id, func(t *testing.T) {
+			e := Envelope{ID: newID(), Kind: referral, Issued: time.Now().UTC().Format(time.RFC3339Nano), Route: id, Correlation: newID(), Object: newID(), Revision: newID(), Hash: strings.Repeat("a", 64), Version: 1, Projection: newID(), Basis: newID(), Expires: time.Now().Add(time.Minute).UTC().Format(time.RFC3339Nano)}
+			for _, kind := range []string{referral, receipt} {
+				e.Kind = kind
+				if kind == receipt {
+					e.ReplyTo = e.ID
+					e.ID = newID()
+					e.State = "accepted"
+					e.Projection = ""
+					e.Expires = ""
+					e.Basis = ""
+				}
+				b, _ := json.Marshal(e)
+				got, err := decode(b)
+				if err != nil || got != e {
+					t.Fatal("roundtrip", err)
+				}
+				from, to, topic := e.endpoints()
+				if kind == referral && (from != r.From || to != r.To || topic != r.Subject) || kind == receipt && (from != r.To || to != r.From || topic != r.Reply) {
+					t.Fatal("invalid route")
+				}
+				for _, bad := range []string{strings.Replace(string(b), e.Hash, "bad", 1), strings.Replace(string(b), "{", `{"private":"data",`, 1), strings.Replace(string(b), "{", `{"eventId":"extra",`, 1)} {
+					if _, err := decode([]byte(bad)); err == nil {
+						t.Fatal("unsafe envelope")
+					}
+				}
+			}
+		})
+	}
+}

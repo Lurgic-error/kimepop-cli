@@ -1,0 +1,1508 @@
+{
+  "name": "alpha",
+  "version": 1,
+  "runtime": "go",
+  "database": "postgres",
+  "nodeDatabase": "sqlite",
+  "enterprise": false,
+  "modules": [
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry/detail",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "productWithAnEspeciallyLongInventoryReconciliationName",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item0",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item1",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "itemId",
+          "type": "ref",
+          "arg": "item0",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item2",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item3",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item4",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item5",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item6",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item7",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item8",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item9",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item10",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item11",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item12",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item13",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item14",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item15",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item16",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item17",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item18",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item19",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item20",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "item21",
+      "domain": "",
+      "statuses": [],
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "beta",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "charlie",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "delta",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "member-5",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "member-6",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "member-7",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "member-8",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "member-9",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "member-10",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "member-11",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "member-12",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "domain": "",
+      "statuses": [],
+      "service": "member-13",
+      "fields": [
+        {
+          "name": "label",
+          "type": "string",
+          "arg": "",
+          "array": false,
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "integer",
+          "arg": "",
+          "array": false,
+          "required": false
+        }
+      ]
+    }
+  ],
+  "architecture": {
+    "version": 1,
+    "project": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Synthetic collaboration lab",
+      "description": "",
+      "version": "1.0.0",
+      "profile": "distributed"
+    },
+    "services": [
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "name": "alpha",
+        "label": "alpha",
+        "unit": "alpha",
+        "owner": "",
+        "domains": [
+          "Operations"
+        ],
+        "x": 36,
+        "y": 36,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "name": "beta",
+        "label": "beta",
+        "unit": "beta",
+        "owner": "",
+        "domains": [
+          "Operations"
+        ],
+        "x": 362,
+        "y": 36,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "name": "charlie",
+        "label": "charlie",
+        "unit": "charlie",
+        "owner": "",
+        "domains": [
+          "Operations"
+        ],
+        "x": 688,
+        "y": 36,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "name": "delta",
+        "label": "delta",
+        "unit": "delta",
+        "owner": "",
+        "domains": [
+          "Operations"
+        ],
+        "x": 36,
+        "y": 231,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "name": "member-5",
+        "label": "member-5",
+        "unit": "member-5",
+        "owner": "",
+        "domains": [
+          "Independent"
+        ],
+        "x": 362,
+        "y": 231,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "name": "member-6",
+        "label": "member-6",
+        "unit": "member-6",
+        "owner": "",
+        "domains": [
+          "Independent"
+        ],
+        "x": 688,
+        "y": 231,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "name": "member-7",
+        "label": "member-7",
+        "unit": "member-7",
+        "owner": "",
+        "domains": [
+          "Independent"
+        ],
+        "x": 36,
+        "y": 426,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "name": "member-8",
+        "label": "member-8",
+        "unit": "member-8",
+        "owner": "",
+        "domains": [
+          "Independent"
+        ],
+        "x": 362,
+        "y": 426,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "name": "member-9",
+        "label": "member-9",
+        "unit": "member-9",
+        "owner": "",
+        "domains": [
+          "Independent"
+        ],
+        "x": 688,
+        "y": 426,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "name": "member-10",
+        "label": "member-10",
+        "unit": "member-10",
+        "owner": "",
+        "domains": [
+          "Independent"
+        ],
+        "x": 36,
+        "y": 621,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000012",
+        "name": "member-11",
+        "label": "member-11",
+        "unit": "member-11",
+        "owner": "",
+        "domains": [
+          "Independent"
+        ],
+        "x": 362,
+        "y": 621,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000013",
+        "name": "member-12",
+        "label": "member-12",
+        "unit": "member-12",
+        "owner": "",
+        "domains": [
+          "Independent"
+        ],
+        "x": 688,
+        "y": 621,
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000014",
+        "name": "member-13",
+        "label": "member-13",
+        "unit": "member-13",
+        "owner": "",
+        "domains": [
+          "Independent"
+        ],
+        "x": 36,
+        "y": 816,
+        "archived": false
+      }
+    ],
+    "resources": [
+      {
+        "id": "00000000-0000-4000-8000-000000000015",
+        "name": "entry",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000016",
+        "name": "entry/detail",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000017",
+        "name": "productWithAnEspeciallyLongInventoryReconciliationName",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000018",
+        "name": "item0",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000019",
+        "name": "item1",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2",
+          "itemId": "f3"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000020",
+        "name": "item2",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000021",
+        "name": "item3",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000022",
+        "name": "item4",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000023",
+        "name": "item5",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000024",
+        "name": "item6",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000025",
+        "name": "item7",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000026",
+        "name": "item8",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000027",
+        "name": "item9",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000028",
+        "name": "item10",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000029",
+        "name": "item11",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000030",
+        "name": "item12",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000031",
+        "name": "item13",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000032",
+        "name": "item14",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000033",
+        "name": "item15",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000034",
+        "name": "item16",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000035",
+        "name": "item17",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000036",
+        "name": "item18",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000037",
+        "name": "item19",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000038",
+        "name": "item20",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000039",
+        "name": "item21",
+        "service": "alpha",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000040",
+        "name": "entry",
+        "service": "beta",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000041",
+        "name": "entry",
+        "service": "charlie",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000042",
+        "name": "entry",
+        "service": "delta",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000043",
+        "name": "entry",
+        "service": "member-5",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000044",
+        "name": "entry",
+        "service": "member-6",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000045",
+        "name": "entry",
+        "service": "member-7",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000046",
+        "name": "entry",
+        "service": "member-8",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000047",
+        "name": "entry",
+        "service": "member-9",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000048",
+        "name": "entry",
+        "service": "member-10",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000049",
+        "name": "entry",
+        "service": "member-11",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000050",
+        "name": "entry",
+        "service": "member-12",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000051",
+        "name": "entry",
+        "service": "member-13",
+        "fields": {
+          "label": "f1",
+          "rating": "f2"
+        },
+        "archived": false
+      }
+    ],
+    "integrations": [],
+    "requirements": [],
+    "relations": [
+      {
+        "id": "00000000-0000-4000-8000-000000100000",
+        "from": "00000000-0000-4000-8000-000000000002",
+        "to": "00000000-0000-4000-8000-000000000003",
+        "kind": "http",
+        "contract": "place",
+        "version": "1",
+        "proposal": false,
+        "resource": "00000000-0000-4000-8000-000000000040",
+        "field": "f2",
+        "method": "POST",
+        "path": "/entries",
+        "permission": "",
+        "description": "Synthetic contract",
+        "evidence": ""
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000100001",
+        "from": "00000000-0000-4000-8000-000000000002",
+        "to": "00000000-0000-4000-8000-000000000003",
+        "kind": "http",
+        "contract": "reserve",
+        "version": "1",
+        "proposal": false,
+        "resource": "00000000-0000-4000-8000-000000000040",
+        "field": "f2",
+        "method": "POST",
+        "path": "/entries",
+        "permission": "",
+        "description": "Synthetic contract",
+        "evidence": ""
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000100002",
+        "from": "00000000-0000-4000-8000-000000000002",
+        "to": "00000000-0000-4000-8000-000000000004",
+        "kind": "http",
+        "contract": "validate",
+        "version": "1",
+        "proposal": false,
+        "resource": "00000000-0000-4000-8000-000000000041",
+        "field": "f2",
+        "method": "POST",
+        "path": "/entries",
+        "permission": "",
+        "description": "Synthetic contract",
+        "evidence": ""
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000100003",
+        "from": "00000000-0000-4000-8000-000000000003",
+        "to": "00000000-0000-4000-8000-000000000004",
+        "kind": "event",
+        "contract": "order.sent",
+        "version": "1",
+        "proposal": false,
+        "resource": "00000000-0000-4000-8000-000000000041",
+        "field": "f2",
+        "method": "",
+        "path": "",
+        "permission": "",
+        "description": "Synthetic contract",
+        "evidence": ""
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000100004",
+        "from": "00000000-0000-4000-8000-000000000003",
+        "to": "00000000-0000-4000-8000-000000000005",
+        "kind": "event",
+        "contract": "order.sent",
+        "version": "1",
+        "proposal": false,
+        "resource": "00000000-0000-4000-8000-000000000042",
+        "field": "f2",
+        "method": "",
+        "path": "",
+        "permission": "",
+        "description": "Synthetic contract",
+        "evidence": ""
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000100005",
+        "from": "00000000-0000-4000-8000-000000000004",
+        "to": "00000000-0000-4000-8000-000000000002",
+        "kind": "http",
+        "contract": "notify",
+        "version": "1",
+        "proposal": false,
+        "resource": "00000000-0000-4000-8000-000000000015",
+        "field": "f2",
+        "method": "POST",
+        "path": "/entries",
+        "permission": "",
+        "description": "Synthetic contract",
+        "evidence": ""
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000100006",
+        "from": "00000000-0000-4000-8000-000000000005",
+        "to": "external:carrier",
+        "kind": "external",
+        "contract": "delivery",
+        "version": "1",
+        "proposal": false,
+        "resource": "",
+        "field": "",
+        "method": "",
+        "path": "",
+        "permission": "",
+        "description": "Synthetic contract",
+        "evidence": ""
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000100007",
+        "from": "00000000-0000-4000-8000-000000000006",
+        "to": "00000000-0000-4000-8000-000000000003",
+        "kind": "identifier",
+        "contract": "",
+        "version": "1",
+        "proposal": false,
+        "resource": "00000000-0000-4000-8000-000000000040",
+        "field": "f2",
+        "method": "",
+        "path": "",
+        "permission": "",
+        "description": "Synthetic contract",
+        "evidence": ""
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000100008",
+        "from": "00000000-0000-4000-8000-000000000002",
+        "to": "00000000-0000-4000-8000-000000000007",
+        "kind": "rpc",
+        "contract": "review",
+        "version": "1",
+        "proposal": true,
+        "resource": "00000000-0000-4000-8000-000000000044",
+        "field": "f2",
+        "method": "",
+        "path": "",
+        "permission": "",
+        "description": "Synthetic contract",
+        "evidence": ""
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+const { ensureCorrelation } = require("../core/utils/requestCorrelation");
+
+/**
+ * Attaches a correlation id and a request-scoped logger to every request.
+ * The id flows into event payloads and audit records so one identifier
+ * traces a request across the whole system (CLAUDE.md §16.2).
+ */
+function requestContext(req, res, next) {
+  ensureCorrelation(req, res);
+  next();
+}
+
+module.exports = { requestContext };

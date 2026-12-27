@@ -1,0 +1,36 @@
+package containers
+
+import(
+ "context"
+ "crypto/rand"
+ "testing"
+ "time"
+
+ tc "github.com/testcontainers/testcontainers-go"
+ "github.com/testcontainers/testcontainers-go/wait"
+)
+
+func TestPostgresRecovery(t *testing.T){
+ ctx,cancel:=context.WithTimeout(t.Context(),2*time.Minute)
+ defer cancel()
+ // All commands run inside an isolated disposable PostgreSQL container.
+ // No platform credentials, volume mounts or host ports are needed.
+ db,err:=tc.GenericContainer(ctx,tc.GenericContainerRequest{
+ ContainerRequest:tc.ContainerRequest{
+ Image:"postgres:17@sha256:2c8b5bd9fc09bfde001dd6a6f7cd19294a20be098d555b64c945a1de8a233a49",Env:map[string]string{"POSTGRES_PASSWORD":rand.Text()},
+ WaitingFor:wait.ForExec([]string{"pg_isready","-U","postgres","-h","127.0.0.1"}),
+ },Started:true,
+ })
+ if db!=nil{defer func(){ctx,cancel:=context.WithTimeout(context.Background(),30*time.Second);defer cancel();if err:=db.Terminate(ctx);err!=nil{t.Error(err)}}()}
+ if err!=nil{t.Fatal(err)}
+ run:=func(args ...string){
+ t.Helper()
+ code,_,err:=db.Exec(ctx,args)
+ if err!=nil||code!=0{t.Fatalf("%s failed with exit %d",args[0],code)}
+ }
+ run("psql","-U","postgres","-v","ON_ERROR_STOP=1","-c","CREATE TABLE marker AS SELECT 23 AS id")
+ run("pg_dump","-U","postgres","-Fc","-f","/tmp/snapshot","postgres")
+ run("createdb","-U","postgres","restored")
+ run("pg_restore","-U","postgres","-d","restored","--exit-on-error","/tmp/snapshot")
+ run("psql","-U","postgres","-d","restored","-v","ON_ERROR_STOP=1","-c","SELECT 1 / count(*) FROM marker WHERE id=23")
+}

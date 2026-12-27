@@ -1,0 +1,147 @@
+dialog.go-tools .save-row {
+  overflow-wrap: anywhere;
+}
+dialog.go-tools .body .save-row[hidden] {
+  display: none;
+}
+dialog.go-tools .save-row label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+dialog.go-tools .save-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+dialog.go-tools .go-tool-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--line);
+  min-width: 0;
+}
+dialog.go-tools .go-tool-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  padding: 0.875rem 1.375rem;
+  align-items: baseline;
+  gap: 6px 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+dialog.go-tools .go-tool-list li:focus,
+dialog.go-popup .go-file-list li:focus {
+  outline: 3px solid var(--purple);
+  outline-offset: -3px;
+}
+dialog.go-tools .go-tool-list code {
+  min-width: 0;
+  font-family: var(--mono);
+}
+dialog.go-new[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(32rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+dialog.go-new > .body {
+  min-height: 0;
+  overflow: auto;
+}
+dialog.go-new .link-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+dialog.go-new .box {
+  width: fit-content;
+  min-height: 44px;
+  max-width: 100%;
+}
+dialog.go-new > :is(footer, header) {
+  flex: none;
+}
+dialog.go-new > header {
+  flex-wrap: nowrap;
+}
+dialog.go-new > header h2 {
+  flex: 1;
+  min-width: 0;
+}
+dialog.go-new > footer,
+dialog.go-new-review > footer {
+  display: grid;
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+dialog:is(.go-new, .go-new-review) :is(footer button, .state-actions button) {
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+dialog.go-new .picker,
+dialog.go-new .choice {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+dialog.go-new .picker {
+  padding-block: 8px;
+}
+dialog.go-new .choice {
+  min-height: 0;
+}
+dialog[open]:has(~ dialog.go-new[open]),
+dialog.go-new[open]:has(~ dialog.go-new-review[open]) {
+  visibility: hidden;
+}
+@media (max-width: 540px) {
+  dialog.go-tools.link-studio > header {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  dialog.go-new > footer,
+  dialog.go-new-review > footer {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+  }
+  dialog.go-new footer svg,
+  dialog.go-new-review footer svg {
+    display: none;
+  }
+  dialog.go-new > :is(header, .body) {
+    padding: 12px;
+  }
+  dialog.go-tools .body > .save-row {
+    padding: 12px;
+    gap: 6px;
+  }
+  dialog.go-tools .save-row p {
+    font-size: 0.875rem;
+  }
+  dialog.go-tools .go-tool-list li {
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+dialog.go-tools.link-studio[open] {
+  display: flex;
+  overflow: hidden;
+}
+dialog.go-tools.link-studio > .body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}

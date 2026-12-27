@@ -1,0 +1,803 @@
+/* Local API explorer. Swagger UI supplies the operation and authorization markup. */
+body:has(.swagger-ui) { margin: 0; background: #f6f7fb; }
+.swagger-ui {
+  --ink: #1b2034;
+  --subtle: #46516b;
+  --line: #c6cde0;
+  --control: #77839e;
+  --card: #fff;
+  --tint: #f1f3fa;
+  --action: #5830c8;
+  --accent: #6035dd;
+  --button-text: #fff;
+  --error: #a72143;
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  body:has(.swagger-ui) { background: #101421; }
+  .swagger-ui {
+    color-scheme: dark;
+    --ink: #f2f4fc;
+    --subtle: #c3cbe0;
+    --line: #45506b;
+    --control: #909ebc;
+    --card: #1b2234;
+    --tint: #273149;
+    --action: #c6b4ff;
+    --accent: #c6b4ff;
+    --button-text: #23174a;
+    --error: #ffaabc;
+  }
+}
+.swagger-ui :is(.info .title, .info p, .opblock-tag, .opblock-tag small p, .dialog-ux .modal-ux h3, .dialog-ux .modal-ux h4) {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.swagger-ui .wrapper { max-width: none; padding-inline: clamp(12px, 3vw, 48px); }
+.swagger-ui .info { margin: 28px 0 18px; }
+.swagger-ui .info .title { font-size: clamp(24px, 3vw, 32px); line-height: 1.3; }
+.swagger-ui .info .title small { background: #49536c; }
+.swagger-ui .info .title small.version-stamp { background: #17664d; }
+.swagger-ui .info a, .swagger-ui .info a:hover { color: var(--action); }
+.swagger-ui .scheme-container { box-shadow: none; padding: 0; background: transparent; margin: 0 0 16px; }
+.swagger-ui .scheme-container .schemes { align-items: center; gap: 12px; flex-wrap: wrap; }
+.swagger-ui .scheme-container .auth-wrapper { align-items: center; }
+.swagger-ui .btn.authorize { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.swagger-ui .btn.authorize span { float: none; padding: 0; }
+.swagger-ui :is(.expand-operation, .authorization__btn, .opblock-control-arrow, .modal-ux-header button, .models-control) svg {
+  fill: var(--ink);
+}
+.swagger-ui .authorization__btn .unlocked { opacity: .82; }
+.swagger-ui .opblock-tag { align-items: center; border: 0; margin: 18px 0 6px; padding: 8px 0; font-size: 20px; }
+.swagger-ui .opblock-tag small { min-width: 0; padding: 0 12px; }
+.swagger-ui .opblock-tag small p { margin: 0; line-height: 1.45; color: var(--subtle); }
+.swagger-ui .opblock-tag:hover { background: var(--tint); }
+.swagger-ui .opblock.opblock-get { --method: #175b9f; }
+.swagger-ui .opblock.opblock-post { --method: #126448; }
+.swagger-ui .opblock.opblock-put { --method: #854908; }
+.swagger-ui .opblock.opblock-patch { --method: #076366; }
+.swagger-ui .opblock.opblock-delete { --method: #ad2942; }
+.swagger-ui .opblock[class] {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 10px;
+  box-shadow: none;
+  margin: 0 0 8px;
+}
+.swagger-ui .opblock .opblock-summary, .swagger-ui .opblock.is-open .opblock-summary { padding: 8px 12px; border: 0; }
+.swagger-ui .opblock .opblock-summary .opblock-summary-method {
+  background: var(--method, #49536c);
+  color: #fff;
+  text-shadow: none;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.swagger-ui .opblock .opblock-summary-path { font-size: 14px; color: var(--ink); }
+.swagger-ui .opblock .opblock-summary-description { color: var(--subtle); }
+.swagger-ui .opblock-summary-control, .swagger-ui .opblock-summary-path-description-wrapper { min-width: 0; }
+.swagger-ui .opblock-body { color: var(--ink); }
+.swagger-ui :is(.opblock-body, .modal-ux, .schemes, section.models) :is(
+  h3, h4, h5, label, .tab li, .response-col_status, .response-col_links, .parameter__name,
+  .parameter__type, .model, .model-title, .model .property, thead tr th, thead tr td,
+  .renderedMarkdown p, .markdown p, .auth-container p, .opblock-description-wrapper, .checkbox
+) { color: var(--ink); }
+.swagger-ui :is(.parameter__in, .response-col_links .response-undocumented, .response-col_status .response-undocumented,
+                .model .property.primitive, .prop-format, .response-control-media-type__accept-message) { color: var(--subtle); }
+.swagger-ui :is(.prop-type, .renderedMarkdown code, .markdown code) { color: var(--action); }
+.swagger-ui :is(.parameter__name.required span, .auth-container .errors), .swagger-ui .parameter__name.required::after { color: var(--error); }
+.swagger-ui .opblock .opblock-section-header h4 { color: var(--ink); }
+.swagger-ui .opblock .opblock-section-header .tab-header .tab-item.active h4 span:after { display: none; }
+.swagger-ui .opblock .opblock-section-header .tab-header .tab-item.active h4 { font-weight: 700; }
+.swagger-ui .opblock .opblock-section-header { box-shadow: none; border: 0; background: var(--tint); }
+.swagger-ui .btn, .swagger-ui input:not([type=checkbox],[type=radio]), .swagger-ui select {
+  min-height: 38px;
+  box-sizing: border-box;
+  background-color: var(--card);
+  border: 1px solid var(--control);
+  border-radius: 7px;
+  box-shadow: none;
+  color: var(--ink);
+}
+.swagger-ui .btn.authorize, .swagger-ui .btn.execute, .swagger-ui .btn.execute:hover {
+  background: var(--accent);
+  color: var(--button-text);
+  border: 1px solid var(--accent);
+  box-shadow: none;
+}
+.swagger-ui .btn.authorize svg { fill: currentColor; }
+.swagger-ui .btn.try-out__btn.cancel { color: var(--ink); border-color: var(--control); }
+.swagger-ui .parameters-col_description :is(input:not([type=checkbox],[type=radio]), select) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+.swagger-ui textarea:not(.curl) { background: var(--tint); color: var(--ink); }
+.swagger-ui input::placeholder { color: var(--subtle); }
+.swagger-ui :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.swagger-ui select {
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath d='m4 6 5 5 5-5' fill='none' stroke='%23718099' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 18px;
+}
+@supports (appearance: base-select) {
+  .swagger-ui select, .swagger-ui select::picker(select) { appearance: base-select; }
+  .swagger-ui select::picker-icon { display: none; }
+  .swagger-ui select::picker(select) { border: 1px solid var(--line); border-radius: 6px; padding: 0; max-height: 40vh; overflow: auto; }
+  .swagger-ui option { display: flex; align-items: center; padding: 9px 12px; gap: 8px; }
+  .swagger-ui option::checkmark { order: 2; margin-left: auto; }
+  .swagger-ui option:checked { background: var(--tint); color: var(--action); }
+  .swagger-ui option:hover { background: var(--tint); }
+  .swagger-ui option:focus-visible { outline-offset: -2px; }
+}
+@media (forced-colors: active) {
+  .swagger-ui { --ink: CanvasText; --action: LinkText; }
+  .swagger-ui select { appearance: auto; background-image: none; }
+  .swagger-ui select::picker-icon { display: block; }
+  .swagger-ui .opblock-summary-method { outline: 1px solid CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swagger-ui *, .swagger-ui *::before, .swagger-ui *::after { animation: none; transition: none; }
+}
+@media (max-width: 640px) {
+  .swagger-ui .info { margin: 18px 0 14px; }
+  .swagger-ui .scheme-container .auth-wrapper, .swagger-ui .scheme-container .btn.authorize { width: 100%; margin: 0; }
+  .swagger-ui .opblock-tag {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 12px 0;
+  }
+  .swagger-ui .opblock-tag a { overflow-wrap: anywhere; }
+  .swagger-ui .opblock-tag small { grid-column: 1 / -1; padding: 0; overflow-wrap: anywhere; }
+  .swagger-ui .opblock-tag .expand-operation { grid-column: 2; grid-row: 1; }
+  .swagger-ui .opblock .opblock-summary, .swagger-ui .opblock.is-open .opblock-summary { align-items: flex-start; padding: 10px; }
+  .swagger-ui .opblock-summary-control { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .swagger-ui .opblock .opblock-summary-path-description-wrapper { gap: 4px; padding: 0; }
+  .swagger-ui .opblock .opblock-summary-path { padding: 0; font-size: 13px; overflow-wrap: anywhere; }
+  .swagger-ui .opblock .opblock-section-header { flex-wrap: wrap; gap: 6px; padding: 10px; }
+  .swagger-ui .opblock .opblock-section-header .try-out { margin-inline-start: auto; }
+  .swagger-ui .opblock .parameters-container .table-container, .swagger-ui .responses-inner { padding: 10px; }
+  .swagger-ui table:is(.parameters,.responses-table), .swagger-ui table:is(.parameters,.responses-table) tbody { display: block; }
+  .swagger-ui table:is(.parameters,.responses-table) thead { position: absolute; clip-path: inset(50%); width: 1px; }
+  .swagger-ui table:is(.parameters,.responses-table) tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 6px;
+    padding: 10px 0;
+  }
+  .swagger-ui table.parameters tbody tr :is(td.parameters-col_name, td.parameters-col_description),
+  .swagger-ui table.responses-table tbody tr td {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .swagger-ui .parameters-col_description :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .swagger-ui .responses-table select { min-width: 0; max-width: 100%; }
+  .swagger-ui .response-col_description pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .swagger-ui .curl-command pre code, .swagger-ui .curl-command pre code span { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+}
+
+/* Shared controls for the expanded operation and the native authorization overlay. */
+.swagger-ui :is(.modal-ux, .opblock-body) {
+  --gutter: clamp(12px, 2.2vw, 22px);
+  --control-size: max(42px, 2.6rem);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --wash: color-mix(in srgb, var(--action) 9%, var(--card));
+  --ok: var(--kp-success, #126143);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  .swagger-ui :is(.modal-ux, .opblock-body) { --ok: var(--kp-success, #8ce5c5); }
+}
+.swagger-ui :is(.modal-ux, .opblock-body) :is(.btn, select, input:not([type=checkbox], [type=radio])) {
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--control-size);
+  height: auto;
+  padding: 7px 13px;
+  border-radius: 9px;
+  font: 450 .905rem/1.35 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+.swagger-ui :is(.modal-ux, .opblock-body) :is(.btn, select) {
+  font-weight: 580;
+  cursor: pointer;
+}
+.swagger-ui :is(.modal-ux, .opblock-body) select:not([multiple]) {
+  padding-inline-end: 34px;
+  text-overflow: ellipsis;
+  border: 1px solid var(--control);
+}
+.swagger-ui :is(.modal-ux, .opblock-body) .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+  text-align: center;
+  box-shadow: none;
+}
+.swagger-ui :is(.modal-ux, .opblock-body) .btn:enabled:hover { background-color: var(--tint); }
+.swagger-ui :is(.modal-ux, .opblock-body) .btn:is(.authorize, .execute) {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--button-text);
+}
+.swagger-ui :is(.modal-ux, .opblock-body) .btn:is(.authorize, .execute):enabled:hover {
+  background: color-mix(in srgb, var(--accent) 92%, var(--ink));
+}
+.swagger-ui :is(.modal-ux, .opblock-body) :is(.btn, input, select, textarea):disabled {
+  color: var(--subtle);
+  background-color: var(--tint);
+  border-color: var(--line);
+  opacity: 1;
+  cursor: default;
+}
+.swagger-ui :is(.modal-ux, .opblock-body) :focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+/* One focus surface, even when the triggering button belongs to an operation. */
+html.kp-authorizing, html.kp-authorizing body { overflow: hidden; }
+.swagger-ui .dialog-ux {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgb(11 18 38 / 46%);
+}
+.swagger-ui .dialog-ux .backdrop-ux { background: transparent; }
+.swagger-ui .dialog-ux .modal-ux {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: min(100%, 31rem);
+  max-width: calc(100vw - 24px);
+  min-width: 0;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--card);
+  box-shadow: 0 16px 56px rgb(6 14 40 / 20%);
+}
+.swagger-ui .dialog-ux .modal-ux .modal-ux-inner {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 1px;
+  background: var(--line);
+}
+.swagger-ui .dialog-ux .modal-ux .modal-ux-header {
+  background: var(--card);
+  padding: 12px var(--gutter);
+  border: 0;
+  gap: 10px;
+}
+.swagger-ui .dialog-ux .modal-ux .modal-ux-header h3 {
+  padding: 0;
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+.swagger-ui .dialog-ux .modal-ux-header .close-modal {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.swagger-ui .dialog-ux .modal-ux-header .close-modal:hover { background: var(--tint); }
+.swagger-ui .dialog-ux .modal-ux-header .close-modal svg { width: 16px; height: 16px; }
+.swagger-ui .dialog-ux .modal-ux .modal-ux-content {
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  background: var(--card);
+}
+.swagger-ui .dialog-ux .auth-container, .swagger-ui .dialog-ux .auth-container:last-of-type {
+  padding: var(--gutter);
+  margin: 0;
+  border: 0;
+}
+.swagger-ui .dialog-ux .auth-container .wrapper {
+  display: block;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+.swagger-ui .dialog-ux .auth-container label {
+  display: block;
+  padding: 0;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: .94rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.swagger-ui .dialog-ux .auth-container input:is([type=password],[type=text]) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.swagger-ui .dialog-ux .auth-container:only-child:has(#auth-bearer-value) h4 { display:none; }
+.swagger-ui .dialog-ux .auth-container :is(h4, code) { font-size: .96rem; }
+.swagger-ui .dialog-ux .modal-ux .auth-container .kp-auth-hint {
+  font-size: .875rem;
+  line-height: 1.5;
+  margin: 10px 0 0;
+  color: var(--subtle);
+}
+.swagger-ui .dialog-ux .auth-btn-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  margin: 22px 0 0;
+}
+.swagger-ui .dialog-ux .auth-btn-wrapper .btn { min-width: min(100%, 6.5rem); margin: 0; }
+.swagger-ui .dialog-ux .auth-container .errors { background: var(--tint); color: var(--error); }
+@media (max-width: 30rem) {
+  .swagger-ui .dialog-ux .auth-btn-wrapper .btn { flex: 1 1 7rem; }
+}
+@media (max-width: 23rem) {
+  .swagger-ui .dialog-ux .auth-btn-wrapper .btn { flex-basis: 100%; }
+}
+
+/* Expanded request. The panel width can change independently of the viewport. */
+.swagger-ui .opblock .opblock-body {
+  container: kp-request / inline-size;
+  min-width: 0;
+  border-radius: 0 0 10px 10px;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.swagger-ui .opblock-body :is(.opblock-section, .responses-wrapper, .responses-inner, .model-example, .parameters-container) {
+  min-width: 0;
+  max-width: 100%;
+}
+.swagger-ui .opblock .opblock-body .opblock-section-header {
+  align-items: center;
+  gap: 12px;
+  padding: 11px var(--gutter);
+  flex-wrap: wrap;
+  min-height: var(--control-size);
+}
+.swagger-ui .opblock .opblock-body .opblock-section-header :is(.tab-header, .tab-item, label, h4) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  margin: 0;
+}
+.swagger-ui .opblock .opblock-body .opblock-section-header h4 {
+  flex: 1 1 auto;
+  color: var(--ink);
+  font-size: .97rem;
+  line-height: 1.4;
+  font-weight: 640;
+  letter-spacing: -.01em;
+}
+.swagger-ui .opblock-body .opblock-section-header .try-out {
+  margin-inline-start: auto;
+  max-width: 100%;
+}
+.swagger-ui .opblock-body .opblock-section-header .try-out.btn-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px;
+  flex: 0 1 auto;
+}
+.swagger-ui .opblock-body .opblock-section-header .try-out .btn {
+  min-width: min(100%,6.25rem);
+  border: 1px solid var(--control);
+  border-radius: 9px;
+  transition: none;
+}
+.swagger-ui .opblock-body .opblock-section-header .body-param-content-type {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.swagger-ui .opblock-body .opblock-description-wrapper {
+  padding: 14px var(--gutter);
+  font-size: .9rem;
+}
+.swagger-ui .opblock-body :is(.renderedMarkdown p, .markdown p, .opblock-description-wrapper p) {
+  font-size: .9rem;
+  line-height: 1.5;
+  margin-block: 0 6px;
+  color: var(--subtle);
+}
+.swagger-ui .opblock-body .parameters-container .table-container,
+.swagger-ui .opblock-body .responses-inner {
+  padding: 0;
+}
+.swagger-ui .opblock-body table:is(.parameters, .responses-table) {
+  width: 100%;
+  padding: 0;
+  border-collapse: separate;
+  border-spacing: 0 1px;
+  margin: 0;
+  background: var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.swagger-ui .opblock-body :is(.parameters, .responses-table) tr { background: var(--card); }
+.swagger-ui .opblock-body table:is(.parameters, .responses-table) :is(th,td) {
+  border: 0;
+  vertical-align: middle;
+  padding: 12px var(--gutter);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.swagger-ui .opblock-body table:is(.parameters, .responses-table) thead :is(th,td) {
+  color: var(--subtle);
+  font-size: .81rem;
+  font-weight: 570;
+  padding-block: 9px;
+}
+.swagger-ui .opblock-body table.parameters .parameters-col_name { width: 32%; }
+.swagger-ui .opblock-body table.parameters .parameters-col_description { width: 68%; }
+.swagger-ui .opblock-body .parameters-col_name .parameter__name {
+  font-size: .915rem;
+  font-family: var(--mono);
+  font-weight: 580;
+  margin: 0;
+}
+.swagger-ui .opblock-body .parameters-col_name :is(.parameter__in, .parameter__type) {
+  display: inline;
+  font-family: inherit;
+  font-size: .8rem;
+  font-weight: 450;
+  color: var(--subtle);
+  font-style: normal;
+  padding: 0 .4em 0 0;
+}
+.swagger-ui .opblock-body .parameter__deprecated:empty { display: none; }
+.swagger-ui .opblock-body :is(.parameters-col_description, .opblock-section-header, .response-controls) select {
+  border: 1px solid var(--control);
+  border-radius: 9px;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.swagger-ui .opblock-body .parameters-col_description input:not([type=checkbox],[type=radio]) {
+  margin: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.swagger-ui .opblock-body .model-example { margin: 0; }
+.swagger-ui .opblock-body .model-example .tab {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  margin: 0 0 12px;
+  border-radius: 100px;
+  border: 1px solid var(--line);
+  background: var(--tint);
+  gap: 0;
+}
+.swagger-ui .opblock-body .model-example :is(.tab,.kp-example-view)[hidden] { display: none; }
+.swagger-ui .opblock-body .model-example select.kp-example-view {
+  width: 100%;
+  margin: 0 0 12px;
+  min-height: 44px;
+  align-items: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.swagger-ui .opblock-body .model-example select.kp-example-view::picker(select) {
+  width: anchor-size(width); background: var(--card); color: var(--ink);
+}
+.swagger-ui .opblock-body .tab li.tabitem {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  line-height: 1.35;
+}
+.swagger-ui .opblock-body .tab li.tabitem:first-of-type::after { display: none; }
+.swagger-ui .opblock-body .tab li button.tablinks {
+  display: inline-flex;
+  width: 100%;
+  min-height: max(36px, 2.15rem);
+  justify-content: center;
+  align-items: center;
+  padding: 6px 13px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 100px;
+  font-size: .84rem;
+  font-weight: 570;
+  color: var(--subtle);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.swagger-ui .opblock-body .tab li button.tablinks:hover { color: var(--action); }
+.swagger-ui .opblock-body .tab li.active button.tablinks {
+  color: var(--action);
+  background: var(--card);
+  border-color: var(--line);
+}
+.swagger-ui .opblock-body textarea.body-param__text {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 8rem;
+  height: clamp(11rem, 27vh, 18rem);
+  resize: vertical;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--tint);
+  box-shadow: none;
+  color: var(--ink);
+  tab-size: 2;
+  font: 450 .9rem/1.6 var(--mono);
+}
+#kp-main .opblock-body textarea.body-param__text { font-family: var(--mono); }
+.swagger-ui .opblock-body :is(input, select, textarea):is(.invalid, [aria-invalid=true]),
+.swagger-ui .opblock-body .validation-errors {
+  color: var(--error);
+  border: 1px solid var(--error);
+  background: color-mix(in srgb, var(--error) 7%, var(--card));
+  animation: none;
+}
+.swagger-ui .opblock-body .validation-errors {
+  padding: 12px var(--gutter);
+  margin: 12px var(--gutter);
+  border-radius: 9px;
+}
+.swagger-ui .opblock-body .validation-errors p,
+.swagger-ui .opblock-body .opblock-description-wrapper .kp-json-error {
+  color: var(--error);
+  font-weight: 550;
+  margin: 8px 0 0;
+}
+.swagger-ui .opblock-body > :is(.execute-wrapper, .btn-group) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 12px var(--gutter) 18px;
+  margin: 0;
+}
+.swagger-ui .opblock-body :is(.execute-wrapper, .btn-group) .btn:is(.execute, .btn-clear) {
+  width: auto;
+  flex: 0 1 auto;
+  min-width: min(100%, 8.5rem);
+  padding-inline: 18px;
+  border-radius: 9px;
+  margin: 0;
+}
+.swagger-ui .opblock-body .btn-group .btn.btn-clear {
+  border: 1px solid var(--control);
+  color: var(--ink);
+}
+.swagger-ui .opblock-body .btn.execute:disabled {
+  background: var(--tint);
+  color: var(--subtle);
+  border-color: var(--line);
+  cursor: progress;
+}
+
+/* Keep the current result separate from the examples shipped in the spec. */
+html[data-kp-interactions] .swagger-ui .opblock-body > .loading-container,
+.swagger-ui .opblock-body .kp-request-status:empty,
+.swagger-ui .opblock-body table.responses-table.kp-no-links .response-col_links { display: none; }
+.swagger-ui .opblock-body .kp-request-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  min-height: 30px;
+  font-size: .84rem;
+  font-weight: 580;
+  line-height: 1.35;
+  border-radius: 20px;
+  color: var(--action);
+  background: var(--wash);
+  font-variant-numeric: tabular-nums;
+}
+.swagger-ui .opblock-body .kp-request-status[data-state=error] {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 9%, var(--card));
+}
+.swagger-ui .opblock-body .kp-request-status[data-state=success] {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, var(--card));
+}
+.swagger-ui .opblock-body .responses-inner > div:first-child {
+  padding: 16px var(--gutter);
+}
+.swagger-ui .opblock-body .responses-inner :is(h4,h5) {
+  font-size: .9rem;
+  line-height: 1.4;
+  font-weight: 600;
+  margin: 14px 0 10px;
+}
+.swagger-ui .opblock-body .responses-inner > h4 { padding-inline: var(--gutter); }
+.swagger-ui .opblock-body table.responses-table { table-layout: fixed; }
+.swagger-ui .opblock-body table.responses-table .response-col_description { width: auto; }
+.swagger-ui .opblock-body table.responses-table :is(th,td) { vertical-align: top; }
+.swagger-ui .opblock-body table.responses-table .response-col_status {
+  width: 6.25rem;
+  padding-inline-end: 4px;
+  color: var(--ink);
+}
+.swagger-ui .opblock-body table.responses-table tbody .response-col_status {
+  font: 650 .94rem/1.5 var(--mono);
+}
+.swagger-ui .opblock-body table.responses-table .response-col_links { width: 15%; }
+.swagger-ui .opblock-body .response-control-media-type { max-width: 100%; }
+.swagger-ui .opblock-body .response-controls {
+  margin: 12px 0 16px;
+  gap: 10px;
+}
+.swagger-ui .opblock-body .response-controls small {
+  color: var(--subtle);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+.swagger-ui .opblock-body .response-controls small code { color: var(--ink); }
+.swagger-ui .opblock-body :is(.curl-command, .response-col_description > div:has(> h5 + .highlight-code)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.swagger-ui .opblock-body .response-col_description > div:has(> h5 + .highlight-code) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.swagger-ui .opblock-body .response-col_description h5 + .highlight-code { display: contents; }
+.swagger-ui .opblock-body .curl-command h4 { margin: 0; }
+.swagger-ui .opblock-body .curl-command > :not(h4,.copy-to-clipboard),
+.swagger-ui .opblock-body .highlight-code pre { grid-column: 1 / -1; min-width: 0; }
+.swagger-ui .opblock-body .kp-copy-status { font-size: .85rem; margin: 0; color: var(--subtle); }
+.swagger-ui .opblock-body :is(.highlight-code,.curl-command) .copy-to-clipboard,
+.swagger-ui .opblock-body .highlight-code .download-contents {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+}
+.swagger-ui .opblock-body :is(.highlight-code,.curl-command) .copy-to-clipboard button,
+.swagger-ui .opblock-body .highlight-code .download-contents {
+  font: 560 .84rem/1.35 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  width: auto;
+  height: auto;
+  min-height: max(36px, 2.2rem);
+  background: var(--card);
+  padding: 6px 13px;
+  color: var(--ink);
+  cursor: pointer;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+}
+.swagger-ui .opblock-body .copy-to-clipboard button::after { content: "Copy"; }
+.swagger-ui .opblock-body :is(.copy-to-clipboard button, .download-contents):hover { background: var(--tint); }
+.swagger-ui .opblock-body pre:is(.microlight,.example,.curl),
+.swagger-ui .opblock-body .request-url pre {
+  box-sizing: border-box;
+  background: #151c30 !important;
+  color: #edf2ff !important;
+  border-radius: 9px;
+  padding: 14px;
+  font: 440 .85rem/1.6 var(--mono);
+  tab-size: 2;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(45vh, 32rem);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #818ba6 #151c30;
+}
+.swagger-ui .opblock-body pre,
+.swagger-ui .opblock-body pre :is(code,span) {
+  font-family: var(--mono);
+  font-size: inherit;
+  line-height: inherit;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.swagger-ui .opblock-body .model-box {
+  max-width: 100%;
+  color: var(--ink);
+  background-color: var(--tint);
+  border-radius: 9px;
+}
+@container kp-request (max-width: 41rem) {
+  .swagger-ui .opblock .opblock-body .opblock-section-header { gap: 8px; }
+  .swagger-ui .opblock-body table:is(.parameters,.responses-table) :is(th,td) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+  .swagger-ui .opblock-body table:is(.parameters,.responses-table) { display: block; }
+  .swagger-ui .opblock-body table:is(.parameters,.responses-table) thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .swagger-ui .opblock-body table:is(.parameters,.responses-table) tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
+  .swagger-ui .opblock-body table:is(.parameters,.responses-table) tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 14px var(--gutter);
+  }
+  .swagger-ui .opblock-body .live-responses-table tbody tr.response { padding-inline: 0; }
+  .swagger-ui .opblock-body .response-col_description > div:has(> h5 + .highlight-code) {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    align-items: stretch;
+  }
+  .swagger-ui .opblock-body .response-col_description > div:has(> .highlight-code) h5 {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  .swagger-ui .opblock-body .highlight-code .copy-to-clipboard button { width: 100%; }
+  .swagger-ui .opblock-body .model-example .tab { width: 100%; }
+  .swagger-ui .opblock-body .tab li button.tablinks { padding-inline: 5px; font-size: .8rem; }
+  .swagger-ui .opblock-body .responses-inner label,
+  .swagger-ui .opblock-body .response-controls :is(.response-control-media-type, .content-type-wrapper, select) {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@container kp-request (max-width: 26rem) {
+  .swagger-ui .opblock .opblock-body .opblock-section-header > :is(.try-out, label, h4, .tab-header),
+  .swagger-ui .opblock-body .opblock-section-header :is(.try-out__btn, select) { width: 100%; }
+  .swagger-ui .opblock-body :is(.execute-wrapper, .btn-group) .btn:is(.execute, .btn-clear) { flex: 1 1 9rem; }
+}
+@container kp-request (max-width: 19rem) {
+  .swagger-ui .opblock-body .opblock-section-header .try-out.btn-group,
+  .swagger-ui .opblock-body .response-col_description > div:has(> h5 + .highlight-code) {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+@media (forced-colors: active) {
+  .swagger-ui .opblock-body .tab li.active button.tablinks { border-color: Highlight; }
+  .swagger-ui .opblock-body .copy-to-clipboard button {
+    mask: none;
+    forced-color-adjust: auto;
+  }
+  .swagger-ui .opblock-body .kp-request-status { border: 1px solid CanvasText; }
+}

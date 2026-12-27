@@ -1,0 +1,129 @@
+{
+  "format": 1,
+  "database": "sqlite",
+  "started": "2026-12-27T11:18:25.891Z",
+  "finished": "2026-12-27T11:26:11.318Z",
+  "stages": [
+    {
+      "source": "c02f4c56a10a852af40ebdfd620151db59aeae1e07aa519c470c5674920cf414",
+      "go": {
+        "version": "0.5.0-dev",
+        "cli": "08970e405f1c07c530fefb2446c9b45db69445cf2208bd0feb46e7ef555aac65"
+      },
+      "node": {
+        "version": "3.3.2",
+        "cli": "6e8c2a32810e92bf74c9e97346500645fa705055294579f7a5ed4761627dfc07"
+      }
+    },
+    {
+      "source": "2b111063414296b149387cbad46663652b5e5723fbb2165f0b22aa2f1ec5efa4",
+      "go": {
+        "version": "0.5.0-dev",
+        "cli": "4a1cc6ad19e38be15504274a103886d6262f8aa5fddf0baba9b55daa6801e226"
+      },
+      "node": {
+        "version": "3.3.2",
+        "cli": "37ebdeaeb2a8dce821c722dffd37fba47e97c62eb195ba5dc0afff2ac876e0ba"
+      }
+    },
+    {
+      "source": "139296b99ff5dcda1c9977fb02672bdc8e8c7d0d9342e7fd330ff0f901503bba",
+      "go": {
+        "version": "0.5.0-dev",
+        "cli": "fc7342c580f287c9a6155adc643af34f2cec399c55a0983d00530e1cc7eb6c69"
+      },
+      "node": {
+        "version": "3.3.2",
+        "cli": "000ed22140acb321bd941765dd9da8e82d6ea2597233685747a37b913a362159"
+      }
+    }
+  ],
+  "results": [
+    {
+      "runtime": "go",
+      "authored": "afeb4de41b0f9a057115357fab0c40ba8b31403ae77f5ea7ba01ac751a7bd8ba",
+      "steps": [
+        {
+          "source": "c02f4c56a10a852af40ebdfd620151db59aeae1e07aa519c470c5674920cf414",
+          "project": "a629b448c74227515fae1858aa0a5ba351ec12d650bfaabf2a6128bf63043e1b",
+          "authored": "afeb4de41b0f9a057115357fab0c40ba8b31403ae77f5ea7ba01ac751a7bd8ba",
+          "version": 1,
+          "read": true,
+          "denied": true,
+          "conflict": true,
+          "integrity": true,
+          "preview": true,
+          "regenerated": true
+        },
+        {
+          "source": "2b111063414296b149387cbad46663652b5e5723fbb2165f0b22aa2f1ec5efa4",
+          "project": "e43ae702f33627db4bb6034616b7829e2f3f7c9eaaadc633906ba9ac213c25b4",
+          "authored": "afeb4de41b0f9a057115357fab0c40ba8b31403ae77f5ea7ba01ac751a7bd8ba",
+          "version": 2,
+          "read": true,
+          "denied": true,
+          "conflict": true,
+          "integrity": true,
+          "preview": true,
+          "regenerated": true
+        },
+        {
+          "source": "139296b99ff5dcda1c9977fb02672bdc8e8c7d0d9342e7fd330ff0f901503bba",
+          "project": "d9ed4bcb2ffb75718d5be7ab8f83918c21c082dbfd7b781247b9f100455ed866",
+          "authored": "afeb4de41b0f9a057115357fab0c40ba8b31403ae77f5ea7ba01ac751a7bd8ba",
+          "version": 3,
+          "read": true,
+          "denied": true,
+          "conflict": true,
+          "integrity": true,
+          "preview": true,
+          "regenerated": true
+        }
+      ],
+      "restored": true
+    },
+    {
+      "runtime": "node",
+      "authored": "994d5ec41c1e9ce6b212f223995023a4c0e0ddb7e83e9b479e6442976f11a42f",
+      "steps": [
+        {
+          "source": "c02f4c56a10a852af40ebdfd620151db59aeae1e07aa519c470c5674920cf414",
+          "project": "4ca10e90e4c96255fef3e8ed39bc97ffb7fe5804368df4bd4100c2486b51d2ea",
+          "authored": "994d5ec41c1e9ce6b212f223995023a4c0e0ddb7e83e9b479e6442976f11a42f",
+          "version": 1,
+          "read": true,
+          "denied": true,
+          "conflict": true,
+          "integrity": true,
+          "preview": true,
+          "regenerated": true
+        },
+        {
+          "source": "2b111063414296b149387cbad46663652b5e5723fbb2165f0b22aa2f1ec5efa4",
+          "project": "bd40f3b7ab10f26ec82910b7d36fc6efef91815d164f935a8e74d086f701a65d",
+          "authored": "994d5ec41c1e9ce6b212f223995023a4c0e0ddb7e83e9b479e6442976f11a42f",
+          "version": 2,
+          "read": true,
+          "denied": true,
+          "conflict": true,
+          "integrity": true,
+          "preview": true,
+          "regenerated": true
+        },
+        {
+          "source": "139296b99ff5dcda1c9977fb02672bdc8e8c7d0d9342e7fd330ff0f901503bba",
+          "project": "0d15fffd22bb0dfb7544c4cf17d573ed06eb49abbeb4bf696db4dfef8348dc0e",
+          "authored": "994d5ec41c1e9ce6b212f223995023a4c0e0ddb7e83e9b479e6442976f11a42f",
+          "version": 3,
+          "read": true,
+          "denied": true,
+          "conflict": true,
+          "integrity": true,
+          "preview": true,
+          "regenerated": true
+        }
+      ],
+      "restored": true
+    }
+  ]
+}

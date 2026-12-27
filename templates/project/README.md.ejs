@@ -1,0 +1,200 @@
+# <%= projectName %>
+
+An enterprise Node.js API scaffolded with [kimepop](https://github.com/) —
+Clean Architecture, Domain-Driven Design, the repository pattern and
+event-driven side effects, with archive-first data handling and audit logging.
+
+## Running it
+
+```bash
+npm install
+cp .env.example .env
+<% if (locals.sql) { %># Set DATABASE_URL in .env for a dedicated <%= database %> database first.
+npm run migrate
+<% } else { %>docker compose up -d mongo mongo-init
+# Wait for true before starting the API
+docker compose exec mongo mongosh --quiet --eval 'db.hello().isWritablePrimary'
+<% } -%>
+npm run dev
+```
+
+<% if (locals.sql) { %>The <%= database %> adapter stores JSON documents in a service-owned SQL table.
+It validates records with Mongoose schemas without connecting to MongoDB.
+Use this profile for bounded collections. It scans each module for queries,
+serializes writes on a service lock and uses SQL transactions. Custom MongoDB
+hooks and direct Mongoose model queries are unsupported.
+Run migrations separately from the runtime and protect database credentials.
+
+For a local IAM installation, configure `AUTH_MODE=jwt`, a high-entropy
+`JWT_SECRET` of at least 32 bytes, and explicit `JWT_ISSUER` and
+`JWT_AUDIENCE`. SQL IAM requires `KIMEPOP_ACCOUNT_POLICY` on the identity
+owner. Configure the policy under **Environment** in the console or
+start with `KIMEPOP_ACCOUNT_POLICY={}` in a trusted launch environment.
+Configure the dedicated authenticator key and trusted passkey origin
+before enrolling those factors. Back up the policy separately and
+securely. Keep it off consumer services. Start with an empty IAM database
+and use **Users & authentication → Set up administrator**. For the CLI,
+set `IAM_ADMIN_EMAIL` and pipe a generated private password to
+`kimepop seed-iam`. Do not pass the password in command arguments.
+
+<% } else { %>Generated writes require a MongoDB replica set or mongos. A standalone
+server is read-only for generated repositories. Use a dedicated database
+and keep its credentials outside source control. For the local Docker
+fixture and an API running on the host, set
+`MONGO_URI=mongodb://127.0.0.1:27017/<%= projectName %>?replicaSet=rs0&directConnection=true`
+in `.env`. The API inside Compose already uses the internal address. Keep this
+single-node topology local. Production requires database authentication,
+verified TLS, backups and a tested recovery procedure.
+
+<% } %>Wait for the service to report that it is listening. Open the `docs` URL
+in its startup log. For a service started from Kimepop, open **Console →
+Server → Swagger UI**. The console selects a free local port on each start.
+
+- Check process health at `/health`. This route reports the local connection
+  state and can return HTTP 200 while the database is unavailable.
+- Use `GET /ready` for the container probe. It checks the database with a
+  read-only operation and returns `{"success":true}` with HTTP 200, or
+  `{"success":false}` with HTTP 503 on failure or a two-second timeout.
+  Readiness does not establish write access or transaction support.
+- Browse the API in Swagger UI at `/docs` or download `/docs.json`.
+- To request structured errors on generated API routes, send
+  `Accept: application/problem+json` or select **Request problem details**
+  in API Studio. A problem includes `type`, `title`, `status`, `code`, `detail`
+  and `fields`. Successful responses and the default JSON errors are unchanged.
+- Expand a GET route, choose **Try it out**, fill in any required values
+  and choose **Execute**. Use **Authorize** for a test account if required.
+  Write requests affect the connected database.
+- The default API prefix is `/api/v1`. Set `API_PREFIX` before startup to
+  change it. Use a path such as `/catalog/v2` outside the reserved `/docs` tree.
+
+If a connection is refused, check the current address and server status.
+Port 3000 is the default for a direct start with no `PORT` override.
+
+`AUTH_MODE=dev` (the default outside production) attaches a local user with
+every permission so routes are reachable before an identity provider exists.
+It is refused when `NODE_ENV=production`.
+
+## Use an external OpenID Connect issuer
+
+An external-only service can verify its API tokens with discovery and live
+introspection. Configure this profile in the deployment environment outside
+`.env`. Give each service its own issuer registration, database connection,
+API audience and client credentials. Keep the client secret on the server.
+
+Set `AUTH_MODE=jwt`, `OIDC_DISCOVERY=true`, `JWT_ISSUER` to the exact HTTPS
+issuer without a trailing slash, `JWT_AUDIENCE`, `TENANT_ID`, `SERVICE_PURPOSE`,
+`KIMEPOP_OIDC_CLIENT_ID`, `KIMEPOP_OIDC_CLIENT_SECRET` and
+`KIMEPOP_OIDC_PERMISSIONS`. Use space-separated exact business operations
+such as `invoice:read`. Optionally allow individual machine subjects with
+`SERVICE_SUBJECTS`. Keep shared JWT secrets, local IAM modules, account
+policies and Kimepop issuer bridges on separate services.
+
+Require an `at+jwt` access token with a lifetime of up to 15 minutes.
+The issuer must return matching subject, token ID, expiry, audience, tenant,
+purpose, principal type and current grants on introspection. Human identities
+need an `mfa` authentication method. A missing or inactive identity is denied.
+The provider can narrow the configured permissions. Record policies still apply.
+
+For a module with `recordScope: "assigned"`, an operator may include its exact
+name in `KIMEPOP_OIDC_ASSIGNED_MODULES` alongside a matching business operation.
+Review this option in Environment when using the console. Both the access
+token and current provider response must confirm `workflow:human` and the
+operation. To read another person's claim, they must also confirm
+`claim:assigned:<record ID>` for that exact record. Keep these attestations
+out of the operation allowlist. They confer no workflow or role authority.
+
+For browser sign-in the server may use `createProvider` in
+`src/core/iam/oidc.js` with an explicit HTTPS `KIMEPOP_OIDC_REDIRECT_URI`.
+The hosting application must bind and consume the one-time flow in its own
+server session. No public callback route is installed. See the Kimepop guide
+`docs/PLATFORM-OIDC.md` for the claims, server integration and upgrade steps.
+
+## Adding a module
+
+```bash
+kimepop add-module invoice --domain finance \
+  --fields "reference:string!,amount:number!,dueOn:date!" \
+  --statuses "draft,submitted,approved,paid"
+```
+
+The module is mounted automatically at `/api/v1/invoices`. Nothing to register.
+
+## Field types
+
+Run `kimepop field-types` to list all 42 types. For a nested array use
+`lines:object(sku:string!,price:money(18,2)!)[]`. Send exact amounts as
+strings, for example `{"amount":"12.50","currency":"TZS"}`. Omit
+`sequence` values from writes. Use `serial:sequence(gapless)` for a permanent register.
+With statuses `draft,approved,cancelled`, declare
+`serial:sequence(gapless,reserveUntil:approved,voidOn:cancelled)` to
+reserve on creation and issue on approval. A cancellation requires a
+reason. Voided numbers remain in the register. Read the current state in
+`metadata.numberStates.serial`. Tracked records cannot be deleted.
+Use a transactional SQL database or a MongoDB replica set or mongos.
+For existing numbers, pause writes and take a database backup. Regenerate
+with the new tracking rules, then preview with
+`kimepop backfill-numbers ticket.serial` or **Project tools → Backfill numbers**.
+Verify every proposed state. To commit from the CLI, set
+`KIMEPOP_MIGRATION_ACTOR` to the operator ID and repeat the command with
+`--approve` and the exact preview digest. Preview again before restarting.
+
+`secret` and `encrypted` are write-only. The server hashes secrets with
+scrypt. For encrypted data configure `KIMEPOP_FIELD_KEY` with 32 random
+bytes encoded as base64 in your secret manager. Back up the key securely.
+
+To link existing files, call `require("./src/core").configureFileResolver`
+at startup with an async function that checks the actor, module, recordId
+and fileId against trusted storage. Return null to deny or return fileId
+and the stored mimeType and sha256. Attach files, images and documents
+only on update. Links are denied until a resolver is configured.
+
+## Changing a module
+
+Each module owns one `<entity>.spec.js`. Edit it, then:
+
+```bash
+kimepop generate invoice
+```
+
+The schema, entity field rules, request validators, OpenAPI document, event
+constants, permissions, API reference and derived tests all follow. Files under
+`_generated/` are rewritten; everything else is yours and is never touched.
+
+## Checks
+
+```bash
+npm test              # module tests, derived and authored
+kimepop doctor        # the enterprise acceptance checklist
+```
+
+## Layout
+
+```
+src/
+├── app.js                 express app (no listen — testable)
+├── index.js               server bootstrap and graceful shutdown
+├── db.js                  MongoDB connection
+├── config/                the only place process.env is read
+├── middleware/            authenticate, requestContext, errorHandler
+├── core/                  the runtime framework (from kimepop; don't edit)
+├── docs/                  OpenAPI assembly and shared schemas
+└── modules/
+    ├── index.js           auto-discovers and mounts every module
+    └── <module>/          one business domain
+```
+
+## Conventions
+
+- Responses are `{ success, message, data, meta? }`; failures are
+  `{ success: false, message, error: { code, details } }`.
+- Lists cap at 100 per page and return full pagination meta.
+- Records are archived with a reason, not deleted. Hard delete is restricted
+  and audited.
+- Each generated repository mutation appends event metadata in the same
+  transaction. An audit failure rolls back the write. Readable histories
+  require record access and `console:audit` on the managed server. Object
+  Lock export also requires `console:auditExport`. Review IAM permissions
+  after upgrades and preserve existing accounts. Separately published
+  custom events use best-effort handlers. Direct writes outside generated
+  repositories require their own transaction and audit enforcement.
+- Concurrent updates are guarded by `version`; a losing writer gets `409`.

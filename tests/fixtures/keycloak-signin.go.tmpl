@@ -1,0 +1,56 @@
+// Test-only host for the generated enterprise sign-in adapter. The callback
+// and the access token stay on the private pipe inherited from the fixture.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"net/url"
+	"os"
+	"time"
+
+	"PROJECT_MODULE/internal/core"
+)
+
+func check(err error) {
+	if err != nil {
+		os.Exit(1)
+	}
+}
+
+func main() {
+	control := os.NewFile(3, "private")
+	defer control.Close()
+	ctx, done := context.WithTimeout(context.Background(), 100*time.Second)
+	defer done()
+	get := os.Getenv
+	client := core.OAuthClient{ID: get("KIMEPOP_OIDC_CLIENT_ID"), Secret: get("KIMEPOP_OIDC_CLIENT_SECRET")}
+	policy, err := core.LoadDiscoveryPolicy(true, nil)
+	check(err)
+	if policy == nil {
+		os.Exit(1)
+	}
+	authority, err := core.Discover(ctx, get("JWT_ISSUER"), get("JWT_AUDIENCE"), get("TENANT_ID"),
+		get("SERVICE_PURPOSE"), get("SERVICE_SUBJECTS"), policy.ProviderClient())
+	check(err)
+	verifier, err := policy.Bind(authority)
+	check(err)
+	callback := get("KIMEPOP_OIDC_REDIRECT_URI")
+	flow, target, err := verifier.BeginSignIn(client, callback, "openid claim:read", "")
+	check(err)
+	out := json.NewEncoder(control)
+	check(out.Encode(map[string]string{"url": target}))
+	var input struct{ Callback string }
+	check(json.NewDecoder(control).Decode(&input))
+	reply, err := url.Parse(input.Callback)
+	check(err)
+	if reply.User != nil || reply.Fragment != "" || reply.Scheme+"://"+reply.Host+reply.Path != callback {
+		os.Exit(1)
+	}
+	session, err := flow.Complete(ctx, reply.Query())
+	check(err)
+	if _, err := flow.Complete(ctx, reply.Query()); err == nil {
+		os.Exit(1)
+	}
+	check(out.Encode(map[string]string{"access": session.AccessToken}))
+}

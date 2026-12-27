@@ -1,0 +1,127 @@
+.adm-docs .matrix-entry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.matrix-entry > span {
+  min-width: 0;
+  flex: 1 1 21rem;
+}
+.adm-docs .matrix-entry > button {
+  white-space: normal;
+  color: var(--purple);
+  min-height: 40px;
+  padding: 0;
+}
+dialog.adm.adm-drawer.permission-matrix {
+  width: min(54rem, 100%);
+  overflow: auto;
+  scroll-padding: 1rem;
+  container: role-review / inline-size;
+}
+dialog.adm.permission-matrix[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.adm.permission-matrix > :is(header, footer) {
+  flex: none;
+}
+dialog.adm.permission-matrix > .body {
+  flex: 1 0 auto;
+}
+dialog.permission-matrix > .body > * {
+  min-width: 0;
+}
+dialog.permission-matrix .adm-filter + .adm-actions {
+  padding: 0 20px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  text-align: center;
+  grid-auto-rows: 1fr;
+}
+dialog.permission-matrix .adm-filter + .adm-actions button {
+  min-width: 0;
+  min-height: 40px;
+  white-space: normal;
+  align-self: stretch;
+}
+dialog.permission-matrix .adm-table :is(th, td, th button) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+dialog.permission-matrix .adm-table th button {
+  min-height: 40px;
+  height: 100%;
+}
+dialog.permission-matrix .adm-table table {
+  table-layout: fixed;
+}
+dialog.permission-matrix .adm-table .adm-badge {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+dialog.permission-matrix .adm-table .grant-deny {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 7%, var(--surface));
+}
+dialog.permission-matrix .adm-table .grant-unassigned {
+  color: var(--muted);
+  background: var(--tint);
+}
+@container role-review (min-width: 30.01rem) {
+  dialog.permission-matrix .adm-table :is(th, td) {
+    padding-inline: clamp(6px, 1.5cqi, 14px);
+  }
+  dialog.permission-matrix .adm-table th:nth-last-child(2) {
+    width: 30%;
+  }
+  dialog.permission-matrix .adm-table th:nth-last-child(5) {
+    width: 21%;
+  }
+}
+@container role-review (max-width: 30rem) {
+  dialog.permission-matrix .adm-filter + .adm-actions {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+  dialog.permission-matrix .adm-filter {
+    flex-wrap: wrap;
+  }
+  dialog.permission-matrix .adm-filter input {
+    flex-basis: 11rem;
+  }
+}
+@media (forced-colors: active) {
+  @container role-review (min-width: 30.01rem) {
+    dialog.permission-matrix .adm-table:has(table) {
+      margin: 0 -1px -1px;
+      max-width: calc(100% + 2px);
+    }
+    dialog.permission-matrix .adm-table table {
+      border-collapse: collapse;
+    }
+    dialog.permission-matrix .adm-table :is(th, td) {
+      border: 1px solid CanvasText;
+      outline: none;
+    }
+  }
+  dialog.permission-matrix :is(header, footer) {
+    position: relative;
+  }
+  dialog.permission-matrix header::after,
+  dialog.permission-matrix footer::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: CanvasText;
+    pointer-events: none;
+    forced-color-adjust: none;
+  }
+  dialog.permission-matrix footer::before {
+    inset: 0 0 auto;
+  }
+}

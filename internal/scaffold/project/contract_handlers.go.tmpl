@@ -1,0 +1,11 @@
+package main
+
+import "github.com/Lurgic-error/kimepop-cli/internal/core"
+
+// Bind HTTP adapters here by operationId. Inject narrow repository ports
+// into application use cases. Require record and audience checks, revision
+// comparisons and atomic command receipts before enabling an operation.
+// An unbound route is denied even to an authenticated caller.
+func endpoints(repo core.Repository) map[string]core.Endpoint {
+ return map[string]core.Endpoint{}
+}

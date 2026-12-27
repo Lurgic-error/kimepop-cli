@@ -1,0 +1,407 @@
+// Synthetic integration fixture installed only in a temporary test overlay.
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/nats-io/nats.go"
+	js "github.com/nats-io/nats.go/jetstream"
+	c "kimepop.local/SERVICE/internal/adapters/commands"
+	wf "kimepop.local/SERVICE/internal/application/workflow"
+	"kimepop.local/SERVICE/internal/core"
+)
+
+const tenant = "pilot"
+const source = "ew.consumer.referral.water.v1"
+const reply = "ew.water.receipt.consumer.v1"
+const object = "00000000-0000-4000-8000-000000000004"
+const revision = "00000000-0000-4000-8000-000000000003"
+const basis = "00000000-0000-4000-8000-000000000006"
+const projection = "00000000-0000-4000-8000-000000000005"
+const hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+func must(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+func count(t *testing.T, db *sql.DB, table string, want int) {
+	t.Helper()
+	var n int
+	must(t, db.QueryRow("SELECT count(*) FROM "+table).Scan(&n))
+	if n != want {
+		t.Fatalf("%s count %d, expected %d", table, n, want)
+	}
+}
+func TestLiveJourney(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 90*time.Second)
+	defer cancel()
+	socket := os.Getenv("KP_TEST_SOCKET")
+	if socket == "" || !strings.HasPrefix(socket, "/") {
+		t.Fatal("private socket required")
+	}
+	db, err := sql.Open("pgx", "host="+socket+" port=55437 user="+c.Owner+" dbname="+c.Owner+" sslmode=disable")
+	must(t, err)
+	defer db.Close()
+	db.SetMaxOpenConns(5)
+	s := c.Store{DB: db, Tenant: tenant}
+	phase := os.Getenv("KP_TEST_PHASE")
+	if phase != "reply" {
+		must(t, c.Install(ctx, db))
+		raw, err := os.ReadFile("db/proposals/initial.sql")
+		must(t, err)
+		_, err = db.Exec(string(raw))
+		must(t, err)
+	}
+	nc, err := nats.Connect(os.Getenv("KP_TEST_BROKER"), nats.UserInfo(c.Owner, os.Getenv("KP_TEST_PASS")), nats.NoReconnect())
+	must(t, err)
+	defer nc.Close()
+	client, err := js.New(nc)
+	must(t, err)
+	j := c.JetStream{Store: s, Client: client, Stream: "HANDOFF"}
+	switch phase {
+	case "issue":
+		_, err = client.CreateStream(ctx, js.StreamConfig{Name: j.Stream, Storage: js.FileStorage, Subjects: []string{source, reply}, Duplicates: time.Minute})
+		must(t, err)
+		must(t, j.Provision(ctx, reply))
+		if j.Provision(ctx, source) == nil {
+			t.Fatal("provisioned outgoing subject")
+		}
+		exerciseHTTP(t, s)
+		count(t, db, "kp_flow_state", 1)
+		count(t, db, "kp_command_audit", 4)
+		count(t, db, "kp_command_receipt", 4)
+		count(t, db, "kp_delivery_outbox", 1)
+		lost := errors.New("lost confirmation")
+		_, err = s.Dispatch(ctx, func(ctx context.Context, sub, id string, data []byte) error {
+			if sub != source || strings.Contains(string(data), "billed") || strings.Contains(string(data), "reasonCode") {
+				t.Fatal("unexpected referral")
+			}
+			must(t, os.WriteFile(os.Getenv("KP_TEST_WIRE"), data, 0600))
+			if err := j.Publish(ctx, sub, id, data); err != nil {
+				return err
+			}
+			return lost
+		})
+		if !errors.Is(err, lost) {
+			t.Fatalf("publish: %v", err)
+		}
+		count(t, db, "kp_delivery_outbox WHERE attempts=1 AND published_at IS NULL", 1)
+		_, err = db.Exec("UPDATE kp_delivery_outbox SET due=now()")
+		must(t, err)
+		var sent atomic.Int32
+		var wg sync.WaitGroup
+		for range 4 {
+			wg.Go(func() {
+				ok, err := s.Dispatch(ctx, j.Publish)
+				if err != nil {
+					t.Error(err)
+				}
+				if ok {
+					sent.Add(1)
+				}
+			})
+		}
+		wg.Wait()
+		if sent.Load() != 1 {
+			t.Fatal("lost lease exclusivity")
+		}
+		stream, err := client.Stream(ctx, j.Stream)
+		must(t, err)
+		info, err := stream.Info(ctx)
+		must(t, err)
+		if info.State.Msgs != 1 {
+			t.Fatal("JetStream duplicate")
+		}
+		count(t, db, "kp_delivery_outbox WHERE disposition='pending' AND published_at IS NOT NULL", 1)
+	case "receive":
+		must(t, j.Provision(ctx, source))
+		_, err = db.Exec("CREATE TABLE review_queue (revision uuid PRIMARY KEY, workflow text NOT NULL)")
+		must(t, err)
+		failed := true
+		review := func(_ context.Context, r c.Route, e c.Envelope) (c.Intake, error) {
+			if r.Target != "OP059" || r.Source != "OP030" || e.Route != "H078" || e.Basis != basis || e.Projection != projection || e.Hash != hash || e.Version != 4 || e.Revision != revision || e.Object != object {
+				t.Fatal("wrong projection")
+			}
+			return func(ctx context.Context, u c.Unit) (string, error) {
+				_, err := u.Exec(ctx, "INSERT INTO review_queue VALUES ($1,$2)", e.Revision, r.Target)
+				if failed {
+					return "", errors.New("temporary downstream failure")
+				}
+				return "accepted", err
+			}, nil
+		}
+		if j.Pull(ctx, source, review) == nil {
+			t.Fatal("unexpected successful intake")
+		}
+		for _, table := range []string{"review_queue", "kp_delivery_inbox", "kp_delivery_outbox"} {
+			count(t, db, table, 0)
+		}
+		failed = false
+		must(t, j.Pull(ctx, source, review))
+		raw, err := os.ReadFile(os.Getenv("KP_TEST_WIRE"))
+		must(t, err)
+		must(t, s.Receive(ctx, source, raw, nil))
+		changed := []byte(strings.Replace(string(raw), hash, strings.Repeat("b", 64), 1))
+		if !errors.Is(s.Receive(ctx, source, changed, nil), c.ErrQuarantined) {
+			t.Fatal("missed conflicting redelivery")
+		}
+		count(t, db, "kp_delivery_quarantine", 1)
+		count(t, db, "review_queue WHERE workflow='OP059'", 1)
+		count(t, db, "kp_delivery_inbox", 1)
+		count(t, db, "kp_delivery_outbox", 1)
+		ok, err := s.Dispatch(ctx, func(ctx context.Context, sub, id string, b []byte) error {
+			if sub != reply {
+				t.Fatal("wrong reply subject")
+			}
+			must(t, os.WriteFile(os.Getenv("KP_TEST_WIRE"), b, 0600))
+			return j.Publish(ctx, sub, id, b)
+		})
+		must(t, err)
+		if !ok {
+			t.Fatal("no receipt")
+		}
+	case "reply":
+		raw, err := os.ReadFile(os.Getenv("KP_TEST_WIRE"))
+		must(t, err)
+		changed := []byte(strings.Replace(string(raw), hash, strings.Repeat("b", 64), 1))
+		if !errors.Is(s.Receive(ctx, reply, changed, nil), c.ErrQuarantined) {
+			t.Fatal("failed to block mismatched receipt")
+		}
+		count(t, db, "kp_delivery_outbox WHERE disposition='pending'", 1)
+		worker, stop := context.WithCancel(ctx)
+		defer stop()
+		done := make(chan error, 1)
+		go func() {
+			done <- j.Run(worker, []string{reply}, nil, func(err error) { t.Errorf("worker error: %v", err) })
+		}()
+		for {
+			var n int
+			must(t, db.QueryRowContext(ctx, "SELECT count(*) FROM kp_delivery_outbox WHERE disposition='accepted'").Scan(&n))
+			if n == 1 {
+				break
+			}
+			select {
+			case err := <-done:
+				t.Fatalf("early stop %v", err)
+			case <-time.After(30 * time.Millisecond):
+			}
+		}
+		stop()
+		if err := <-done; !errors.Is(err, context.Canceled) {
+			t.Fatalf("shutdown %v", err)
+		}
+		must(t, s.Receive(ctx, reply, raw, nil))
+		count(t, db, "kp_delivery_inbox", 1)
+		count(t, db, "kp_delivery_outbox WHERE disposition='accepted'", 1)
+		count(t, db, "kp_command_audit", 4)
+		if err = s.Redrive(ctx, extractID(t, raw), time.Now()); !errors.Is(err, wf.ErrConflict) {
+			t.Fatal("reopened confirmed transfer")
+		}
+	default:
+		t.Fatal("invalid phase")
+	}
+}
+func extractID(t *testing.T, raw []byte) string {
+	var e c.Envelope
+	must(t, json.Unmarshal(raw, &e))
+	return e.ReplyTo
+}
+
+func exerciseHTTP(t *testing.T, s c.Store) {
+	auth := core.Auth{Secret: []byte(rand.Text() + rand.Text()), ActorFields: []string{"tenantId", "principalType"}}
+	endpoints := map[string]core.Endpoint{}
+	var blocked atomic.Bool
+	var revoked atomic.Bool
+	for _, id := range []string{"OP030_create", "OP030_submit", "OP030_assess", "OP030_record"} {
+		op, _ := wf.Lookup(id)
+		endpoints[id] = s.Bind(id, func(ctx context.Context, a core.Record, r *http.Request, body []byte, digest string) (wf.Request, wf.Grant, c.Mutation, error) {
+			who := a["userId"].(string)
+			version := map[string]int64{"create": 0, "submit": 1, "assess": 2, "record": 3}[op.Action]
+
+			var input struct{ Outcome string }
+			if err := json.Unmarshal(body, &input); err != nil {
+				return wf.Request{}, wf.Grant{}, nil, err
+			}
+			in := wf.Request{Tenant: tenant, Subject: who, Object: object, Purpose: "check", Office: "local", Operation: id, Digest: digest, Expected: version, Outcome: input.Outcome}
+			role := map[string]string{"maker": "PREP", "reviewer": "CHECK"}[who]
+			g := wf.Grant{Expected: in.Expected, Outcome: in.Outcome, Tenant: tenant, Subject: who, Audience: "staff", Object: object, Purpose: in.Purpose, Office: in.Office, Workflow: op.Workflow, Action: op.Action, Digest: digest, PolicyVersion: "v1", Assigned: !revoked.Load(), Human: true, Cleared: true, Role: role, Until: time.Now().Add(time.Minute)}
+			if op.Action == "record" {
+				g.Route = "H078"
+			}
+			return in, g, func(ctx context.Context, u c.Unit, state wf.State) (c.Effect, error) {
+				var e c.Effect
+				if op.Action == "create" {
+					_, err := u.Exec(ctx, "INSERT INTO bill_check(kp_tenant,kp_revision,territory,billed_from,billed_to,customer_class,currency,volume) VALUES($1,$2,$3,'2026-01-01','2026-01-31','domestic','TZS',10)", tenant, revision, object)
+					if err != nil {
+						return e, err
+					}
+					_, err = u.Exec(ctx, "INSERT INTO bill_check_item(kp_tenant,kp_revision,kp_position,component,quantity,unit,billed) VALUES($1,$2,0,'consumption',10,'m3',10*3427)", tenant, revision)
+					if err != nil {
+						return e, err
+					}
+				}
+				response := map[string]any{"id": object, "reference": "sample", "version": state.Version, "revisionId": revision, "stage": state.Stage, "contentHash": hash, "createdAt": time.Now().UTC()}
+				if op.Action == "assess" {
+					response = map[string]any{"id": basis, "correlation": object, "status": "checked", "recordedAt": time.Now().UTC()}
+				}
+				if op.Action == "record" {
+					e.Referral = &c.Referral{Route: "H078", Revision: revision, ContentHash: hash, Projection: projection, Basis: basis, Expires: time.Now().Add(time.Hour)}
+				}
+				if blocked.Load() {
+					return e, errors.New("owner rejected mutation")
+				}
+				var err error
+				e.Response, err = json.Marshal(response)
+				return e, err
+			}, nil
+		})
+	}
+	raw := fmt.Sprintf(`{"sourceAt":"2026-01-01T00:00:00Z","office":"%s","sector":"water","fields":{"territory":"%s","billed_from":"2026-01-01","billed_to":"2026-01-31","customer_class":"domestic","volume":"10","currency":"TZS"},"items":[{"component":"consumption","quantity":"10","unit":"m3","billed":"34270"}],"attachments":[]}`, object, object)
+	// The browser fixture only exposes the synthetic record that reached the
+	// owner's committed state. Read values from the same isolated store.
+	for _, op := range []string{"list", "read"} {
+		endpoints["OP030_"+op] = func(w http.ResponseWriter, r *http.Request, a core.Record) {
+			if a["userId"] != "maker" || a["tenantId"] != tenant || (op == "read" && r.PathValue("matterId") != object) {
+				w.WriteHeader(403)
+				return
+			}
+			var stage string
+			var version int
+			if err := s.DB.QueryRowContext(r.Context(), "SELECT stage,version FROM kp_flow_state WHERE tenant=$1 AND workflow='OP030' AND object_id=$2", tenant, object).Scan(&stage, &version); err != nil {
+				w.WriteHeader(404)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			if op == "list" {
+				rows := []core.Record{}
+				if strings.Contains("W-014", r.URL.Query().Get("q")) {
+					rows = append(rows, core.Record{"id": object, "reference": "W-014", "officeLabel": "Central", "stage": stage, "ageDays": 0, "nextAction": "Review"})
+				}
+				json.NewEncoder(w).Encode(core.Record{"rows": rows})
+			} else {
+				json.NewEncoder(w).Encode(core.Record{"record": core.Record{"id": object, "reference": "W-014", "stage": stage, "version": version, "revisionId": revision, "createdAt": "2026-01-01T00:00:00Z", "contentHash": hash}, "data": json.RawMessage(raw), "history": []any{}, "allowed": []string{"read"}})
+			}
+		}
+	}
+	runClient := func(input core.Record) string {
+		cmd := exec.CommandContext(t.Context(), "node", os.Getenv("KP_TEST_HELPER"))
+		data, _ := json.Marshal(input)
+		cmd.Stdin = bytes.NewReader(data)
+		cmd.Stderr = os.Stderr
+		output, err := cmd.Output()
+		if err != nil {
+			t.Error("client verification failed", err)
+		}
+		return string(output)
+	}
+	server := httptest.NewServer(core.ContractRouter(nil, auth, operations(), endpoints, http.NotFoundHandler()))
+	defer server.Close()
+	send := func(actor, op, key, raw string, version int, want int) string {
+		path := "/v1/bill-check"
+		if op != "create" {
+			path += "/" + object + "/" + map[string]string{"submit": "submissions", "assess": "assessments", "record": "resolutions"}[op]
+		}
+		if key == revision && op == "submit" {
+			path = strings.Replace(path, object, basis, 1)
+		}
+		token, err := auth.Tokens().Sign(core.Record{"userId": actor, "tenantId": tenant, "principalType": "human"}, []string{op})
+		if err != nil {
+			t.Error(err)
+			return ""
+		}
+		if os.Getenv("KP_TEST_WEB") != "" && want >= 200 && want < 300 {
+			return runClient(core.Record{"origin": server.URL, "token": token, "op": op, "id": object, "key": key, "version": version, "body": json.RawMessage(raw), "want": want})
+		}
+		req, err := http.NewRequest("POST", server.URL+path, strings.NewReader(raw))
+		if err != nil {
+			t.Error(err)
+			return ""
+		}
+		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("Idempotency-Key", key)
+		req.Header.Set("Content-Type", "application/json")
+		if version > 0 {
+			req.Header.Set("If-Match", fmt.Sprintf("%q", fmt.Sprint(version)))
+		}
+		res, err := server.Client().Do(req)
+		if err != nil {
+			t.Error(err)
+			return ""
+		}
+		defer res.Body.Close()
+		body, err := io.ReadAll(res.Body)
+		if err != nil || res.StatusCode != want {
+			t.Errorf("%s status %d expected %d", op, res.StatusCode, want)
+		}
+		return string(body)
+	}
+
+	send("maker", "create", basis, "{}", 0, 400)
+	send("reviewer", "create", basis, raw, 0, 403)
+	blocked.Store(true)
+	send("maker", "create", basis, raw, 0, 503)
+	count(t, s.DB, "bill_check", 0)
+	count(t, s.DB, "kp_flow_state", 0)
+	blocked.Store(false)
+	replies := make([]string, 5)
+	var wg sync.WaitGroup
+	for i := range replies {
+		wg.Go(func() { replies[i] = send("maker", "create", basis, raw, 0, 201) })
+	}
+	wg.Wait()
+	for _, v := range replies {
+		if v == "" || v != replies[0] {
+			t.Fatal("replay changed response")
+		}
+	}
+	count(t, s.DB, "bill_check_item WHERE billed=34270", 1)
+	send("maker", "create", basis, strings.Replace(raw, "34270", "1", 1), 0, 409)
+	revoked.Store(true)
+	send("maker", "create", basis, raw, 0, 403)
+	revoked.Store(false)
+	sub := fmt.Sprintf(`{"revisionId":"%s","contentHash":"%s"}`, revision, hash)
+	send("maker", "submit", revision, sub, 1, 403)
+	send("maker", "submit", projection, sub, 2, 412)
+	send("maker", "submit", projection, strings.Replace(sub, hash, strings.Repeat("b", 64), 1), 1, 409)
+	send("maker", "submit", projection, sub, 1, 200)
+	assess := fmt.Sprintf(`{"position":"supported","findingsEvidence":"%s","ruleVersion":"%s"}`, object, basis)
+	send("reviewer", "assess", revision, assess, 2, 201)
+	record := fmt.Sprintf(`{"assessmentId":"%s","outcome":"match","authorityEvidence":"%s","signedDocument":"%s","revisionId":"%s","reasonCode":"sample"}`, basis, basis, projection, revision)
+	send("reviewer", "record", object, strings.Replace(record, basis, projection, 1), 3, 409)
+	send("reviewer", "record", object, strings.Replace(record, revision, projection, 1), 3, 409)
+	// Force a failure after enqueue, then prove the owner can retry once.
+	_, err := s.DB.Exec("ALTER TABLE kp_command_audit ADD CONSTRAINT reject_record CHECK(action <> 'record')")
+	must(t, err)
+	send("reviewer", "record", object, record, 3, 503)
+	count(t, s.DB, "kp_flow_state WHERE version=3", 1)
+	count(t, s.DB, "kp_delivery_outbox", 0)
+	count(t, s.DB, "kp_command_receipt", 3)
+	_, err = s.DB.Exec("ALTER TABLE kp_command_audit DROP CONSTRAINT reject_record")
+	must(t, err)
+	send("reviewer", "record", object, record, 3, 201)
+	send("reviewer", "record", object, record, 3, 201)
+	if os.Getenv("KP_TEST_WEB") != "" {
+		token, err := auth.Tokens().Sign(core.Record{"userId": "maker", "tenantId": tenant, "principalType": "human"}, []string{"queue", "read"})
+		must(t, err)
+		t.Log(runClient(core.Record{"origin": server.URL, "token": token, "id": object}))
+	}
+}

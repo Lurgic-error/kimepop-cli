@@ -1,0 +1,11 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports: ["127.0.0.1:3000:3000"]
+<% if (database === "sqlite") { %>    environment:
+      DATABASE_URL: /data/app.db
+    volumes: ["app-data:/data"]
+volumes:
+  app-data:
+<% } %>

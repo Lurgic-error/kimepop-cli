@@ -1,0 +1,180 @@
+// Exercise every registered transfer against isolated stores. Domain effects,
+// grants and intake decisions are synthetic. No gateway authorization is bypassed
+// in a running service. This test uses the internal application entry point.
+package commands
+
+import (
+	"context"
+	"crypto/rand"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/nats-io/nats.go"
+	js "github.com/nats-io/nats.go/jetstream"
+	wf "kimepop.local/SERVICE/internal/application/workflow"
+)
+
+func TestRegisterMesh(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 120*time.Second)
+	defer cancel()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	var spec struct {
+		Metadata struct {
+			Policies map[string]struct {
+				Rights   map[string][]string
+				Outcomes []string
+			}
+			Referrals []struct{ ID, Source, Target, Mode, Publisher, Recipient string }
+		}
+	}
+	data, err := os.ReadFile("service.json")
+	check(err)
+	check(json.Unmarshal(data, &spec))
+	socket := os.Getenv("KP_TEST_SOCKET")
+	if !strings.HasPrefix(socket, "/") {
+		t.Fatal("private socket required")
+	}
+	db, err := sql.Open("pgx", "host="+socket+" port=55437 user="+Owner+" dbname="+Owner+" sslmode=disable")
+	check(err)
+	defer db.Close()
+	db.SetMaxOpenConns(3)
+	check(Install(ctx, db))
+	_, err = db.ExecContext(ctx, "CREATE TABLE pilot_queue(route text PRIMARY KEY,target text NOT NULL)")
+	check(err)
+	store := Store{DB: db, Tenant: "pilot"}
+	connect := func(user, pass string) js.JetStream {
+		nc, err := nats.Connect(os.Getenv("KP_TEST_BROKER"), nats.UserInfo(user, pass), nats.NoReconnect(), nats.CustomInboxPrefix("_INBOX."+user))
+		check(err)
+		t.Cleanup(nc.Close)
+		client, err := js.New(nc)
+		check(err)
+		return client
+	}
+	admin := connect("setup", os.Getenv("KP_TEST_SETUP"))
+	j := JetStream{Store: store, Client: admin, Stream: "HANDOFF"}
+	_, err = admin.CreateStream(ctx, js.StreamConfig{Name: j.Stream, Storage: js.FileStorage, Subjects: strings.Fields(os.Getenv("KP_TEST_SUBJECTS"))})
+	check(err)
+	for _, subject := range Incoming() {
+		check(j.Provision(ctx, subject))
+	}
+	j.Client = connect(Owner, os.Getenv("KP_TEST_PASS"))
+	visited := map[string]bool{}
+	issue := func(workflow, route, mode, target string) {
+		visited[workflow] = true
+		object := newID()
+		p := spec.Metadata.Policies[workflow]
+		for i, action := range []string{"create", "submit", "assess", "record"} {
+			id := workflow + "_" + action
+			op, ok := wf.Lookup(id)
+			if !ok || op.Workflow != workflow || op.Action != action {
+				t.Fatal(id)
+			}
+			r := wf.Request{Operation: id, Expected: int64(i), Tenant: store.Tenant, Subject: []string{"maker", "maker", "reviewer", "signer"}[i], Office: "local", Object: object, Purpose: "pilot", Digest: digest([]byte(object + action))}
+			if action == "record" {
+				r.Outcome = p.Outcomes[0]
+			}
+			g := wf.Grant{Tenant: r.Tenant, Expected: r.Expected, Outcome: r.Outcome, Subject: r.Subject, Office: r.Office, Purpose: r.Purpose, Object: object, Workflow: workflow, Action: action, Audience: op.Audience, PolicyVersion: "pilot", Digest: r.Digest, Until: time.Now().Add(time.Minute), Human: true, Assigned: true, Cleared: true}
+			for role, actions := range p.Rights {
+				if slices.Contains(actions, action) {
+					g.Role = role
+					break
+				}
+			}
+			if action == "record" {
+				g.Route = route
+			}
+			result, err := store.Execute(ctx, rand.Text(), r, g, func(ctx context.Context, u Unit, state wf.State) (Effect, error) {
+				effect := Effect{Response: []byte(`{"ok":true}`)}
+				if action == "record" {
+					switch mode {
+					case "Local":
+						_, err := u.Exec(ctx, "INSERT INTO pilot_queue VALUES ($1,$2)", route, target)
+						return effect, err
+					case "Broker":
+						effect.Referral = &Referral{Route: route, Revision: newID(), ContentHash: r.Digest, Basis: newID(), Projection: newID(), Expires: time.Now().Add(time.Hour)}
+					}
+				}
+				return effect, nil
+			})
+			if err != nil || result.Version != int64(i+1) {
+				t.Fatalf("%s version %d %v", id, result.Version, err)
+			}
+		}
+	}
+	incoming, outgoing, local, commands := 0, 0, 0, 0
+	for _, r := range spec.Metadata.Referrals {
+		if r.Mode == "Local" {
+			local++
+		} else if r.Recipient == Owner {
+			incoming++
+		} else {
+			outgoing++
+		}
+		if r.Publisher == Owner {
+			issue(r.Source, r.ID, r.Mode, r.Target)
+			commands += 4
+		}
+	}
+	for id := range spec.Metadata.Policies {
+		if !visited[id] {
+			issue(id, "", "", "")
+			commands += 4
+		}
+	}
+	review := func(_ context.Context, r Route, e Envelope) (Intake, error) {
+		if r.To != Owner || e.Version != 4 {
+			return nil, ErrEnvelope
+		}
+		return func(ctx context.Context, u Unit) (string, error) {
+			_, err := u.Exec(ctx, "INSERT INTO pilot_queue VALUES($1,$2)", r.ID, r.Target)
+			return "accepted", err
+		}, nil
+	}
+	done := make(chan error, 1)
+	go func() { done <- j.Run(ctx, Incoming(), review, func(err error) { t.Errorf("worker %v", err) }) }()
+	count := func(q string) int {
+		var n int
+		check(db.QueryRowContext(ctx, "SELECT count(*) FROM "+q).Scan(&n))
+		return n
+	}
+	for count("kp_delivery_outbox WHERE disposition='accepted'") != outgoing || count("kp_delivery_outbox WHERE published_at IS NOT NULL") != incoming+outgoing {
+		select {
+		case err := <-done:
+			t.Fatal(err)
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
+	for table, want := range map[string]int{"kp_command_audit": commands, "kp_command_receipt": commands, "kp_delivery_inbox": incoming + outgoing, "pilot_queue": local + incoming, "kp_delivery_quarantine": 0} {
+		if n := count(table); n != want {
+			t.Fatalf("%s got %d want %d", table, n, want)
+		}
+	}
+	for _, r := range spec.Metadata.Referrals {
+		if r.Recipient != Owner {
+			continue
+		}
+		var target string
+		check(db.QueryRowContext(ctx, "SELECT target FROM pilot_queue WHERE route=$1", r.ID).Scan(&target))
+		if target != r.Target {
+			t.Fatal("wrong target", r.ID)
+		}
+	}
+	cancel()
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	fmt.Println("verified", Owner, len(visited), outgoing, incoming, local, commands)
+}

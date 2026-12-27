@@ -1,0 +1,23 @@
+{
+  "name": "inspection",
+  "version": "v1.0.0",
+  "minimum": "v0.5.0-dev",
+  "maximum": "v1.0.0",
+  "description": "Inspection findings with documented remediation and independent closure.",
+  "fragment": {
+    "fields": { "site": "string!", "finding": "string!", "remedy": "string" },
+    "statuses": ["open", "ready", "closed"],
+    "initialStatus": "open",
+    "transitions": { "open": ["ready"], "ready": ["closed"], "closed": [] },
+    "workflowPolicy": {
+      "version": 1,
+      "rules": [{ "id": "remediated", "condition": { "field": "remedy", "op": "present" } }],
+      "guards": [
+        { "from": "open", "to": "ready", "rule": "remediated" },
+        { "from": "ready", "to": "closed", "independent": true }
+      ]
+    },
+    "auditTrail": true,
+    "portal": { "version": 1, "title": "Inspection findings", "columns": ["site", "finding", "remedy"] }
+  }
+}

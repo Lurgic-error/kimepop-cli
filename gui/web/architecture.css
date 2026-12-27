@@ -1,0 +1,1849 @@
+.map-tools,
+.map-frame,
+.map-layout,
+.map-bar,
+.map-find {
+  min-width: 0;
+}
+.map-bar,
+.map-layout,
+.graph-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.map-bar,
+.map-layout {
+  padding: 9px 16px;
+  box-shadow: inset 0 -1px var(--line);
+  background: var(--surface);
+}
+.map-layout[hidden],
+.map-results[hidden],
+.map-mini[hidden],
+.map-frame article[hidden] {
+  display: none;
+}
+.map-bar button,
+.map-layout button,
+.graph-actions button {
+  font-size: 0.84rem;
+  min-height: 34px;
+  padding: 5px 10px;
+}
+.map-scale {
+  min-width: 3.2em;
+  text-align: center;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+.map-find {
+  flex: 1 1 12rem;
+  position: relative;
+}
+.map-find input {
+  border: 1px solid var(--control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 6px 12px;
+  min-height: 35px;
+  border-radius: 9px;
+  width: 100%;
+}
+.map-results {
+  position: absolute;
+  z-index: 9;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  max-height: min(36dvh, 340px);
+  overflow: auto;
+}
+.map-results button,
+.map-results p {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 10px;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.map-frame {
+  position: relative;
+  isolation: isolate;
+}
+.map-storage-error.workflow-state {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+  border: 0;
+  border-radius: 0;
+  background: var(--tint);
+}
+.map-storage-error.workflow-state .state-summary {
+  flex: 1 1 24rem;
+  gap: 4px;
+  padding: 0;
+}
+.map-storage-error.workflow-state .state-actions {
+  padding: 0;
+  box-shadow: none;
+  flex: 1 1 11rem;
+}
+.map-storage-error.workflow-state .state-actions button { min-height: var(--map-control, 44px) }
+.map-viewport {
+  position: relative;
+  max-height: max(23rem, 60dvh);
+  overflow: auto;
+  overscroll-behavior-x: contain;
+}
+.map-mini {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  border-radius: 8px;
+  z-index: 4;
+  cursor: grab;
+  touch-action: pinch-zoom;
+  user-select: none;
+  max-width: 45%;
+}
+.map-mini:active { cursor: grabbing }
+/* Keep the original layout and scroll position, but remove covered controls
+   from navigation. Nested dialogs and pickers still open over the map. */
+body:has(.workspace .map-full) > :is(.skip, #top),
+:where(.workspace, .workspace *, dialog.source-graph, dialog.source-graph *):has(.map-full)
+  > :not(.map-full, :has(.map-full)) {
+  visibility: hidden;
+}
+.map-full {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 0 !important;
+}
+/* Reserve space for the actual tools, including wrapped search and trace
+   controls. Only the diagram grows. A short window can still scroll. */
+.map-full > * { flex-shrink: 0 }
+.map-full > .map-frame {
+  flex: 1 0 min(42dvh, 16rem);
+}
+.map-full > .map-frame > .map-viewport {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+.map-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.map-pin :is(.map-grab, .schema-grip) {
+  position: relative;
+}
+.map-pin .map-grab > svg:not(.map-pin-icon) {
+  visibility: hidden;
+}
+.map-frame .map-pin .map-pin-icon {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+  color: var(--purple);
+}
+.map-frame .map-pin .map-grab,
+.diagram .map-pin .schema-handle .schema-grip {
+  cursor: default;
+  background: none;
+}
+.map-tools .map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  gap: 1px;
+  background: var(--line);
+  container: map-options / inline-size;
+}
+.map-tools .map-layout[hidden] {
+  display: none;
+}
+.map-control-row, .map-layout > small {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 16px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .84rem;
+  overflow-wrap: anywhere;
+}
+.map-control-row > :is(strong, output) {
+  flex: 0 0 6.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.map-control-set {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 min(100%, 28rem);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.map-control-set > :is(button, .box) {
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: 36px;
+  height: auto;
+  font-size: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  justify-content: center;
+}
+.map-control-set > button[aria-pressed="true"],
+.map-control-set > button[aria-pressed="mixed"] {
+  background: var(--lavender);
+  color: var(--purple);
+}
+.map-control-set > button[aria-pressed="mixed"]::before {
+  content: "−";
+}
+.map-control-chooser { display: none; }
+@container map-options (max-width: 36rem) {
+  .map-control-row, .map-layout > small { padding: 8px; }
+  .map-control-row > :is(strong, output) { flex: 1 0 100%; }
+}
+@container map-options (max-width: 28rem) {
+  .map-control-chooser {
+    display: flex;
+    padding: 8px;
+    background: var(--surface);
+  }
+  .map-control-chooser .picker, .map-control-set > :is(button, .box) {
+    min-height: max(44px, 1.65rem);
+  }
+  .map-control-row:not(.chosen), .map-control-row > strong, .map-layout > small { display: none; }
+}
+@media (forced-colors: active) {
+  .map-control-set > button[aria-pressed="true"] { outline: 2px solid Highlight; }
+}
+.map-free .lane {
+  display: contents;
+}
+.map-placed {
+  position: absolute !important;
+}
+.map-collapsed > :not(header, .entity-head, .map-caption),
+.map-distant .arch-meta {
+  display: none !important;
+}
+.map-compact .schema-row button {
+  min-height: 30px;
+}
+.map-marquee {
+  position: absolute;
+  pointer-events: none;
+  outline: 1px solid var(--accent);
+  background: var(--lavender);
+  opacity: 0.55;
+}
+.schema-trace {
+  position: relative;
+  top: 0;
+  z-index: 4;
+  background: var(--surface);
+}
+.schema-trace .trace-controls {
+  display: flex;
+  flex-wrap: wrap;
+}
+.schema-trace .trace-controls button {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  height: auto;
+}
+@media (max-width: 640px), (max-height: 600px) {
+  .schema-trace {
+    position: static;
+  }
+  .map-bar,
+  .map-layout {
+    padding: 8px;
+  }
+  .map-bar button,
+  .map-layout button {
+    flex: auto;
+  }
+  .map-find {
+    flex-basis: 100%;
+  }
+  .map-viewport {
+    max-height: 75dvh;
+  }
+}
+.files li details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.files summary,
+.source-review summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  gap: 8px;
+  min-height: 32px;
+}
+.files summary::-webkit-details-marker,
+.source-review summary::-webkit-details-marker {
+  display: none;
+}
+.files summary svg,
+.source-review summary svg {
+  flex: none;
+}
+.source-review details[open] > summary svg {
+  transform: rotate(180deg);
+}
+.inspect-content pre,
+.source-review pre {
+  max-height: 36dvh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.82rem/1.5 var(--mono);
+  padding: 12px;
+  background: var(--bg);
+}
+.operation-review .revision-list li {
+  display: block;
+}
+.operation-review details {
+  width: 100%;
+  min-width: 0;
+}
+.operation-review summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.operation-review summary svg {
+  flex: none;
+}
+.operation-review details[open] > summary svg {
+  transform: rotate(180deg);
+}
+.operation-review summary::-webkit-details-marker {
+  display: none;
+}
+.operation-review .graph-actions > * {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.operation-review .graph-actions input {
+  font: inherit;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  padding: 8px;
+  flex-basis: 100%;
+}
+.data-list:has([aria-label^="Open "]) {
+  max-height: 40dvh;
+  overflow: auto;
+}
+.diagram:not(.schema-editing) article {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pinch-zoom;
+}
+.diagram:not(.schema-editing) article.wire-target {
+  outline: 3px dashed var(--accent);
+  outline-offset: 3px;
+}
+.snap-preview {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 60;
+  pointer-events: none;
+  fill: none;
+  color: var(--accent);
+  stroke: currentColor;
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+.snap-preview circle,
+.connections [data-endpoint] {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+.connections [data-endpoint] {
+  pointer-events: all;
+  cursor: crosshair;
+  touch-action: none;
+}
+.connections [data-endpoint="head"] {
+  fill: transparent;
+  stroke: transparent;
+  r: 9px;
+}
+.connections [data-endpoint]:hover {
+  stroke: var(--accent);
+}
+.schema-trace .trace-controls .picker {
+  width: auto;
+  flex: 1 1 10rem;
+}
+.trace-controls .wire-placement {
+  display: flex;
+  align-items: center;
+  flex: 1 1 21rem;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px 8px;
+}
+.trace-controls .wire-offset {
+  display: flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: .82rem var(--mono);
+}
+.wire-offset input[type="range"] {
+  min-width: 0;
+  flex: 1 1 0;
+  width: 0;
+  margin: 0;
+  padding: 0;
+  height: var(--map-control);
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.schema-trace .trace-controls .picker[data-port-label] {
+  flex-basis: 12.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+  gap: 0.4rem;
+}
+@container (max-width: 20rem) {
+  .schema-trace .trace-controls .picker[data-port-label] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .schema-trace .trace-controls .picker[data-port-label]::before {
+    grid-column: 1 / -1;
+    content: attr(data-port-label);
+  }
+}
+.architecture-stage {
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: 14px;
+  overflow: clip;
+  color: var(--ink);
+  min-width: 0;
+  container-type: inline-size;
+}
+.graph-title,
+.arch-node header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  box-shadow: inset 0 -1px var(--line);
+}
+.graph-title > strong,
+.arch-node button span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.arch-work {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+.arch-main {
+  flex: 1;
+  min-width: 0;
+}
+.arch-side {
+  min-width: 0;
+  width: clamp(265px, 27%, 390px);
+  max-height: 74dvh;
+  overflow: auto;
+  background: var(--surface);
+  box-shadow: inset 1px 0 var(--line);
+  overflow-wrap: anywhere;
+}
+.arch-side h3 {
+  margin: 0;
+  background: var(--hover);
+  padding: 13px 16px;
+  font-size: 0.92rem;
+  box-shadow: inset 0 -1px var(--line);
+}
+.arch-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 6px;
+  padding: 12px;
+}
+.arch-actions > * {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.arch-actions input {
+  grid-column: 1/-1;
+  font: inherit;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+}
+.arch-side > button,
+.arch-row {
+  width: 100%;
+  margin: 0;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 0.86rem;
+  box-shadow: inset 0 -1px var(--line);
+  border: 0;
+  border-radius: 0;
+  padding: 10px 16px;
+  height: auto;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.arch-note {
+  padding: 10px 16px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.arch-plane {
+  overflow: clip;
+  min-width: var(--map-right, 0px);
+  min-height: var(--map-bottom, 0px);
+}
+.arch-board .arch-links { overflow: visible }
+.arch-board {
+  display: grid;
+  position: relative;
+  transform-origin: top left;
+  grid-template-columns: repeat(var(--columns), minmax(245px, 336px));
+  gap: 56px 84px;
+  min-width: min-content;
+  width: max(var(--map-width, 100%), calc(var(--columns) * 329px));
+  align-items: start;
+  padding: 44px;
+  min-height: 48dvh;
+  background:
+    radial-gradient(var(--outline) 1px, transparent 1px) 0 0/16px 16px,
+    var(--bg);
+}
+.arch-node {
+  container: service-card / inline-size;
+  position: relative;
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--control);
+  box-shadow: 0 3px 10px #191e3510;
+  min-width: 0;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pinch-zoom;
+  z-index: 2;
+}
+.arch-node header {
+  padding: 7px;
+  gap: 2px;
+  min-height: 48px;
+  flex-direction: row;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+.arch-node header button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  min-width: 0;
+  width: auto;
+  padding: 5px;
+}
+.arch-node header button.icon {
+  flex: none;
+  width: max(34px, calc(25px * var(--map-inverse, 1)));
+  height: auto;
+  min-height: max(34px, calc(25px * var(--map-inverse, 1)));
+  padding: 4px;
+}
+.arch-node header button > svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.arch-node header .arch-select {
+  flex: 1;
+  justify-content: flex-start;
+  font-size: 0.93rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: left;
+  height: auto;
+  overflow-wrap: anywhere;
+}
+.arch-node:not(.map-pin) :is(header, .map-grab, .arch-select),
+.arch-node:not(.map-pin) .arch-meta > p { cursor: grab }
+.arch-node .arch-connect { cursor: crosshair }
+.arch-node header button:hover { background: var(--hover) }
+.arch-node.map-sized:not(.map-collapsed) {
+  display: flex;
+  min-height: min-content;
+  flex-direction: column;
+}
+.arch-node.map-placed:not(.map-sized, .map-collapsed, :has(.arch-row)) {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--summary-room, none);
+}
+.arch-node.map-placed > header { flex: none }
+.arch-node.map-placed:not(.map-sized, :has(.arch-row)) .arch-meta {
+  min-height: 1.5rem;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.arch-node.map-sized .arch-meta {
+  /* The heading may grow with the font. Leave one usable row in a
+     deliberately short card without expanding to every module. */
+  flex: 1 1 auto;
+  contain: size;
+  min-height: max(32px, 1.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-bottom: 12px;
+}
+.arch-node .arch-meta > :last-child { padding-right: max(30px, calc(27px * var(--map-inverse, 1))) }
+.arch-node .arch-meta .arch-row:last-child { margin-bottom: 16px }
+.arch-node.map-sized .arch-meta:has(.arch-row) {
+  /* The draggable corner never covers a module action or its scrollbar. */
+  margin-bottom: max(26px, calc(25px * var(--map-inverse, 1)));
+  scrollbar-gutter: stable;
+  padding-bottom: 0;
+  min-height: max(40px, calc(2.7rem + 4px));
+}
+/* Overlay scrollbars can intercept the trailing edge of the last action
+   even when an engine supports stable gutters. Keep the divider full width. */
+.arch-node.map-sized .arch-meta .arch-row {
+  width: calc(100% - 12px);
+  position: relative;
+  box-shadow: none;
+}
+.arch-node.map-sized .arch-meta .arch-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px auto 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+.arch-board.map-compact .arch-node:not(:has([aria-expanded="true"], .arch-hit)) .arch-meta > p + p {
+  display: none;
+}
+.arch-node.map-sized .arch-meta .arch-row:last-child { margin-bottom: 0 }
+@container service-card (max-width: 17rem) {
+  .arch-node header .arch-select > svg { display: none }
+}
+.arch-board.map-distant .arch-node,
+.map-viewport .map-collapsed { height: auto !important }
+.arch-board.map-free .arch-node.map-selected { z-index: 3 }
+.arch-board.map-free:not(.map-arranging) .arch-node:focus-within { z-index: 4 }
+.map-viewport .map-arranging article.map-moving {
+  z-index: 5;
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  box-shadow: 0 8px 22px #191e3528;
+}
+.map-viewport:is(.map-hand, .map-panning) :is(.arch-board, .flow-board) *,
+.map-viewport .arch-plane,
+.map-viewport .arch-board { cursor: grab }
+.map-viewport.map-panning *,
+.map-viewport .map-arranging.map-free article.map-moving * { cursor: grabbing }
+.map-viewport.map-resizing,
+.map-viewport.map-resizing article,
+.map-viewport.map-resizing article * { cursor: nwse-resize !important }
+.map-bar .icon[aria-pressed=true] {
+  color: var(--purple);
+  background: var(--lavender);
+  border-color: var(--accent);
+}
+.map-bar > button.icon { width: var(--map-control, 36px); padding: 0 }
+.map-frame article > button.map-resize {
+  position: absolute;
+  inset: auto 0 0 auto;
+  z-index: 1;
+  cursor: nwse-resize;
+  touch-action: pinch-zoom;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  width: max(26px, calc(25px * var(--map-inverse, 1)));
+  height: max(26px, calc(25px * var(--map-inverse, 1)));
+  min-width: 0;
+  min-height: 0;
+  padding: 3px;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+.map-frame article > button.map-resize svg {
+  pointer-events: none;
+  width: 18px;
+  height: 18px;
+}
+.map-frame article > .map-resize:is(:hover,:focus-visible) {
+  color: var(--purple);
+  background: var(--lavender);
+  outline-offset: -3px;
+}
+.map-frame :is(.map-distant, .map-pin, .map-collapsed, .schema-editing, .schema-linking) .map-resize {
+  display: none;
+}
+.map-receipt:empty,
+.map-frame:has(.map-dimensions-preview) .map-receipt { display: none }
+.map-receipt,
+.map-dimensions-preview {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 10px #191e351a;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  text-align: center;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+dialog.map-size-dialog { width: 32rem; --size-control: max(44px, 1.75rem) }
+.map-dimensions { display: flex; gap: 12px; flex-wrap: wrap }
+.map-dimension { display: flex; flex-direction: column; flex: 1 1 9rem; min-width: 0; gap: 6px }
+.map-dimension [role=alert] { font-size: .8125rem; line-height: 1.3 }
+.map-dimensions input[type=number] {
+  width: 100%;
+  min-height: var(--size-control);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: .9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.map-dimensions input[aria-invalid=true] { border-color: var(--error) }
+.map-dimensions input::placeholder { color: var(--muted); opacity: 1 }
+.map-size-dialog .body small { color: var(--muted); line-height: 1.5 }
+.map-size-review .condition-preview:not(:last-child) { border-radius: 0 }
+/* Keep both the active dimension and the action in reach while reviewing
+   a long selection. On shorter windows let the whole dialog scroll. */
+@media (min-height: 440px) {
+  dialog.map-size-dialog[open]:has(.map-size-review) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .map-size-dialog form:has(.map-size-review) {
+    display: grid;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .map-size-dialog .body:has(.map-size-review) {
+    min-height: 0;
+    overflow: auto;
+    scroll-padding-block: 10px;
+    scrollbar-width: thin;
+  }
+}
+.domain-form.map-size-dialog footer > button { flex: 1 1 0; min-height: var(--size-control) }
+@container (max-width: 29rem) {
+  .domain-form.map-size-dialog footer > button { flex-basis: 100% }
+  .map-size-dialog :is(.body, .map-dimensions, footer) { gap: 8px }
+  .map-size-dialog .body small { line-height: 1.35 }
+}
+@container (max-width: 18rem) {
+  dialog.map-size-dialog :is(header,.body,footer) { padding-block: 9px }
+  dialog.map-size-dialog header h2 { font-size: 1.05rem; line-height: 1.2 }
+  .map-size-dialog .body small { font-size: .8rem; line-height: 1.3 }
+  .map-size-dialog .body:has([aria-invalid=true]) small { display: none }
+}
+@media (forced-colors: active) {
+  .map-frame article > .map-resize { color: ButtonText }
+  .map-viewport .map-arranging article.map-moving { outline-color: Highlight }
+}
+.arch-meta:focus-visible { outline-offset: -3px }
+.arch-meta p {
+  padding: 5px 14px;
+}
+.arch-meta .arch-row {
+  box-shadow: inset 0 1px var(--line);
+}
+.arch-meta .arch-hit {
+  color: var(--purple);
+  background: var(--lavender);
+  font-weight: 600;
+}
+.arch-hit span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.arch-links,
+.arch-badges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--control);
+}
+.arch-links .active {
+  stroke: var(--accent);
+  stroke-width: 3px;
+}
+.arch-links .proposed {
+  stroke-dasharray: 5 4;
+}
+.arch-links .kind-event {stroke-dasharray:12 3 2 3;stroke:var(--purple)}
+.arch-links .kind-data,.arch-links .kind-identifier {stroke-dasharray:2 4}
+.arch-links .kind-rpc,.arch-links .kind-external {stroke-dasharray:10 4}
+.arch-links .muted {opacity:.34}
+.arch-links.dense path:not(.active) {stroke-width:1px}
+.arch-links.dense .muted {opacity:.16}
+@media (forced-colors:active){
+  .arch-links path {stroke:CanvasText}
+  .arch-links .active {stroke:Highlight}
+}
+.arch-badges .arch-chip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: max(25px, calc(25px * var(--map-inverse, 1)));
+  min-width: max(25px, calc(25px * var(--map-inverse, 1)));
+  border-radius: 2rem;
+  font-size: max(.68rem, calc(10px * var(--map-inverse, 1)));
+  line-height: 1.2;
+  white-space: nowrap;
+  padding: 3px 5px;
+  color: var(--purple);
+  pointer-events: auto;
+}
+.architecture-stage .map-viewport {
+  max-height: 65dvh;
+  min-height: min(48dvh, 32rem);
+  overflow-anchor: none;
+  background: radial-gradient(var(--outline) 1px, transparent 1px) 0 0/16px 16px, var(--bg);
+  background-attachment: local;
+}
+dialog.dependency-editor[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(40rem,100%);
+}
+.dependency-editor > form {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.dependency-editor .body {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 10px;
+}
+.dependency-editor .body > * { flex: none }
+.dependency-editor .dependency-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+}
+.dependency-pair > * { flex: 1 1 13rem }
+.dependency-pair > .box { min-height: max(44px,2.5rem) }
+.dependency-editor .control :is(input,button) {
+  height: max(44px,2.5rem);
+  font-size: 1rem;
+}
+.control .project-description {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  resize: vertical;
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.dependency-editor .control textarea {
+  width: 100%;
+  height: 5em;
+  resize: vertical;
+  min-height: 4.5em;
+  font: inherit;
+  font-weight: 400;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+}
+.dependency-editor .dependency-scope { font-size: .875rem }
+.dependency-editor [role=alert]:empty { display: none }
+.dependency-editor :is(header,footer) { flex: none }
+.dependency-editor footer button { min-height: max(44px,2.6rem) }
+.dependency-summary { display: grid; gap: 10px; font-size: .9375rem }
+.dependency-notice {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.dependency-notice strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: .9375rem;
+}
+.dependency-notice p { color: var(--muted); font-size: .875rem; line-height: 1.45 }
+@container (max-width: 27rem) {
+  .dependency-editor header h2 { font-size: 1rem }
+  .dependency-editor header .icon { margin-right: 0 }
+  .dependency-editor footer button { flex: 1 1 100%; min-height: max(44px,2.5rem) }
+  .dependency-editor .body { gap: 12px }
+}
+@media (max-height: 30rem) {
+  dialog.dependency-editor[open], .dependency-editor > form { display: block }
+  .dependency-editor .body { overflow: visible }
+}
+@media (forced-colors: active) {
+  .dependency-notice { border: 1px solid CanvasText }
+  .dependency-editor :is(header,footer) { position: relative }
+  .dependency-editor header::after, .dependency-editor footer::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 1px;
+    background: CanvasText;
+    pointer-events: none;
+  }
+  .dependency-editor header::after { bottom: 0 }
+  .dependency-editor footer::before { top: 0 }
+}
+/* Fill the space beside a long inspector. A stacked inspector should
+   still follow the map as soon as the available rows end. */
+@container (width > 810px) {
+  .arch-main:not(.map-full):has(+ .arch-side:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+  }
+  .arch-main:not(.map-full):has(+ .arch-side:not([hidden])) > .map-frame {
+    flex: 1 0 65dvh;
+  }
+  .arch-main:not(.map-full):has(+ .arch-side:not([hidden])) > .map-frame > .map-viewport {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+@container (max-width:810px) {
+  .arch-work {
+    display: block;
+  }
+  .arch-side {
+    width: 100%;
+    max-height: none;
+    box-shadow: inset 0 1px var(--line);
+  }
+  .graph-actions {
+    width: 100%;
+  }
+  .graph-actions > * {
+    flex: auto;
+  }
+  .architecture-stage .map-viewport {
+    max-height: 48dvh;
+  }
+}
+
+.arch-side {
+  flex: none;
+  padding: 0;
+  position: relative;
+}
+.arch-side[hidden] {
+  display: none;
+}
+.arch-side .workflow-state,
+.map-results .workflow-state {
+  border: none;
+  border-radius: 0;
+}
+.arch-side .state-summary {
+  padding: 16px;
+}
+.arch-side .state-summary h3 {
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+  font-size: 0.95rem;
+}
+.arch-side .picker {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+}
+.arch-side > .picker {
+  width: 100%;
+  border-radius: 0;
+  border: 0;
+  box-shadow: inset 0 -1px var(--line);
+  padding: 12px 16px;
+}
+.arch-side .arch-note:empty {
+  display: none;
+}
+.arch-side .arch-row:hover {
+  background: var(--hover);
+}
+.arch-side .arch-row span,
+.graph-actions button span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dependency-removal .body {
+  overflow-wrap: anywhere;
+}
+.dependency-effects {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dependency-effects > div {
+  padding: 10px 12px;
+  background: var(--surface);
+}
+.dependency-effects p {
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+@media (forced-colors: active) {
+  .dependency-effects {
+    background: CanvasText;
+  }
+  .dependency-effects > div {
+    background: Canvas;
+  }
+}
+.impact-controls:not(:empty) {
+  padding: 0 12px 12px;
+}
+.impact-controls .impact-lens {
+  width: 100%;
+}
+.impact-controls .arch-note {
+  padding: 10px 4px 0;
+}
+.impact-inspector h4 {
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--hover);
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+.impact-consumer > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  box-shadow: inset 0 -1px var(--line);
+  cursor: pointer;
+  font-size: .88rem;
+  list-style: none;
+}
+.impact-consumer > summary::-webkit-details-marker {
+  display: none;
+}
+.impact-consumer > summary small {
+  font-size: .83rem;
+  color: var(--muted);
+}
+.impact-consumer > summary svg {
+  flex: none;
+  pointer-events: none;
+}
+.impact-consumer[open] > summary svg {
+  transform: rotate(180deg);
+}
+.impact-consumer > summary:hover,
+.impact-consumer[open] > summary {
+  background: var(--hover);
+}
+.impact-inspector :is(summary,button,.arch-note):focus-visible,
+.arch-perspective > button:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: -3px;
+}
+@media (forced-colors: active) {
+  .impact-inspector :is(summary,button,.arch-note):focus-visible,
+  .arch-perspective > button:focus-visible {
+    outline-color: Highlight;
+  }
+}
+.arch-work + .arch-note {
+  box-shadow: inset 0 1px var(--line);
+}
+.architecture-stage .map-distant .arch-chip {
+  display: none;
+}
+.architecture-stage .map-viewport:where(:has(.map-distant)) { height: 65dvh }
+.arch-board.map-distant .arch-node header {
+  height: 96px;
+  box-shadow: none;
+  padding: 0;
+}
+.arch-board.map-distant .arch-node header .icon,
+.arch-board.map-distant .arch-select > svg {
+  display: none;
+}
+/* A fixed logical height prevents a feedback loop where fitting a larger
+   map wrapped every letter of every service name onto a separate line. */
+.arch-board.map-distant .arch-node header .arch-select {
+  height: 100%;
+  min-height: 0;
+  font-size: min(54px, clamp(calc(10px * var(--map-inverse)), 2.24rem, calc(.8rem * var(--map-inverse))));
+  letter-spacing: -.015em;
+  justify-content: center;
+  text-align: center;
+  padding: 0 5px;
+  gap: 0;
+}
+.arch-board.map-distant .arch-select span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arch-board.map-distant .arch-select:focus-visible {
+  outline-width: calc(2px * var(--map-inverse));
+  outline-offset: calc(-3px * var(--map-inverse));
+}
+
+/* Shared project and source maps. Preserve the same targets as labels yield to icons. */
+.architecture-stage {
+  --map-control: max(36px, 2.25rem);
+}
+.graph-title > strong {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 10rem;
+  line-height: 1.35;
+}
+.graph-title > strong small {
+  color: var(--muted);
+  font-size: .83rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.architecture-stage .graph-title .graph-actions {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.architecture-stage .graph-title .graph-actions > button,
+.architecture-stage .map-bar > button,
+.architecture-stage .map-find input {
+  min-height: var(--map-control);
+  height: var(--map-control);
+  font-size: .85rem;
+  border-radius: 8px;
+}
+.architecture-stage .graph-title button.icon {
+  width: var(--map-control);
+  padding: 0;
+}
+.architecture-stage .graph-title .graph-actions > .icon[aria-label="Inspector"] svg {
+  transform: scaleX(-1);
+}
+.architecture-stage .graph-title .graph-actions > .icon[aria-label="Inspector"][aria-expanded="true"] {
+  color: var(--purple);
+  background: var(--lavender);
+}
+.architecture-stage .graph-title button > svg,
+.architecture-stage .map-bar button > svg {
+  width: 17px;
+  height: 17px;
+  pointer-events: none;
+}
+.architecture-stage .map-tools { container: map-controls / inline-size }
+.architecture-stage .map-bar > [aria-label="Fit all"] svg { display: none }
+.architecture-stage .map-bar > .map-view-picker {
+  min-width: 0;
+  flex: 0 1 13.5rem;
+  background: var(--hover);
+  max-width: 100%;
+}
+.architecture-stage .map-view-picker .choice {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.architecture-stage .map-bar > .map-find {
+  flex: 1 1 8rem;
+}
+.architecture-stage .map-find input { text-overflow: ellipsis }
+.arch-perspective .deployment-toggle {
+  justify-content: space-between;
+  height: auto;
+}
+.arch-perspective .deployment-toggle svg {
+  flex: 0 0 17px;
+  pointer-events: none;
+}
+.arch-perspective .deployment-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.traffic-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--hover);
+  min-height: 46px;
+  padding: 6px 12px 6px 16px;
+}
+.arch-side .traffic-heading h3 {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  box-shadow: none;
+}
+.traffic-heading .icon:hover {
+  background: var(--surface);
+}
+.traffic-heading svg {
+  pointer-events: none;
+}
+.traffic-heading + .arch-note {
+  margin: 0;
+}
+.arch-traffic :is(.arch-note, .traffic-reading) {
+  position: relative;
+}
+.arch-traffic :is(.arch-note, .traffic-reading)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  background: var(--line);
+}
+@media (forced-colors: active) {
+  .arch-traffic :is(.arch-note, .traffic-reading)::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+.traffic-reading {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: minmax(0,1fr);
+  padding: 14px 16px;
+  font-size: .87rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.traffic-reading > span { color: var(--muted) }
+.traffic-reading button {
+  justify-content: flex-start;
+  padding: 0;
+  color: var(--purple);
+  white-space: normal;
+  text-align: left;
+  min-width: 0;
+  height: auto;
+  overflow-wrap: anywhere;
+}
+.arch-traffic-results > button {
+  display: flex;
+  width: calc(100% - 24px);
+  margin: 0 12px 12px;
+  height: auto;
+  padding: 8px 12px;
+  white-space: normal;
+}
+.architecture-stage .arch-node.muted:not(:focus-within,:hover) {
+  opacity: 1;
+  background: var(--hover);
+  box-shadow: none;
+}
+@container (max-width: 78rem) {
+  .architecture-stage .graph-title button:is([aria-label="Project details"],[aria-label="Project catalogue"],[aria-label="Integrations"]) {
+    width: var(--map-control);
+    flex: none;
+    padding: 0;
+  }
+  .architecture-stage .graph-title button:is([aria-label="Project details"],[aria-label="Project catalogue"],[aria-label="Integrations"]) span {
+    display: none;
+  }
+}
+@container (max-width: 63rem) {
+  .architecture-stage .graph-title .graph-actions { flex: 1 1 100% }
+  .architecture-stage .graph-title .graph-actions > button:not(.icon):is([aria-label="Create service"],[aria-label="Connect services"],[aria-label="Review architecture"]) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+@container (max-width: 45rem) {
+  .architecture-stage .graph-title { padding: 10px 12px }
+  .architecture-stage .graph-title .graph-actions > button {
+    flex: 1 1 0 !important;
+    min-width: 28px !important;
+    max-width: none;
+    width: auto;
+    padding: 0;
+  }
+  .architecture-stage .graph-title .graph-actions > button span { display: none }
+  .architecture-stage .graph-title .graph-actions { gap: 4px; justify-content: space-between }
+}
+/* Keep the view and search fields on the same row while there is room
+   for the complete set of canvas actions. */
+@container map-controls (max-width: 56rem) {
+  .architecture-stage .map-bar > .map-view-picker { flex-basis: 12rem }
+  .architecture-stage .map-bar { padding-inline: 10px }
+}
+@container map-controls (max-width: 49rem) {
+  .architecture-stage .map-bar:where(:has(> .map-view-picker)) > :is(.map-view-picker,.map-find) {
+    flex: 1 1 calc(50% - 5px);
+    min-width: 0;
+  }
+  .architecture-stage .map-bar > button:not(.picker) { flex: 1 1 auto }
+}
+/* Impact has only a search field. Move it above the actions as a unit. */
+@container map-controls (max-width: 38rem) {
+  .architecture-stage .map-bar:not(:has(> .map-view-picker)) > .map-find { flex-basis: 100% }
+}
+@container (max-width: 32rem) {
+  .architecture-stage .graph-title { padding: 10px 8px }
+  .graph-title > strong { font-size: .94rem }
+  .architecture-stage .map-bar > :is(.map-view-picker,.map-find) { flex-basis: 100% }
+  .architecture-stage .map-bar > .map-view-picker { height: auto }
+  .architecture-stage .map-view-picker .choice { white-space: normal; overflow-wrap: anywhere }
+  .architecture-stage .map-bar {
+    padding: 8px;
+    gap: 5px;
+  }
+  .architecture-stage .map-bar > button:not(.picker) {
+    padding: 0 5px;
+    min-width: 32px;
+  }
+  .architecture-stage .map-bar > button[aria-label="Layout tools"] span { display: none }
+  .arch-side .arch-actions { grid-template-columns: minmax(0,1fr) }
+}
+@container (max-width: 20rem) {
+  .architecture-stage .graph-title { padding: 8px; gap: 6px }
+  .architecture-stage .graph-title > strong .graph-name { display:none }
+  .architecture-stage .graph-title > strong small { font-size: .76rem }
+  .architecture-stage .graph-title .graph-actions > button {
+    min-height: 40px;
+    height: 40px;
+  }
+  /* Leave space for a full title even with 200% text. Keep the six
+     diagram actions together at the same height as the search control. */
+  .architecture-stage .map-bar {
+    --map-control: max(40px, 1.4rem);
+    padding: 6px;
+    gap: 4px;
+  }
+  .architecture-stage .map-scale { min-width: 2.7em; font-size: .78rem }
+  .architecture-stage .map-bar > button:not(.picker) {
+    min-width: 25px;
+    width: auto;
+    flex: 1 1 0;
+    padding: 0;
+  }
+  .architecture-stage .map-bar > [aria-label="Fit all"] span { display: none }
+  .architecture-stage .map-bar > [aria-label="Fit all"] svg { display: block }
+}
+
+/* Keep the editor directly below the search and trace controls. */
+.schema-canvas {
+  display: flex;
+  flex-direction: column;
+  --map-control: max(36px, 2.25rem);
+}
+.schema-canvas .schema-camera {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.schema-canvas .map-bar {
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+}
+.schema-canvas .map-find,
+.schema-canvas .trace-picker {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.schema-canvas .trace-picker .control,
+.schema-canvas .trace-details:has(.trace-controls:empty):has(.domain-note:empty),
+.schema-canvas .trace-jumps:empty,
+.schema-canvas .map-caption {
+  display: none;
+}
+.schema-canvas .schema-camera > button,
+.schema-canvas .map-find input,
+.schema-canvas .trace-picker button,
+.schema-canvas .schema-history button {
+  min-width: 0;
+  height: var(--map-control);
+  min-height: var(--map-control);
+  padding-block: 0;
+}
+.schema-canvas .schema-history button,
+.schema-canvas .schema-camera > button:has(>svg:only-child) {
+  width: var(--map-control);
+  padding: 0;
+  flex: none;
+}
+.schema-canvas .trace-picker .picker {
+  justify-content: space-between;
+  width: 100%;
+  padding-inline: 10px;
+  border-radius: 9px;
+}
+.schema-canvas .trace-picker .choice {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  display: block;
+  text-overflow: ellipsis;
+}
+.schema-canvas .schema-trace { display: contents }
+.schema-canvas .trace-jumps,
+.schema-canvas .trace-details {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 16px;
+  box-shadow: inset 0 -1px var(--line);
+  background: var(--surface);
+}
+.schema-canvas .trace-jumps {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.schema-canvas .trace-jumps button {
+  min-width: 0;
+  padding: 5px 10px;
+  font-size: .86rem;
+  gap: 7px;
+  white-space: normal;
+}
+.schema-canvas .trace-jumps button:not([data-trace]) {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 0;
+  text-align: left;
+  color: var(--purple);
+  background: var(--lavender);
+}
+.schema-canvas .trace-jumps button:not([data-trace]) svg { grid-row: span 2 }
+.schema-canvas .trace-jumps small {
+  color: var(--ink);
+  font: .81rem/1.4 var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.schema-canvas .trace-details {
+  order: 2;
+  flex-direction: column;
+}
+.schema-canvas .trace-details .trace-controls {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.schema-canvas .trace-details .trace-controls button {
+  min-height: var(--map-control);
+  padding: 6px 10px;
+  font-size: .86rem;
+}
+.schema-canvas .trace-details .domain-note { flex: auto }
+.schema-canvas .schema-boardbar { order: 3; padding-block: 9px; box-shadow: none }
+.schema-canvas .schema-stats { order: 4 }
+.schema-canvas .map-viewport {
+  position: relative;
+  min-height: min(44dvh, 28rem);
+  max-height: min(65dvh, calc(100dvh - 208px));
+  overflow-anchor: none;
+  background: radial-gradient(var(--outline) .85px, transparent 1px) 0 0/16px 16px, var(--bg);
+  background-attachment: local;
+}
+.map-frame .map-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--map-right, 0);
+  height: var(--map-bottom, 0);
+  pointer-events: none;
+}
+.schema-canvas .map-viewport .diagram { background: none }
+/* Keep a focused title and its actions reachable even when the saved
+   position and width came from a much wider screen. */
+.schema-canvas .diagram:not(.map-distant) article { position: relative; max-width: calc(100cqw - 32px) }
+.schema-canvas .schema-fields { display: contents }
+.schema-canvas .diagram:not(.map-distant) .schema-fields > .schema-row:last-child,
+.schema-canvas .diagram:not(.map-distant) article.map-sized .schema-fields .schema-row {
+  padding-inline-end: max(26px, calc(24px * var(--map-inverse, 1)));
+}
+.schema-canvas article.map-sized:not(.map-collapsed) {
+  display: flex;
+  flex-direction: column;
+}
+.schema-canvas article.map-sized > .entity-head { flex: none }
+.schema-canvas article.map-sized:not(.map-collapsed) .schema-fields {
+  display: block;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scrollbar-width: thin;
+  border-radius: 0 0 11px 11px;
+}
+.schema-canvas .diagram article.map-sized:has(.schema-inline) { height: auto !important }
+.schema-canvas article.map-sized .schema-fields:has(.schema-inline) { overflow: visible }
+.schema-canvas .map-viewport:where(:has(.map-distant)) { height: 65dvh }
+.schema-canvas .map-free article.map-selected { z-index: 1 }
+.schema-canvas .map-free:not(.schema-arranging) article:focus-within { z-index: 2 }
+.map-viewport.map-hand { touch-action: pinch-zoom }
+.schema-canvas .map-viewport.map-hand *,
+.schema-canvas .map-viewport.map-hand,
+.schema-canvas .map-viewport .diagram,
+.schema-canvas .map-viewport .lane { cursor: grab }
+.schema-canvas .map-viewport .diagram article { cursor: auto }
+.schema-canvas .map-viewport.map-hand .diagram article * { cursor: grab }
+.schema-canvas .map-viewport:has(.schema-arranging),
+.schema-canvas .map-viewport.map-panning,
+.schema-canvas .map-viewport.map-panning .diagram article * { cursor: grabbing }
+.schema-canvas .schema-camera > button[aria-pressed=true] { color: var(--purple); background: var(--lavender); border-color: var(--accent) }
+@media (forced-colors: active) {
+  .schema-canvas .schema-camera > button[aria-pressed=true] { outline: 2px solid Highlight }
+}
+.schema-canvas .diagram.map-compact .schema-row { min-height: 32px }
+.schema-canvas .diagram.map-compact .schema-row button { min-height: 30px; padding-block: 3px }
+.schema-canvas .map-layout button[aria-pressed=true] { background: var(--lavender); color: var(--purple) }
+
+/* At overview scale preserve the card and connector geometry, with one
+   full-size focus target instead of unreadable miniature field controls. */
+.schema-canvas .map-distant article { position: relative }
+/* At overview scale, connectors between distant lanes pass behind the
+   captions. Each title must still be a single unobstructed drag target. */
+.schema-canvas .map-distant .connections { z-index: 0 }
+.schema-canvas .map-distant article.map-collapsed {
+  min-height: calc(30px * var(--map-inverse));
+}
+.schema-canvas .map-distant article > :not(.map-caption) { visibility: hidden }
+.schema-canvas .diagram.map-distant article .map-caption {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 0 calc(10px * var(--map-inverse));
+  gap: calc(8px * var(--map-inverse));
+  background: var(--surface);
+  color: var(--ink);
+  font-size: calc(.84rem * var(--map-inverse));
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.schema-canvas .map-distant .map-caption svg { width: 1.15em; height: 1.15em; color: var(--purple) }
+.schema-canvas .map-distant .map-caption span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.schema-canvas .map-distant .map-caption small {
+  margin-left: auto;
+  flex: none;
+  color: var(--muted);
+  font-size: .9em;
+  font-variant-numeric: tabular-nums;
+}
+.schema-canvas .diagram.map-distant :is(.map-stacked, .map-title-only) .map-caption {
+  flex-direction: column;
+  justify-content: center;
+  gap: .25em;
+  padding-inline: .45em;
+}
+.schema-canvas .diagram.map-distant .map-title-only .map-caption { padding-inline: .2em }
+.schema-canvas .map-distant :is(.map-stacked, .map-title-only) .map-caption span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.schema-canvas .map-distant .map-stacked .map-caption small { margin: 0 }
+.schema-canvas .map-distant :is(.map-stacked, .map-title-only) .map-caption svg,
+.schema-canvas .map-distant .map-title-only .map-caption small { display: none }
+.schema-canvas .map-distant article:is(.map-selected, :has(.trace-source, .trace-target)) .map-caption,
+.schema-canvas .map-distant article .map-caption:hover {
+  background: var(--lavender);
+  color: var(--purple);
+}
+.schema-canvas .map-distant .map-caption:focus-visible {
+  outline-width: calc(2px * var(--map-inverse));
+  outline-offset: calc(-3px * var(--map-inverse));
+}
+@container (max-width: 54rem) {
+  .schema-canvas .map-bar { gap: 6px; padding-inline: 10px }
+  .schema-canvas .schema-camera > button[aria-label="Layout tools"] span,
+  .schema-canvas .trace-jumps [data-trace] span { display: none }
+  .schema-canvas .trace-jumps { gap: 6px; padding-inline: 10px }
+  .schema-canvas .trace-jumps button[data-trace] { padding: 5px; width: max(38px, 2rem) }
+}
+@container (max-width: 42rem) {
+  .schema-canvas header { flex-direction: row; align-items: center; min-height: 0; padding: 8px 10px; gap: 6px }
+  .schema-canvas .diagram-tools { display: flex; flex: none; gap: 6px }
+  .schema-canvas .diagram-tools button { width: 40px; height: 40px; min-height: 40px; padding: 0 }
+  .schema-canvas .diagram-tools button span { display: none }
+  .schema-canvas .schema-camera > button { flex: 1 1 auto }
+  .schema-canvas .map-find, .schema-canvas .trace-picker { flex-basis: 42% }
+  .schema-canvas .schema-camera > button[aria-label="Layout tools"] span { display: inline }
+  .schema-canvas .map-viewport { max-height: 52dvh }
+}
+@container (max-width: 31rem) {
+  .schema-canvas .map-bar { padding: 8px }
+  .schema-canvas .schema-camera > button[aria-label="Layout tools"] span,
+  .schema-canvas .trace-jumps button:not([data-trace]) svg,
+  .schema-canvas header h2 > svg { display: none }
+  .schema-canvas .map-find { flex: 1 1 100% }
+  .schema-canvas .trace-picker { flex-basis: 100% }
+  .schema-canvas .trace-jumps { padding: 6px; gap: 4px }
+  .schema-canvas .trace-jumps button { padding: 4px; font-size: .82rem }
+  .schema-canvas .trace-jumps button:not([data-trace]) { display: flex; flex-direction: column; text-align: center }
+  .schema-canvas .trace-jumps small { max-width: 100% }
+  .schema-canvas .trace-jumps button[data-trace] { width: 34px }
+  .schema-canvas .map-scale { font-size: .78rem }
+}
+@media (max-width: 700px), (max-height: 580px) {
+  #editor:has(.schema-canvas) #heading > div:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #editor:has(.schema-canvas) #heading { gap: 8px }
+}
+@container (max-width: 18rem) {
+  .schema-canvas header h2 { font-size: .85rem }
+  .schema-canvas .trace-jumps button:not([data-trace]) svg { display: inline }
+  .schema-canvas .trace-jumps button:not([data-trace]) span,
+  .schema-canvas .trace-jumps button:not([data-trace]) small { display: none }
+  .schema-canvas .map-bar { gap: 4px }
+  .schema-canvas .schema-camera > button { padding-inline: 5px }
+  .schema-canvas .map-viewport { max-height: 48dvh }
+}
+
+@container (max-width: 37rem) {
+  .schema-canvas .map-tools,
+  .schema-canvas .map-bar { display: contents }
+  .schema-canvas .trace-picker,
+  .schema-canvas .map-find {
+    flex: none;
+    padding: 8px;
+    box-shadow: inset 0 -1px var(--line);
+  }
+  .schema-canvas .map-results { left: 8px; right: 8px; top: calc(100% - 8px) }
+  .schema-canvas .schema-camera {
+    order: 1;
+    padding: 8px;
+    box-shadow: inset 0 -1px var(--line);
+    justify-content: space-between;
+  }
+  .schema-canvas .schema-history { flex: 1 1 auto }
+  .schema-canvas .schema-history button { flex: 1 1 var(--map-control) }
+  .schema-canvas .map-layout { order: 1 }
+  .schema-canvas .trace-picker { order: 2 }
+  .schema-canvas .map-viewport { max-height: 51dvh }
+  /* Give the working area priority over the guidance below the diagram. */
+  .schema-canvas.map-full > .map-frame { flex-basis: min(56dvh, 32rem) }
+  .schema-canvas .trace-jumps button { min-height: 44px }
+}
+@container (max-width: 18rem) {
+  .schema-canvas .map-bar,
+  .schema-canvas .schema-camera,
+  .schema-canvas .trace-picker { --map-control: max(44px, 1.65rem) }
+  .schema-canvas.map-full :is(.map-find, .schema-camera) {
+    --map-control: max(44px, 1.4rem);
+    padding: 4px 8px;
+  }
+  .schema-canvas .map-viewport { max-height: 47dvh }
+  .schema-canvas .schema-camera {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .schema-canvas .schema-camera > button:has(> svg:only-child) { width: 100% }
+  .schema-canvas .schema-camera > :is(output, [aria-label="Fit all"]) {
+    min-width: 0;
+    grid-column: span 2;
+  }
+  .schema-canvas .schema-camera > .schema-history { grid-column: span 3 }
+  .schema-canvas header h2 { gap: 4px; font-size: .8rem }
+  .schema-canvas .diagram-tools { gap: 4px }
+  .schema-canvas .diagram-tools button { width: 36px }
+  .schema-canvas .diagram-tools button svg { width: 21px; height: 21px }
+}
+
+@container (max-width: 30rem) {
+  .schema-canvas:has(.map-distant) .trace-jumps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .schema-canvas:has(.map-distant) .trace-jumps button:not([data-trace]) {
+    grid-column: span 3;
+    flex-direction: row;
+    gap: 2px;
+  }
+  .schema-canvas:has(.map-distant) .trace-jumps button[data-trace] {
+    grid-column: span 2;
+    width: 100%;
+  }
+  .schema-canvas:has(.map-distant) .trace-jumps button:not([data-trace]) small {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+    text-align: left;
+  }
+  .schema-canvas:has(.map-distant) .trace-jumps button:not([data-trace]) span { display: none }
+  .schema-canvas:has(.map-distant) .trace-jumps button:not([data-trace]) svg { display: block; width: 17px }
+}
+@media (max-height: 540px) {
+  .schema-canvas:has(.map-distant) .trace-jumps { position: relative }
+}
+
+.map-plan-dialog .body { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) }
+.map-plan-dialog .arch-note { padding: 0 }
+.map-plan-dialog footer {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+.map-plan-dialog footer button { height: auto; min-height: 44px; white-space: normal }
+@media (max-width: 30rem) {
+  .map-plan-dialog footer { grid-auto-flow: row; grid-auto-rows: 1fr; padding: 12px 16px }
+}
+.map-plan {
+  display: block;
+  width: 100%;
+  height: clamp(120px, 32dvh, 290px);
+  background: var(--bg);
+  border-radius: 9px;
+  border: 1px solid var(--outline);
+}
+.map-plan rect { stroke: var(--control); stroke-width: 1px; vector-effect: non-scaling-stroke; fill: var(--surface) }
+.map-plan rect.displaced { fill: var(--lavender); stroke: var(--purple) }
+.map-plan rect.fixed { stroke: var(--purple); fill: var(--lavender); stroke-dasharray: 4 2 }
+.map-plan text { fill: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums }
+.map-plan-dialog summary {
+  cursor: pointer;
+  color: var(--purple);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+}
+.map-plan-dialog summary::-webkit-details-marker { display: none }
+.map-plan-dialog summary svg { flex: none; pointer-events: none }
+.map-plan-dialog details[open] summary svg { transform: rotate(180deg) }
+.map-positions { padding-inline-start: 2em; font-size: .9rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.map-compare .map-positions { margin: 0; padding-inline-start: 1.5em; line-height: 1.45 }
+.map-compare .map-positions div { color: var(--muted) }
+.map-compare .map-positions li + li { margin-block-start: 8px }
+.map-compare [role=alert]:empty { display: none }
+@media (forced-colors: active) {
+  .map-plan rect { stroke: CanvasText; fill: Canvas }
+  .map-plan rect.displaced { fill: Canvas; stroke: Highlight }
+  .map-plan text { fill: CanvasText }
+}

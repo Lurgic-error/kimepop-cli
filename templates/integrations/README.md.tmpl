@@ -1,0 +1,17 @@
+# {{service}} integrations
+
+The service loads `integrations/contracts.json` at startup. Preserve that folder when packaging. Run from the generated project directory. Change the workspace design and regenerate both ends together.
+
+{{bindings}}
+
+## Activation
+
+Supply the named origin and short-lived target credentials through the sender's secret manager. Each origin is an HTTPS origin without a path or credentials. Local tests may use loopback HTTP. A machine token must be accepted by the target's normal identity provider and grant exactly the named permission to the named identity for this tenant and organization. Never use an administrator token. Never put credentials into a design or commit them to source control.
+
+Only mapped fields go into the service's private outbox. A local write and its delivery intent commit together. The receiver binds the delivery ID to the request, commits its receipt with the new record, and rejects conflicting use. Retries keep the original delivery ID. A client's immediate success confirms the local commit. Check delivery separately. An integration marked disabled makes no request.
+
+The optional `GET /_kimepop/integrations` endpoint requires a distinct bearer secret set through `KIMEPOP_INTEGRATION_MONITOR_TOKEN`. Use at least 32 random bytes. The response contains operational counters and recent trace metadata. It omits credentials and message bodies.
+
+To requeue a failed delivery, first correct its cause. Review the link ID, delivery ID and attempt count in the monitor. Send those values as `id`, `deliveryId` and `attempts` with a new UUID v4 `requestId` to `POST /_kimepop/integrations/redrive`. Use a separate operator bearer secret set through `KIMEPOP_INTEGRATION_OPERATOR_TOKEN`. Keep it distinct from the monitor token. After an uncertain response, check `GET /_kimepop/integrations/redrive/{requestId}` with the same operator credential. A queued receipt confirms acceptance. Verify actual delivery in the monitor and receiver. Drain outstanding messages before changing a contract.
+
+Run `{{test}}` to check the generated bindings without contacting another service. `openapi.json` describes the receiving operations. `asyncapi.json` describes the event channels. Clients submit the mapped target shape and a stable delivery ID. Never retry an uncertain request with a new ID.

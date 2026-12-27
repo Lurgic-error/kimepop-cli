@@ -1,0 +1,51 @@
+package sdk
+
+import(
+ "context"
+ "errors"
+ "io"
+ "net"
+ "net/http"
+ "net/url"
+ "strings"
+)
+
+// Configure TLS roots, client certificates and deadlines in HTTP.
+// Callers own response bodies, including non-2xx responses.
+type Client struct{
+ BaseURL string
+ HTTP *http.Client
+}
+type Request struct{
+ Path map[string]string
+ Query url.Values
+ Header http.Header
+ Body io.Reader
+}
+type route struct{ method,path string }
+
+func(c Client)Call(ctx context.Context,id string,in Request)(*http.Response,error){
+ op,ok:=routes[id]
+ if !ok{return nil,errors.New("unknown operation")}
+ base,err:=url.Parse(c.BaseURL)
+ if err!=nil||base.Hostname()==""||base.User!=nil||base.RawQuery!=""||base.ForceQuery||base.Fragment!=""||base.Path!=""&&base.Path!="/"||base.Scheme!="https"&&!(base.Scheme=="http"&&net.ParseIP(base.Hostname()).IsLoopback()){return nil,errors.New("expected secure service origin")}
+ segments:=strings.Split(op.path,"/")
+ used:=map[string]bool{}
+ for i,segment:=range segments{
+ if len(segment)>2&&segment[0]=='{'&&segment[len(segment)-1]=='}'{
+ name:=segment[1:len(segment)-1]
+ value:=in.Path[name]
+ if value==""||value=="."||value==".."||strings.ContainsAny(value,"/%\\\r\n\x00"){return nil,errors.New("missing or unsafe path parameter")}
+ segments[i]=value
+ used[name]=true
+ }
+ }
+ if len(used)!=len(in.Path){return nil,errors.New("unexpected path parameter")}
+ base.Path=strings.Join(segments,"/");base.RawPath="";base.RawQuery=in.Query.Encode()
+ req,err:=http.NewRequestWithContext(ctx,op.method,base.String(),in.Body);if err!=nil{return nil,err}
+ if in.Header!=nil{req.Header=in.Header.Clone()}
+ client:=http.Client{}
+ if c.HTTP!=nil{client=*c.HTTP}
+ client.CheckRedirect=func(*http.Request,[]*http.Request)error{return http.ErrUseLastResponse}
+ return client.Do(req)
+}

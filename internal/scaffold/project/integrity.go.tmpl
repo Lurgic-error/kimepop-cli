@@ -1,0 +1,52 @@
+package modules
+
+import (
+ "net/http/httptest"
+ "path/filepath"
+ "strings"
+ "sync"
+ "testing"
+
+ "github.com/Lurgic-error/kimepop-cli/internal/core"
+ "github.com/Lurgic-error/kimepop-cli/internal/schema"
+ "github.com/Lurgic-error/kimepop-cli/internal/store"
+)
+
+func TestGeneratedScope(t *testing.T){
+ path:=filepath.Join(t.TempDir(),"tenant.db")
+ db,err:=store.Open(t.Context(),"sqlite",path,nil,store.WithScope("first","testing"),store.WithOutbox)
+ if err!=nil{t.Fatal(err)}
+ if !db.EnterpriseScope("first","testing")||db.EnterpriseScope("second","testing"){t.Fatal("scope mismatch")}
+ if err=db.Close();err!=nil{t.Fatal(err)}
+ other,err:=store.Open(t.Context(),"sqlite",path,nil,store.WithScope("second","testing"),store.WithOutbox)
+ if err==nil{other.Close();t.Fatal("tenant boundary lost")}
+}
+
+// Exercise the real repository and HTTP middleware with a synthetic module.
+// No application hooks or external event subscribers run here.
+func TestGeneratedReceipts(t *testing.T){
+ m:=core.Module{Validate:func(core.Record)error{return nil},Authorize:func(core.Record,string,core.Record)bool{return true}}
+ m.Key="reference";m.ID="referenceId";m.Entity="reference";m.Path="/api/v1/references"
+ m.Fields=map[string]schema.Field{"title":{Type:"string",Required:true}}
+ m.IdempotencySeconds=300
+ m.Routes=[]schema.Route{{Method:"POST",Action:"create",Path:m.Path,Permission:"reference:create",Event:"REFERENCE_CREATED"},{Action:"find",Method:"GET",Permission:"reference:read",Path:m.Path+"/{referenceId}"}}
+ mods:=[]core.Module{m}
+ db,err:=store.Open(t.Context(),"sqlite",":memory:",mods);if err!=nil{t.Fatal(err)};defer db.Close()
+ api:=core.Handler(db,mods,core.Auth{Dev:true},nil)
+ call:=func(body string)*httptest.ResponseRecorder{
+ req:=httptest.NewRequest("POST",m.Path,strings.NewReader(body))
+ req.Header.Set("Content-Type","application/json")
+ req.Header.Set("Idempotency-Key","fixture")
+ res:=httptest.NewRecorder();api.ServeHTTP(res,req);return res
+ }
+ if res:=call("{}");res.Code<400||res.Code>=500{t.Fatal("invalid body accepted",res.Code)}
+ const body=`{"title":"fixture"}`
+ first:=call(body)
+ if first.Code!=201{t.Fatal("initial write failed",first.Code)}
+ var group sync.WaitGroup
+ for range 8{group.Go(func(){if res:=call(body);res.Code!=201||res.Body.String()!=first.Body.String(){t.Error("concurrent replay changed")}})}
+ group.Wait()
+ if res:=call(`{"title":"other"}`);res.Code!=409{t.Fatal("reused key",res.Code)}
+ var n int
+ if err=db.QueryRow("SELECT count(*) FROM kp_audit").Scan(&n);err!=nil||n!=1{t.Fatal("audit count",n,err)}
+}

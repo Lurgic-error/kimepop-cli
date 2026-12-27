@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Registers</title>
+    <link href="/portal/app.css" rel="stylesheet" />
+    <link href="/portal/choices.css" rel="stylesheet" />
+    <script type="module" src="/portal/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>Registers</strong>
+      <nav aria-label="Registers"><div role="group" aria-label="Register"></div></nav>
+      <button id="leave" hidden>Sign out</button>
+    </header>
+    <main>
+      <p id="status" role="status">Checking access…</p>
+      <form id="access" hidden>
+        <h1>Open registers</h1>
+        <label>Application access token<input type="password" required autocomplete="off" /></label>
+        <p>Use a token issued by your application. Closing or refreshing this page clears it.</p>
+        <button class="primary">Continue</button>
+      </form>
+      <section hidden>
+        <div class="bar">
+          <h1 tabindex="-1"></h1>
+          <div class="register-actions">
+            <button id="find-receipt" hidden>Find a receipt</button>
+            <button id="administration" hidden>Register settings</button>
+            <button id="history" hidden>Deadline history</button>
+            <button id="create" class="primary">New record</button>
+          </div>
+        </div>
+        <div id="queues" hidden>
+          <div role="group" aria-label="Workflow queues"></div>
+          <p>Queues show records by status. The service checks permission and eligibility when you act.</p>
+        </div>
+        <form id="search">
+          <input type="search" aria-label="Search records" placeholder="Search" maxlength="128" /><button>
+            Search
+          </button>
+        </form>
+        <div role="region" aria-label="Register summary" id="summary" hidden></div>
+        <div id="rows"></div>
+        <footer><button id="previous">Previous</button><span></span><button id="next">Next</button></footer>
+      </section>
+    </main>
+    <dialog aria-labelledby="heading">
+      <form id="editor">
+        <div class="bar">
+          <h2 id="heading"></h2>
+          <button type="button" id="close">Close</button>
+        </div>
+        <div class="fields"></div>
+        <div class="bar" id="actions" hidden></div>
+        <p role="alert" tabindex="-1"></p>
+        <footer>
+          <button type="button" id="discard" hidden>Discard edits</button
+          ><button id="save" class="primary"></button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="versions" aria-labelledby="versionHeading">
+      <div class="bar">
+        <h2 id="versionHeading">Document versions</h2>
+        <button id="return">Back to record</button>
+      </div>
+      <div id="material"></div>
+      <p id="feedback" role="status" tabindex="-1"></p>
+    </dialog>
+    <dialog id="deadlines" class="timeline" aria-labelledby="deadlineTitle">
+      <div class="bar">
+        <h2 id="deadlineTitle">Deadline history</h2>
+        <button id="refreshChecks">Refresh history</button>
+        <button id="closeChecks">Close history</button>
+      </div>
+      <p role="status"></p>
+      <ol class="history"></ol>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <div class="bar"><h2 id="settings-title">Register settings</h2><button id="close-settings">Close settings</button></div>
+      <div role="status"></div>
+    </dialog>
+    <dialog id="receipt" aria-labelledby="receipt-title">
+      <div class="bar"><h2 id="receipt-title">Find a receipt</h2><button id="close-receipt">Close</button></div>
+      <form>
+        <p>Use the code shown after an interrupted write. Sign in as the same user in the same organization. This only checks the outcome.</p>
+        <label>Receipt code<input maxlength="32" autocomplete="off" spellcheck="false" /></label>
+        <p role="status"></p>
+        <button class="primary">Look up receipt</button>
+      </form>
+    </dialog>
+  </body>
+</html>

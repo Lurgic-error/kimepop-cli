@@ -1,0 +1,321 @@
+package commands
+
+import (
+	"context"
+	"crypto/rand"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	jitter "math/rand/v2"
+	"regexp"
+	"time"
+
+	"github.com/Lurgic-error/kimepop-cli/internal/application/workflow"
+	"github.com/Lurgic-error/kimepop-cli/internal/schema"
+)
+
+const (
+	referral = "referral.v1"
+	receipt  = "receipt.v1"
+	Attempts = 8
+)
+
+var ErrEnvelope = errors.New("invalid delivery")
+var ErrQuarantined = errors.New("delivery quarantined")
+var uuid = regexp.MustCompile(`^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$`)
+var sha = regexp.MustCompile(`^[a-f0-9]{64}$`)
+
+type Route struct{ ID, From, To, Source, Target, Subject, Reply string }
+type Referral struct {
+	Route, Revision, ContentHash, Projection, Basis string
+	Expires                                         time.Time
+}
+
+// Only screened, opaque references cross the boundary.
+type Envelope struct {
+	ID          string `json:"eventId"`
+	Kind        string `json:"eventType"`
+	Issued      string `json:"issuedAt"`
+	Correlation string `json:"correlationId"`
+	Route       string `json:"routeId"`
+	Revision    string `json:"sourceRevision"`
+	Version     int64  `json:"sourceVersion"`
+	Object      string `json:"objectRef"`
+	Hash        string `json:"contentHash"`
+	Projection  string `json:"projectionRef,omitempty"`
+	Basis       string `json:"basisRef,omitempty"`
+	Expires     string `json:"expiresAt,omitempty"`
+	ReplyTo     string `json:"inReplyTo,omitempty"`
+	State       string `json:"state,omitempty"`
+}
+
+func decode(data []byte) (Envelope, error) {
+	var e Envelope
+	if len(data) > 8192 || schema.CheckJSON(data) != nil || json.Unmarshal(data, &e) != nil {
+		return e, ErrEnvelope
+	}
+	// Exact wire keys, including the distinction between absent and empty.
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(data, &fields) != nil {
+		return e, ErrEnvelope
+	}
+	for _, key := range []string{"eventId", "eventType", "issuedAt", "correlationId", "routeId", "sourceRevision", "sourceVersion", "objectRef", "contentHash"} {
+		if fields[key] == nil {
+			return e, ErrEnvelope
+		}
+	}
+	if !uuid.MatchString(e.ID) || !uuid.MatchString(e.Revision) || !uuid.MatchString(e.Object) || !uuid.MatchString(e.Correlation) || !sha.MatchString(e.Hash) || e.Version < 1 || e.Route == "" {
+		return e, ErrEnvelope
+	}
+	issued, err := time.Parse(time.RFC3339Nano, e.Issued)
+	if err != nil || issued.After(time.Now().Add(time.Minute)) {
+		return e, ErrEnvelope
+	}
+	switch e.Kind {
+	case referral:
+		expiry, err := time.Parse(time.RFC3339Nano, e.Expires)
+		if len(fields) != 12 || fields["basisRef"] == nil || fields["expiresAt"] == nil || fields["projectionRef"] == nil || err != nil || !expiry.After(issued) || !uuid.MatchString(e.Projection) || !uuid.MatchString(e.Basis) {
+			return e, ErrEnvelope
+		}
+	case receipt:
+		if len(fields) != 11 || fields["state"] == nil || fields["inReplyTo"] == nil || !uuid.MatchString(e.ReplyTo) {
+			return e, ErrEnvelope
+		}
+		switch e.State {
+		case "accepted", "declined", "expired", "quarantined":
+		default:
+			return e, ErrEnvelope
+		}
+	default:
+		return e, ErrEnvelope
+	}
+	return e, nil
+}
+func (e Envelope) endpoints() (string, string, string) {
+	r := routes[e.Route]
+	if e.Kind == referral {
+		return r.From, r.To, r.Subject
+	}
+	return r.To, r.From, r.Reply
+}
+func (s Store) appendEvent(ctx context.Context, tx *sql.Tx, e Envelope) error {
+	data, err := json.Marshal(e)
+	if err != nil {
+		return err
+	}
+	if _, err = decode(data); err != nil {
+		return err
+	}
+	from, _, _ := e.endpoints()
+	if from != Owner {
+		return ErrEnvelope
+	}
+	res, err := tx.ExecContext(ctx, "INSERT INTO kp_delivery_outbox(tenant,event_id,route,revision,kind,body) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING", s.Tenant, e.ID, e.Route, e.Revision, e.Kind, data)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		return workflow.ErrConflict
+	}
+	return nil
+}
+func (s Store) enqueue(ctx context.Context, tx *sql.Tx, r workflow.Request, op workflow.Operation, state workflow.State, f Referral) error {
+	route := routes[f.Route]
+	if route.From != Owner || route.Source != op.Workflow || !f.Expires.After(time.Now()) {
+		return workflow.ErrDenied
+	}
+	return s.appendEvent(ctx, tx, Envelope{ID: newID(), Kind: referral, Issued: time.Now().UTC().Format(time.RFC3339Nano), Correlation: newID(), Route: f.Route, Revision: f.Revision, Version: state.Version, Object: r.Object, Hash: f.ContentHash, Projection: f.Projection, Basis: f.Basis, Expires: f.Expires.UTC().Format(time.RFC3339Nano)})
+}
+
+type Publish func(ctx context.Context, subject, eventID string, data []byte) error
+
+func delay(attempt int) time.Duration {
+	base := time.Second << min(max(attempt, 0), Attempts)
+	return base + time.Duration(jitter.Int64N(int64(base/2)))
+}
+
+// Dispatch leases one row. Only a durable publish acknowledgment marks it
+// sent. Retain the envelope for matching receipts and operator reconciliation.
+func (s Store) Dispatch(ctx context.Context, send Publish) (bool, error) {
+	if s.Tenant == "" || s.DB == nil || send == nil {
+		return false, workflow.ErrDenied
+	}
+	lease := rand.Text()
+	var id, route, kind, revision string
+	var data []byte
+	var attempts int
+	err := s.DB.QueryRowContext(ctx, `UPDATE kp_delivery_outbox SET lease=$2,due=now()+interval '60 seconds',attempts=attempts+1
+ WHERE tenant=$1 AND event_id=(SELECT event_id FROM kp_delivery_outbox WHERE tenant=$1 AND disposition='pending' AND published_at IS NULL AND due<=now() AND attempts<$3 ORDER BY due,event_id LIMIT 1 FOR UPDATE SKIP LOCKED)
+ RETURNING event_id::text,route,kind,revision::text,body,attempts`, s.Tenant, lease, Attempts).Scan(&id, &route, &kind, &revision, &data, &attempts)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	e, err := decode(data)
+	from, _, subject := e.endpoints()
+	if err != nil || from != Owner || id != e.ID || route != e.Route || kind != e.Kind || revision != e.Revision {
+		err = ErrEnvelope
+	} else {
+		timeout, cancel := context.WithTimeout(ctx, 15*time.Second)
+		err = send(timeout, subject, id, data)
+		cancel()
+	}
+	result, release := s.DB.ExecContext(ctx, `UPDATE kp_delivery_outbox SET lease='',due=now()+$4*interval '1 millisecond',published_at=CASE WHEN $5 THEN now() ELSE NULL END WHERE tenant=$1 AND event_id=$2 AND lease=$3`, s.Tenant, id, lease, delay(attempts-1).Milliseconds(), err == nil)
+	if release == nil {
+		if count, _ := result.RowsAffected(); count != 1 {
+			release = workflow.ErrConflict
+		}
+	}
+	return true, errors.Join(err, release)
+}
+
+// Redrive retains identity. A delivered referral requires an explicit
+// overdue cutoff. A confirmed disposition is never reopened.
+func (s Store) Redrive(ctx context.Context, id string, cutoff time.Time) error {
+	if s.DB == nil || s.Tenant == "" || cutoff.After(time.Now()) {
+		return workflow.ErrDenied
+	}
+	res, err := s.DB.ExecContext(ctx, `UPDATE kp_delivery_outbox SET lease='',due=now(),published_at=NULL,attempts=0
+ WHERE tenant=$1 AND event_id=$2 AND disposition='pending' AND
+ ((attempts>=$3 AND published_at IS NULL AND (lease='' OR due<=now())) OR (kind=$4 AND published_at<=$5))`, s.Tenant, id, Attempts, referral, cutoff)
+	if err != nil {
+		return err
+	}
+	if count, _ := res.RowsAffected(); count != 1 {
+		return workflow.ErrConflict
+	}
+	return nil
+}
+
+type Intake func(context.Context, Unit) (string, error)
+
+// Review checks current rights, issuer, purpose, basis and attested projection
+// before a transaction. Intake rechecks local guards and writes local effects.
+type Review func(context.Context, Route, Envelope) (Intake, error)
+
+func (s Store) quarantine(ctx context.Context, subject string, body []byte, reason string) error {
+	_, err := s.DB.ExecContext(ctx, "INSERT INTO kp_delivery_quarantine(tenant,subject,digest,reason) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING", s.Tenant, subject, digest(body), reason)
+	if err != nil {
+		return err
+	}
+	return ErrQuarantined
+}
+
+// Receive is called only by an authenticated subject adapter. Persist a
+// conflict outside the rolled-back transaction before acknowledging it.
+func (s Store) Receive(ctx context.Context, subject string, body []byte, review Review) error {
+	if s.Tenant == "" || s.DB == nil || subject == "" {
+		return workflow.ErrDenied
+	}
+	e, err := decode(body)
+	_, to, want := e.endpoints()
+	if err != nil || to != Owner || want != subject {
+		return s.quarantine(ctx, subject, body, "contract")
+	}
+	err = s.consume(ctx, e, body, review)
+	if errors.Is(err, ErrEnvelope) {
+		return s.quarantine(ctx, subject, body, "conflict")
+	}
+	return err
+}
+
+func (s Store) consume(ctx context.Context, e Envelope, body []byte, review Review) error {
+	var intake Intake
+	var expires time.Time
+	if e.Kind == referral {
+		expires, _ = time.Parse(time.RFC3339Nano, e.Expires)
+		// Duplicates can be acknowledged even when the authority is unavailable.
+		var old string
+		err := s.DB.QueryRowContext(ctx, "SELECT digest FROM kp_delivery_inbox WHERE tenant=$1 AND event_id=$2", s.Tenant, e.ID).Scan(&old)
+		if err == nil {
+			if old != digest(body) {
+				return ErrEnvelope
+			}
+			return s.repeatReceipt(ctx, e)
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			return err
+		}
+		if time.Now().Before(expires) {
+			if review == nil {
+				return workflow.ErrDenied
+			}
+			intake, err = review(ctx, routes[e.Route], e)
+			if err != nil {
+				return err
+			}
+			if intake == nil {
+				return workflow.ErrDenied
+			}
+		}
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	res, err := tx.ExecContext(ctx, `INSERT INTO kp_delivery_inbox(tenant,event_id,route,revision,kind,digest) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING`, s.Tenant, e.ID, e.Route, e.Revision, e.Kind, digest(body))
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		var same bool
+		if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM kp_delivery_inbox WHERE tenant=$1 AND event_id=$2 AND digest=$3)", s.Tenant, e.ID, digest(body)).Scan(&same); err != nil {
+			return err
+		}
+		if !same {
+			return ErrEnvelope
+		}
+		return nil
+	}
+	if e.Kind == receipt {
+		var original []byte
+		err = tx.QueryRowContext(ctx, "SELECT body FROM kp_delivery_outbox WHERE tenant=$1 AND event_id=$2 AND disposition='pending' FOR UPDATE", s.Tenant, e.ReplyTo).Scan(&original)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrEnvelope
+		}
+		if err != nil {
+			return err
+		}
+		source, err := decode(original)
+		if err != nil || source.Kind != referral || source.ID != e.ReplyTo || source.Correlation != e.Correlation || source.Object != e.Object || source.Route != e.Route || source.Revision != e.Revision || source.Hash != e.Hash || source.Version != e.Version {
+			return ErrEnvelope
+		}
+		if _, err = tx.ExecContext(ctx, "UPDATE kp_delivery_outbox SET disposition=$3 WHERE tenant=$1 AND event_id=$2", s.Tenant, e.ReplyTo, e.State); err != nil {
+			return err
+		}
+	} else {
+		state := "expired"
+		if time.Now().Before(expires) {
+			if intake == nil {
+				return workflow.ErrDenied
+			}
+			state, err = intake(ctx, Unit{tx})
+			if err != nil {
+				return err
+			}
+			if !time.Now().Before(expires) {
+				return workflow.ErrConflict
+			}
+		}
+		e.Kind = receipt
+		e.ReplyTo = e.ID
+		e.ID = newID()
+		e.State = state
+		e.Issued = time.Now().UTC().Format(time.RFC3339Nano)
+		e.Expires = ""
+		e.Projection = ""
+		e.Basis = ""
+		if err = s.appendEvent(ctx, tx, e); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+func (s Store) repeatReceipt(ctx context.Context, e Envelope) error {
+	_, err := s.DB.ExecContext(ctx, `UPDATE kp_delivery_outbox SET published_at=NULL,due=now(),attempts=0 WHERE tenant=$1 AND route=$2 AND revision=$3 AND kind=$4 AND published_at IS NOT NULL`, s.Tenant, e.Route, e.Revision, receipt)
+	return err
+}

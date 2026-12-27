@@ -1,0 +1,121 @@
+.client-export .contract-entry {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+.client-export .contract-entry > button {
+  color: var(--purple);
+  padding-inline: 0;
+  white-space: normal;
+}
+dialog.adm.contract-tools {
+  container: contracts / inline-size;
+  overflow: auto;
+  scroll-padding: 1rem;
+}
+dialog.contract-tools[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.contract-tools > :is(header, .body, footer) {
+  flex: none;
+}
+dialog.contract-tools > .body {
+  flex-grow: 1;
+}
+dialog.contract-tools :is(header, .body, footer) > * {
+  min-width: 0;
+}
+dialog.contract-tools .views {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+dialog.workflow-files .views {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+dialog.workflow-files .api-outcome ol {
+  margin: 0;
+  padding: 0;
+  flex-basis: 100%;
+  min-width: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+}
+dialog.workflow-files .api-outcome li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 12px;
+}
+dialog.workflow-files .api-outcome li + li {
+  box-shadow: inset 0 1px var(--line);
+}
+.domain-workflow .contract-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.domain-workflow .contract-entry small:empty {
+  display: none;
+}
+dialog.contract-tools .views button:disabled {
+  opacity: 1;
+}
+dialog.contract-tools footer {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+dialog.contract-tools :is(.views, footer, .api-source) button {
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+  padding-inline: 0.5rem;
+}
+dialog.contract-tools .api-outcome {
+  flex-wrap: wrap;
+  justify-content: start;
+}
+@container contracts (max-width: 32rem) {
+  dialog.contract-tools footer {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container contracts (max-width: 23rem) {
+  dialog.contract-tools .api-source > button {
+    width: 100%;
+  }
+  dialog.contract-tools .api-selected > svg {
+    display: none;
+  }
+  dialog.contract-tools .api-selected button {
+    flex-shrink: 0;
+  }
+}
+@media (forced-colors: active) {
+  dialog.contract-tools > :is(header, footer),
+  dialog.contract-tools .api-version + .api-version {
+    position: relative;
+  }
+  dialog.contract-tools > header::after,
+  dialog.contract-tools > footer::before,
+  dialog.contract-tools .api-version + .api-version::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: CanvasText;
+  }
+  dialog.contract-tools > header::after {
+    inset: auto 0 0;
+  }
+}

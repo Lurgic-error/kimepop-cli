@@ -1,0 +1,10 @@
+const { handleRepositoryError } = require("<%= corePath %>");
+const { <%= camelSingular %>Model } = require("../models/<%= camelSingular %>Model");
+const make<%= Singular %>Repository = require("./<%= camelSingular %>Repository");
+
+const <%= camelSingular %>Repository = make<%= Singular %>Repository({
+  model: <%= camelSingular %>Model,
+  handleRepositoryError,
+});
+
+module.exports = { <%= camelSingular %>Repository, make<%= Singular %>Repository };

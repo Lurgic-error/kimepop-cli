@@ -1,0 +1,190 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/Lurgic-error/kimepop-cli/internal/core"
+	"github.com/Lurgic-error/kimepop-cli/internal/identity"
+	"github.com/Lurgic-error/kimepop-cli/internal/modules"
+	"github.com/Lurgic-error/kimepop-cli/internal/store"
+)
+
+func env(key, fallback string) string {
+	if s := os.Getenv(key); s != "" {
+		return s
+	}
+	return fallback
+}
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	seed := len(os.Args) == 2 && os.Args[1] == "seed-iam"
+	auth := core.Auth{Issuer: os.Getenv("JWT_ISSUER"), Audience: os.Getenv("JWT_AUDIENCE"), Dev: os.Getenv("AUTH_MODE") == "dev", Secret: []byte(os.Getenv("JWT_SECRET")), ActorFields: modules.ActorFields, ActorDateFields: modules.ActorDateFields}
+	if modules.Enterprise && auth.Dev {
+		slog.Error("AUTH_MODE=dev is disabled in the enterprise profile")
+		os.Exit(1)
+	}
+	if modules.Enterprise && strings.EqualFold(strings.TrimSpace(os.Getenv("TRUST_PROXY")), "true") {
+		slog.Error("TRUST_PROXY=true is disabled in the enterprise profile. Specify trusted proxy networks.")
+		os.Exit(1)
+	}
+	if modules.Enterprise && !seed && (auth.Issuer == "" || auth.Audience == "") {
+		slog.Error("JWT_ISSUER and JWT_AUDIENCE are required in the enterprise profile")
+		os.Exit(1)
+	}
+	if auth.Dev && os.Getenv("APP_ENV") != "development" {
+		slog.Error("AUTH_MODE=dev requires APP_ENV=development")
+		os.Exit(1)
+	}
+	if !modules.Enterprise && !seed && (!auth.Dev || len(modules.RoleSeed) > 0) && len(auth.Secret) < 32 {
+		slog.Error("JWT_SECRET must contain at least 32 bytes")
+		os.Exit(1)
+	}
+	var options []store.Option
+	var transport *tls.Config
+	var err error
+	if modules.Enterprise {
+		tenant := os.Getenv("TENANT_ID")
+		auth.Authority, err = identity.NewAuthority(auth.Issuer, auth.Audience, tenant, os.Getenv("SERVICE_PURPOSE"), os.Getenv("SERVICE_SUBJECTS"), []byte(os.Getenv("JWT_PUBLIC_KEYS")))
+		if err != nil || seed {
+			slog.Error("Enterprise requires external authentication. Check TENANT_ID, SERVICE_PURPOSE and JWT_PUBLIC_KEYS.")
+			os.Exit(1)
+		}
+		auth.Secret = nil
+		options = append(options, store.WithScope(tenant, auth.Audience), store.WithOutbox)
+		transport = mutualTLS()
+	}
+	driver := env("DB_DRIVER", modules.DefaultDriver)
+	dsn := os.Getenv("DATABASE_URL")
+	if driver == "sqlite" && dsn == "" {
+		dsn = "app.db"
+	}
+	if dsn == "" {
+		slog.Error("Set DATABASE_URL for PostgreSQL")
+		os.Exit(1)
+	}
+	db, err := store.Open(ctx, driver, dsn, modules.All, options...)
+	if err != nil {
+		slog.Error("Database initialization failed. Check driver, connection and schema permissions.", "driver", driver)
+		os.Exit(1)
+	}
+	defer db.Close()
+	if len(os.Args) > 1 && !seed {
+		if !modules.Enterprise {
+			slog.Error("Expected seed-iam")
+			os.Exit(1)
+		}
+		switch {
+		case len(os.Args) == 2 && os.Args[1] == "audit-checkpoint":
+			if db.AuditCheckpoint(ctx, os.Stdout) != nil {
+				slog.Error("Audit checkpoint failed")
+				os.Exit(1)
+			}
+		case len(os.Args) == 2 && os.Args[1] == "audit-verify":
+			if db.VerifyCheckpoint(ctx, os.Stdin) != nil {
+				slog.Error("Audit verification failed")
+				os.Exit(1)
+			}
+		case len(os.Args) == 2 && os.Args[1] == "outbox-worker":
+			publish, err := core.NewPublisher(os.Getenv("OUTBOX_URL"), transport)
+			if err != nil {
+				slog.Error("Invalid OUTBOX_URL")
+				os.Exit(1)
+			}
+			for ctx.Err() == nil {
+				sent, err := db.Deliver(ctx, time.Now(), publish)
+				if err != nil && ctx.Err() == nil {
+					slog.Error("Outbox delivery failed. Check receiver and quarantine.")
+				}
+				if !sent {
+					select {
+					case <-ctx.Done():
+						return
+					case <-time.After(time.Second):
+					}
+				}
+			}
+		case len(os.Args) == 3 && os.Args[1] == "outbox-requeue":
+			if db.Requeue(ctx, os.Args[2]) != nil {
+				slog.Error("Cannot requeue event")
+				os.Exit(1)
+			}
+		case len(os.Args) == 3 && os.Args[1] == "revoke":
+			if db.Revoke(ctx, os.Args[2], time.Now().Add(15*time.Minute)) != nil {
+				slog.Error("Cannot revoke token ID")
+				os.Exit(1)
+			}
+		default:
+			slog.Error("Unknown command or invalid arguments")
+			os.Exit(1)
+		}
+		return
+	}
+	if seed {
+		if len(modules.RoleSeed) == 0 {
+			slog.Error("Run kimepop-go add-iam first")
+			os.Exit(1)
+		}
+		scanner := bufio.NewScanner(os.Stdin)
+		if !scanner.Scan() {
+			slog.Error("Supply the administrator password via standard input")
+			os.Exit(1)
+		}
+		if err := core.SeedIAM(ctx, db, modules.All, modules.RoleSeed, os.Getenv("IAM_ADMIN_EMAIL"), scanner.Text()); err != nil {
+			slog.Error("IAM bootstrap failed", "error", err)
+			os.Exit(1)
+		}
+		slog.Info("IAM initialized")
+		return
+	}
+	host := env("HOST", "127.0.0.1")
+	if auth.Dev {
+		host = "127.0.0.1"
+	}
+	server := &http.Server{Addr: host + ":" + env("PORT", "3000"), Handler: core.Handler(db, modules.All, auth, modules.OpenAPI), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
+	done := make(chan struct{})
+	go func() {
+		<-ctx.Done()
+		timeout, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := server.Shutdown(timeout); err != nil {
+			slog.Error("Shutdown", "error", err)
+		}
+		close(done)
+	}()
+	slog.Info("API listening", "address", server.Addr, "driver", driver)
+	if modules.Enterprise {
+		server.TLSConfig = transport
+		err = server.ListenAndServeTLS("", "")
+	} else {
+		err = server.ListenAndServe()
+	}
+	if !errors.Is(err, http.ErrServerClosed) {
+		slog.Error("Server failed", "error", err)
+		os.Exit(1)
+	}
+	<-done
+}
+
+func mutualTLS() *tls.Config {
+	cert, err := tls.LoadX509KeyPair(os.Getenv("TLS_CERT_FILE"), os.Getenv("TLS_KEY_FILE"))
+	roots := x509.NewCertPool()
+	pem, readErr := os.ReadFile(os.Getenv("TLS_CA_FILE"))
+	if err != nil || readErr != nil || !roots.AppendCertsFromPEM(pem) {
+		slog.Error("Check TLS_CERT_FILE, TLS_KEY_FILE and TLS_CA_FILE")
+		os.Exit(1)
+	}
+	return &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{cert}, RootCAs: roots, ClientCAs: roots, ClientAuth: tls.RequireAndVerifyClientCert}
+}

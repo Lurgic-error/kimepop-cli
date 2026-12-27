@@ -1,0 +1,44 @@
+const mongoose = require("mongoose");
+const { config } = require("./config");
+const { logger } = require("./core/logging/logger");
+
+mongoose.set("strictQuery", true);
+
+async function connectDatabase() {
+  mongoose.connection.on("connected", () =>
+    logger.info("MongoDB connected")
+  );
+  mongoose.connection.on("error", (err) =>
+    logger.error({ err: err?.message }, "MongoDB connection error")
+  );
+  mongoose.connection.on("disconnected", () =>
+    logger.warn("MongoDB disconnected")
+  );
+
+  await mongoose.connect(config.database.uri, config.database.options);
+  try {
+    await require("./core/db/revisions").verify(mongoose.connection.db, "mongodb");
+  } catch (error) {
+    await mongoose.disconnect();
+    throw error;
+  }
+  if (!await require("./core/db/withTransaction").supportsTransactions(mongoose).catch(() => false))
+    logger.warn("Audited writes require a MongoDB replica set or mongos. Generated repositories will reject writes.");
+  if (process.env.KIMEPOP_ACCOUNT_POLICY !== undefined ||
+      require("node:fs").existsSync(require("node:path").join(__dirname, "modules/auth/account-policy/config.js"))) {
+    try {
+      await require("./modules/auth/account-policy/config").checkInstallation(mongoose.connection);
+    } catch (error) {
+      await mongoose.disconnect();
+      throw error;
+    }
+  }
+  return mongoose.connection;
+}
+
+async function disconnectDatabase() {
+  if (mongoose.connection.readyState === 0) return;
+  await mongoose.disconnect();
+}
+
+module.exports = { connectDatabase, disconnectDatabase, mongoose };

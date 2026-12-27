@@ -1,0 +1,165 @@
+/* Reuse the service drawer. Every history row reaches both drawer edges. */
+dialog.source-history > .body {
+  padding: 0;
+  gap: 0;
+  font-variant-numeric: tabular-nums;
+}
+.source-history .body > :is(.save-row, .save-entry, .workflow-state) {
+  margin: 0;
+  padding: 1rem 1.375rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  width: 100%;
+  min-width: 0;
+}
+.source-history .body > * + *::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+}
+.source-history .body > * {
+  position: relative;
+}
+.source-history .body > .save-entry {
+  text-align: start;
+  gap: 0.75rem;
+}
+.source-history .body > .save-entry:hover {
+  background: var(--hover);
+}
+.source-history .save-entry:focus-visible {
+  outline-offset: -4px;
+}
+.source-history :is(.save-row, .save-summary) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.source-history .save-summary {
+  flex: 1;
+  min-width: 0;
+  gap: 0.375rem;
+}
+.source-history :is(.save-heading, .save-identity, .save-options) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.source-history .save-heading :is(h3, strong) {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.source-history .save-identity {
+  font-size: 0.9rem;
+}
+.source-history .save-identity code {
+  flex: 1;
+  font: 0.84rem/1.5 var(--mono);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.source-history .save-options {
+  align-items: stretch;
+}
+.source-history .save-options button {
+  flex: 1 1 12rem;
+}
+.source-history dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.source-history dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+}
+.source-history dd {
+  margin: 0;
+  font-weight: 600;
+}
+.source-history [role="status"]:empty {
+  display: none;
+}
+@container (max-width: 30rem) {
+  .source-history .body > :is(.save-row, .save-entry, .workflow-state) {
+    padding: 0.875rem;
+  }
+  .source-history .save-heading > :is(h3, strong, button) {
+    flex-basis: 100%;
+  }
+  .source-history .save-identity code {
+    flex: 1 1 100%;
+    order: 1;
+    text-align: start;
+  }
+  .source-history .save-options button {
+    flex-basis: 100%;
+  }
+  .source-history .version-values div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .source-history .save-heading :is(.link-chip,button) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    height: auto;
+    min-height: 2rem;
+  }
+}
+@media (forced-colors: active) {
+  .source-history .body > * + *::before {
+    background: CanvasText;
+  }
+}
+.source-history .save-command {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+  font: 0.875rem/1.5 var(--mono);
+}
+dialog.recovery-review {
+  width: min(34rem, calc(100% - 24px));
+  font-variant-numeric: tabular-nums;
+}
+.recovery-review code {
+  font: 0.875rem/1.5 var(--mono);
+  user-select: all;
+}
+.recovery-review footer {
+  align-items: stretch;
+}
+.recovery-review footer button {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.recovery-review footer button span {
+  min-width: 0;
+}
+@media (max-width: 30rem) {
+  .recovery-review :is(.body, footer) {
+    padding: 12px;
+  }
+  .recovery-review footer button {
+    flex-basis: 100%;
+  }
+}
+@media (forced-colors: active) {
+  .recovery-review :is(header, footer) {
+    background: linear-gradient(CanvasText 0 0) bottom / 100% 1px no-repeat;
+  }
+  .recovery-review footer {
+    background-position: top;
+  }
+}

@@ -1,0 +1,25 @@
+package main
+
+import (
+ "os/exec"
+ "strings"
+ "testing"
+)
+
+// Enforce the direction of every direct import in both inner layers.
+// A helper outside those packages cannot bypass this check.
+func TestArchitectureStrict(t *testing.T){
+ const base="github.com/Lurgic-error/kimepop-cli/internal/"
+ const pure=" bytes cmp context crypto/sha256 encoding/hex errors fmt hash hash/fnv maps math math/big math/bits regexp slices sort strconv strings time unicode unicode/utf8 "
+ out,err:=exec.Command("go","list","-f",`{{.ImportPath}} {{join .Imports " "}}`,"./internal/domain/...","./internal/application/...").CombinedOutput()
+ if err!=nil{t.Fatalf("checking inner packages: %s",out)}
+ in:=func(pkg,layer string)bool{return strings.HasPrefix(pkg+"/",base+layer+"/")}
+ for line:=range strings.Lines(string(out)){
+  fields:=strings.Fields(line)
+  if len(fields)==0{continue}
+  for _,dep:=range fields[1:]{
+   if strings.Contains(pure," "+dep+" ")||in(dep,"domain")||in(fields[0],"application")&&in(dep,"application"){continue}
+   t.Errorf("%s cannot import %s",fields[0],dep)
+  }
+ }
+}

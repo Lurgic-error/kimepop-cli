@@ -1,0 +1,224 @@
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":true},"value":[],"message":"is required."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":true},"value":["code"],"message":""}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":true},"value":"code","message":"is required."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":true},"value":["code","a"],"message":"must be at least 2 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":true},"value":["code","longer"],"message":"must be at most 4 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":true},"value":["code",12],"message":"must be a string."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":true},"value":["code","a "],"message":"must be at least 2 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":false},"value":null,"message":""}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":false},"value":[],"message":""}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":false},"value":["code"],"message":""}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":false},"value":"code","message":"must be a list."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":false},"value":["code","a"],"message":"must be at least 2 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":false},"value":["code","longer"],"message":"must be at most 4 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":false},"value":["code",12],"message":"must be a string."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":true,"required":false},"value":["code","a "],"message":"must be at least 2 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":true},"value":"code","message":""}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":true},"value":"a","message":"must be at least 2 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":true},"value":"longer","message":"must be at most 4 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":true},"value":12,"message":"must be a string."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":true},"value":"a ","message":"must be at least 2 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":false},"value":null,"message":""}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":false},"value":"code","message":""}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":false},"value":"a","message":"must be at least 2 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":false},"value":"longer","message":"must be at most 4 characters."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":false},"value":12,"message":"must be a string."}
+{"field":{"type":"string","minLength":2,"maxLength":4,"array":false,"required":false},"value":"a ","message":"must be at least 2 characters."}
+{"field":{"type":"text","array":true,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"text","array":true,"required":true},"value":[],"message":"is required."}
+{"field":{"type":"text","array":true,"required":true},"value":["note"],"message":""}
+{"field":{"type":"text","array":true,"required":true},"value":"note","message":"is required."}
+{"field":{"type":"text","array":true,"required":true},"value":["note",1],"message":"must be a string."}
+{"field":{"type":"text","array":true,"required":true},"value":["note",false],"message":"must be a string."}
+{"field":{"type":"text","array":true,"required":false},"value":null,"message":""}
+{"field":{"type":"text","array":true,"required":false},"value":[],"message":""}
+{"field":{"type":"text","array":true,"required":false},"value":["note"],"message":""}
+{"field":{"type":"text","array":true,"required":false},"value":"note","message":"must be a list."}
+{"field":{"type":"text","array":true,"required":false},"value":["note",1],"message":"must be a string."}
+{"field":{"type":"text","array":true,"required":false},"value":["note",false],"message":"must be a string."}
+{"field":{"type":"text","array":false,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"text","array":false,"required":true},"value":"note","message":""}
+{"field":{"type":"text","array":false,"required":true},"value":1,"message":"must be a string."}
+{"field":{"type":"text","array":false,"required":true},"value":false,"message":"must be a string."}
+{"field":{"type":"text","array":false,"required":false},"value":null,"message":""}
+{"field":{"type":"text","array":false,"required":false},"value":"note","message":""}
+{"field":{"type":"text","array":false,"required":false},"value":1,"message":"must be a string."}
+{"field":{"type":"text","array":false,"required":false},"value":false,"message":"must be a string."}
+{"field":{"type":"email","array":true,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"email","array":true,"required":true},"value":[],"message":"is required."}
+{"field":{"type":"email","array":true,"required":true},"value":["me@example.org"],"message":""}
+{"field":{"type":"email","array":true,"required":true},"value":"me@example.org","message":"is required."}
+{"field":{"type":"email","array":true,"required":true},"value":["me@example.org","a@host"],"message":"must be a valid email address."}
+{"field":{"type":"email","array":true,"required":true},"value":["me@example.org","bad"],"message":"must be a valid email address."}
+{"field":{"type":"email","array":true,"required":true},"value":["me@example.org",true],"message":"must be a string."}
+{"field":{"type":"email","array":true,"required":false},"value":null,"message":""}
+{"field":{"type":"email","array":true,"required":false},"value":[],"message":""}
+{"field":{"type":"email","array":true,"required":false},"value":["me@example.org"],"message":""}
+{"field":{"type":"email","array":true,"required":false},"value":"me@example.org","message":"must be a list."}
+{"field":{"type":"email","array":true,"required":false},"value":["me@example.org","a@host"],"message":"must be a valid email address."}
+{"field":{"type":"email","array":true,"required":false},"value":["me@example.org","bad"],"message":"must be a valid email address."}
+{"field":{"type":"email","array":true,"required":false},"value":["me@example.org",true],"message":"must be a string."}
+{"field":{"type":"email","array":false,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"email","array":false,"required":true},"value":"me@example.org","message":""}
+{"field":{"type":"email","array":false,"required":true},"value":"a@host","message":"must be a valid email address."}
+{"field":{"type":"email","array":false,"required":true},"value":"bad","message":"must be a valid email address."}
+{"field":{"type":"email","array":false,"required":true},"value":true,"message":"must be a string."}
+{"field":{"type":"email","array":false,"required":false},"value":null,"message":""}
+{"field":{"type":"email","array":false,"required":false},"value":"me@example.org","message":""}
+{"field":{"type":"email","array":false,"required":false},"value":"a@host","message":"must be a valid email address."}
+{"field":{"type":"email","array":false,"required":false},"value":"bad","message":"must be a valid email address."}
+{"field":{"type":"email","array":false,"required":false},"value":true,"message":"must be a string."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":true},"value":[],"message":"is required."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":true},"value":[2],"message":""}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":true},"value":2,"message":"is required."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":true},"value":[2,2.5],"message":"must be a whole number."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":true},"value":[2,0],"message":"must be 1 or more."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":true},"value":[2,5],"message":"must be 4 or less."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":true},"value":[2,"free"],"message":"must be a number."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":false},"value":null,"message":""}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":false},"value":[],"message":""}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":false},"value":[2],"message":""}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":false},"value":2,"message":"must be a list."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":false},"value":[2,2.5],"message":"must be a whole number."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":false},"value":[2,0],"message":"must be 1 or more."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":false},"value":[2,5],"message":"must be 4 or less."}
+{"field":{"type":"integer","min":1,"max":4,"array":true,"required":false},"value":[2,"free"],"message":"must be a number."}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":true},"value":2,"message":""}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":true},"value":2.5,"message":"must be a whole number."}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":true},"value":0,"message":"must be 1 or more."}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":true},"value":5,"message":"must be 4 or less."}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":true},"value":"free","message":"must be a number."}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":false},"value":null,"message":""}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":false},"value":2,"message":""}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":false},"value":2.5,"message":"must be a whole number."}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":false},"value":0,"message":"must be 1 or more."}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":false},"value":5,"message":"must be 4 or less."}
+{"field":{"type":"integer","min":1,"max":4,"array":false,"required":false},"value":"free","message":"must be a number."}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":true},"value":[],"message":"is required."}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":true},"value":[0.5],"message":""}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":true},"value":0.5,"message":"is required."}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":true},"value":[0.5,-1],"message":"must be 0 or more."}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":true},"value":[0.5,2],"message":"must be 1 or less."}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":true},"value":[0.5,"free"],"message":"must be a number."}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":false},"value":null,"message":""}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":false},"value":[],"message":""}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":false},"value":[0.5],"message":""}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":false},"value":0.5,"message":"must be a list."}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":false},"value":[0.5,-1],"message":"must be 0 or more."}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":false},"value":[0.5,2],"message":"must be 1 or less."}
+{"field":{"type":"number","min":0,"max":1,"array":true,"required":false},"value":[0.5,"free"],"message":"must be a number."}
+{"field":{"type":"number","min":0,"max":1,"array":false,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"number","min":0,"max":1,"array":false,"required":true},"value":0.5,"message":""}
+{"field":{"type":"number","min":0,"max":1,"array":false,"required":true},"value":-1,"message":"must be 0 or more."}
+{"field":{"type":"number","min":0,"max":1,"array":false,"required":true},"value":2,"message":"must be 1 or less."}
+{"field":{"type":"number","min":0,"max":1,"array":false,"required":true},"value":"free","message":"must be a number."}
+{"field":{"type":"number","min":0,"max":1,"array":false,"required":false},"value":null,"message":""}
+{"field":{"type":"number","min":0,"max":1,"array":false,"required":false},"value":0.5,"message":""}
+{"field":{"type":"number","min":0,"max":1,"array":false,"required":false},"value":-1,"message":"must be 0 or more."}
+{"field":{"type":"number","min":0,"max":1,"array":false,"required":false},"value":2,"message":"must be 1 or less."}
+{"field":{"type":"number","min":0,"max":1,"array":false,"required":false},"value":"free","message":"must be a number."}
+{"field":{"type":"boolean","array":true,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"boolean","array":true,"required":true},"value":[],"message":"is required."}
+{"field":{"type":"boolean","array":true,"required":true},"value":[false],"message":""}
+{"field":{"type":"boolean","array":true,"required":true},"value":false,"message":"is required."}
+{"field":{"type":"boolean","array":true,"required":true},"value":[false,1],"message":"must be true or false."}
+{"field":{"type":"boolean","array":true,"required":true},"value":[false,"false"],"message":"must be true or false."}
+{"field":{"type":"boolean","array":true,"required":false},"value":null,"message":""}
+{"field":{"type":"boolean","array":true,"required":false},"value":[],"message":""}
+{"field":{"type":"boolean","array":true,"required":false},"value":[false],"message":""}
+{"field":{"type":"boolean","array":true,"required":false},"value":false,"message":"must be a list."}
+{"field":{"type":"boolean","array":true,"required":false},"value":[false,1],"message":"must be true or false."}
+{"field":{"type":"boolean","array":true,"required":false},"value":[false,"false"],"message":"must be true or false."}
+{"field":{"type":"boolean","array":false,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"boolean","array":false,"required":true},"value":false,"message":""}
+{"field":{"type":"boolean","array":false,"required":true},"value":1,"message":"must be true or false."}
+{"field":{"type":"boolean","array":false,"required":true},"value":"false","message":"must be true or false."}
+{"field":{"type":"boolean","array":false,"required":false},"value":null,"message":""}
+{"field":{"type":"boolean","array":false,"required":false},"value":false,"message":""}
+{"field":{"type":"boolean","array":false,"required":false},"value":1,"message":"must be true or false."}
+{"field":{"type":"boolean","array":false,"required":false},"value":"false","message":"must be true or false."}
+{"field":{"type":"date","array":true,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"date","array":true,"required":true},"value":[],"message":"is required."}
+{"field":{"type":"date","array":true,"required":true},"value":["2026-01-01"],"message":""}
+{"field":{"type":"date","array":true,"required":true},"value":"2026-01-01","message":"is required."}
+{"field":{"type":"date","array":true,"required":true},"value":["2026-01-01","yesterdayX"],"message":"must be a valid date."}
+{"field":{"type":"date","array":true,"required":true},"value":["2026-01-01","2026-13-02"],"message":"must be a valid date."}
+{"field":{"type":"date","array":true,"required":false},"value":null,"message":""}
+{"field":{"type":"date","array":true,"required":false},"value":[],"message":""}
+{"field":{"type":"date","array":true,"required":false},"value":["2026-01-01"],"message":""}
+{"field":{"type":"date","array":true,"required":false},"value":"2026-01-01","message":"must be a list."}
+{"field":{"type":"date","array":true,"required":false},"value":["2026-01-01","yesterdayX"],"message":"must be a valid date."}
+{"field":{"type":"date","array":true,"required":false},"value":["2026-01-01","2026-13-02"],"message":"must be a valid date."}
+{"field":{"type":"date","array":false,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"date","array":false,"required":true},"value":"2026-01-01","message":""}
+{"field":{"type":"date","array":false,"required":true},"value":"yesterdayX","message":"must be a valid date."}
+{"field":{"type":"date","array":false,"required":true},"value":"2026-13-02","message":"must be a valid date."}
+{"field":{"type":"date","array":false,"required":false},"value":null,"message":""}
+{"field":{"type":"date","array":false,"required":false},"value":"2026-01-01","message":""}
+{"field":{"type":"date","array":false,"required":false},"value":"yesterdayX","message":"must be a valid date."}
+{"field":{"type":"date","array":false,"required":false},"value":"2026-13-02","message":"must be a valid date."}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":true},"value":[],"message":"is required."}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":true},"value":["red"],"message":""}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":true},"value":"red","message":"is required."}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":true},"value":["red","blue"],"message":"must be one of: red, green."}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":true},"value":["red",1],"message":"must be one of: red, green."}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":false},"value":null,"message":""}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":false},"value":[],"message":""}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":false},"value":["red"],"message":""}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":false},"value":"red","message":"must be a list."}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":false},"value":["red","blue"],"message":"must be one of: red, green."}
+{"field":{"type":"enum","values":["red","green"],"array":true,"required":false},"value":["red",1],"message":"must be one of: red, green."}
+{"field":{"type":"enum","values":["red","green"],"array":false,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"enum","values":["red","green"],"array":false,"required":true},"value":"red","message":""}
+{"field":{"type":"enum","values":["red","green"],"array":false,"required":true},"value":"blue","message":"must be one of: red, green."}
+{"field":{"type":"enum","values":["red","green"],"array":false,"required":true},"value":1,"message":"must be one of: red, green."}
+{"field":{"type":"enum","values":["red","green"],"array":false,"required":false},"value":null,"message":""}
+{"field":{"type":"enum","values":["red","green"],"array":false,"required":false},"value":"red","message":""}
+{"field":{"type":"enum","values":["red","green"],"array":false,"required":false},"value":"blue","message":"must be one of: red, green."}
+{"field":{"type":"enum","values":["red","green"],"array":false,"required":false},"value":1,"message":"must be one of: red, green."}
+{"field":{"type":"ref","to":"client","array":true,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"ref","to":"client","array":true,"required":true},"value":[],"message":"is required."}
+{"field":{"type":"ref","to":"client","array":true,"required":true},"value":["abc"],"message":""}
+{"field":{"type":"ref","to":"client","array":true,"required":true},"value":"abc","message":"is required."}
+{"field":{"type":"ref","to":"client","array":true,"required":true},"value":["abc",12],"message":"must be a string id."}
+{"field":{"type":"ref","to":"client","array":true,"required":true},"value":["abc",{}],"message":"must be a string id."}
+{"field":{"type":"ref","to":"client","array":true,"required":false},"value":null,"message":""}
+{"field":{"type":"ref","to":"client","array":true,"required":false},"value":[],"message":""}
+{"field":{"type":"ref","to":"client","array":true,"required":false},"value":["abc"],"message":""}
+{"field":{"type":"ref","to":"client","array":true,"required":false},"value":"abc","message":"must be a string id."}
+{"field":{"type":"ref","to":"client","array":true,"required":false},"value":["abc",12],"message":"must be a string id."}
+{"field":{"type":"ref","to":"client","array":true,"required":false},"value":["abc",{}],"message":"must be a string id."}
+{"field":{"type":"ref","to":"client","array":false,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"ref","to":"client","array":false,"required":true},"value":"abc","message":""}
+{"field":{"type":"ref","to":"client","array":false,"required":true},"value":12,"message":"must be a string id."}
+{"field":{"type":"ref","to":"client","array":false,"required":true},"value":{},"message":"must be a string id."}
+{"field":{"type":"ref","to":"client","array":false,"required":false},"value":null,"message":""}
+{"field":{"type":"ref","to":"client","array":false,"required":false},"value":"abc","message":""}
+{"field":{"type":"ref","to":"client","array":false,"required":false},"value":12,"message":"must be a string id."}
+{"field":{"type":"ref","to":"client","array":false,"required":false},"value":{},"message":"must be a string id."}
+{"field":{"type":"objectId","array":true,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"objectId","array":true,"required":true},"value":[],"message":"is required."}
+{"field":{"type":"objectId","array":true,"required":true},"value":["665f1c2e9a4b1c0012ab34cd"],"message":""}
+{"field":{"type":"objectId","array":true,"required":true},"value":"665f1c2e9a4b1c0012ab34cd","message":"is required."}
+{"field":{"type":"objectId","array":true,"required":true},"value":["665f1c2e9a4b1c0012ab34cd","xyz"],"message":"must be a valid identifier."}
+{"field":{"type":"objectId","array":true,"required":true},"value":["665f1c2e9a4b1c0012ab34cd",false],"message":"must be a valid identifier."}
+{"field":{"type":"objectId","array":true,"required":false},"value":null,"message":""}
+{"field":{"type":"objectId","array":true,"required":false},"value":[],"message":""}
+{"field":{"type":"objectId","array":true,"required":false},"value":["665f1c2e9a4b1c0012ab34cd"],"message":""}
+{"field":{"type":"objectId","array":true,"required":false},"value":"665f1c2e9a4b1c0012ab34cd","message":"must be a list."}
+{"field":{"type":"objectId","array":true,"required":false},"value":["665f1c2e9a4b1c0012ab34cd","xyz"],"message":"must be a valid identifier."}
+{"field":{"type":"objectId","array":true,"required":false},"value":["665f1c2e9a4b1c0012ab34cd",false],"message":"must be a valid identifier."}
+{"field":{"type":"objectId","array":false,"required":true},"value":null,"message":"is required."}
+{"field":{"type":"objectId","array":false,"required":true},"value":"665f1c2e9a4b1c0012ab34cd","message":""}
+{"field":{"type":"objectId","array":false,"required":true},"value":"xyz","message":"must be a valid identifier."}
+{"field":{"type":"objectId","array":false,"required":true},"value":false,"message":"must be a valid identifier."}
+{"field":{"type":"objectId","array":false,"required":false},"value":null,"message":""}
+{"field":{"type":"objectId","array":false,"required":false},"value":"665f1c2e9a4b1c0012ab34cd","message":""}
+{"field":{"type":"objectId","array":false,"required":false},"value":"xyz","message":"must be a valid identifier."}
+{"field":{"type":"objectId","array":false,"required":false},"value":false,"message":"must be a valid identifier."}

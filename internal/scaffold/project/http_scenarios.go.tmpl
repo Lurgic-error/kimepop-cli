@@ -1,0 +1,121 @@
+package module
+
+import (
+	"bytes"
+	"crypto/rand"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/Lurgic-error/kimepop-cli/internal/core"
+	"github.com/Lurgic-error/kimepop-cli/internal/schema"
+	"github.com/Lurgic-error/kimepop-cli/internal/store"
+	"github.com/golang-jwt/jwt/v5"
+)
+
+// The only HTTP target is this test's server. Credentials and databases
+// never come from a design or a running service.
+func TestHTTPScenarios(t *testing.T) {
+	var cases []schema.RuleScenario
+	if err := json.Unmarshal([]byte(SCENARIO_DATA), &cases); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range cases {
+		if len(tc.Requests) == 0 {
+			continue
+		}
+		t.Run(tc.ID, func(t *testing.T) {
+			// Never contact an operator's configured identity service.
+			t.Setenv("KIMEPOP_IAM_ORIGIN", "")
+			t.Setenv("KIMEPOP_CONSOLE_IAM", "")
+			m := Definition()
+			modules := []core.Module{m}
+			db, err := store.Open(t.Context(), "sqlite", filepath.Join(t.TempDir(), "checks.db"), modules)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			key := []byte(rand.Text() + rand.Text())
+			server := httptest.NewServer(core.Handler(db, modules, core.Auth{Secret: key}, nil))
+			defer server.Close()
+			client := server.Client()
+			client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+			client.Timeout = 10 * time.Second
+			var assignedID string
+			send := func(actor, command, method, path string, body any, code int) core.Record {
+				t.Helper()
+				data, err := json.Marshal(body)
+				if err != nil {
+					t.Fatal("invalid test input")
+				}
+				req, err := http.NewRequestWithContext(t.Context(), method, server.URL+path, bytes.NewReader(data))
+				if err != nil {
+					t.Fatal("invalid request")
+				}
+				req.Header.Set("Content-Type", "application/json")
+				if actor != "anonymous" {
+					grants := []string{m.Key + ":*", "workflow:human"}
+					if m.RecordScope == "assigned" && actor == "reviewer" && assignedID != "" {
+						grants = append(grants, m.Key+":assigned:"+assignedID)
+					} else if actor == "unassigned" && m.RecordScope != "assigned" {
+						grants = []string{m.Key + ":read"}
+					}
+					token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{"userId": actor, "permissions": grants, "exp": time.Now().Add(time.Minute).Unix()}).SignedString(key)
+					if err != nil {
+						t.Fatal("test identity unavailable")
+					}
+					req.Header.Set("Authorization", "Bearer "+token)
+				}
+				resp, err := client.Do(req)
+				if err != nil {
+					t.Fatalf("%s request failed", command)
+				}
+				defer resp.Body.Close()
+				t.Logf("scenario-check request %s %d", command, resp.StatusCode)
+				if resp.StatusCode != code {
+					t.Fatalf("%s expected HTTP %d, observed %d", command, code, resp.StatusCode)
+				}
+				var result struct {
+					Data    core.Record
+					Success *bool
+				}
+				if json.NewDecoder(resp.Body).Decode(&result) != nil || result.Success == nil || *result.Success != (code < 300) {
+					t.Fatalf("%s response shape mismatch", command)
+				}
+				t.Log("scenario-check response")
+				return result.Data
+			}
+			created := send("creator", "create", "POST", m.Path, tc.Facts, 201)
+			id, ok := created[m.ID].(string)
+			if !ok || id == "" {
+				t.Fatal("missing created ID")
+			}
+			t.Log("scenario-check identity")
+			assignedID = id
+			for i, step := range tc.Requests {
+				a := m.CustomActions[step.Command]
+				path := m.Path + "/" + url.PathEscape(id) + "/" + a.Path
+				got := send(step.Actor, step.Command, a.Method, path, core.Record{}, step.Code)
+				if step.Code == 200 && (got[m.ID] != id || got["status"] != step.Status) {
+					t.Fatalf("step %d response identity or state mismatch", i+1)
+				}
+				if step.Code == 200 { t.Log("scenario-check transition") }
+				if err := db.Transaction(t.Context(), func(tx core.Tx) error {
+					row, err := tx.Get(m.Key, id)
+					if err == nil && row["status"] != step.Status {
+						t.Errorf("step %d expected stored status %s", i+1, step.Status)
+					}
+					return err
+				}); err != nil {
+					t.Fatalf("step %d cannot read stored record", i+1)
+				}
+				t.Log("scenario-check stored")
+			}
+			t.Logf("1 create, %d commands, %d stored state checks", len(tc.Requests), len(tc.Requests))
+		})
+	}
+}

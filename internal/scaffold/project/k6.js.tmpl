@@ -1,0 +1,21 @@
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+// Run only against a disposable loopback service.
+const profiles = {
+  load: { vus: 5, duration: "30s" },
+  stress: { stages: [{duration: "20s", target: 10}, {duration: "30s", target: 30}, {duration: "10s", target: 0}] },
+  soak: { vus: 3, duration: __ENV.SOAK_DURATION || "30m" }
+};
+const profile = __ENV.PROFILE || "load";
+if (!Object.prototype.hasOwnProperty.call(profiles, profile)) throw new Error("unknown profile");
+const origin = __ENV.BASE_URL || "http://127.0.0.1:3000";
+if (!/^https?:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw new Error("expected loopback origin");
+const limit=Number(__ENV.KIMEPOP_P95 || "500");
+if (!Number.isFinite(limit)||limit<=0) throw new Error("invalid p95 threshold");
+export const options = Object.assign({},profiles[profile], {thresholds:{http_req_duration:["p(95)<"+limit], checks:["rate>0.99"]}});
+export default function () {
+  const r=http.get(origin+"/ready",{redirects:0,timeout:"5s"});
+  check(r,{"ready":res=>res.status===200 && res.json("success")===true});
+  sleep(0.5);
+}

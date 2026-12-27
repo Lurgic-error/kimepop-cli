@@ -1,0 +1,584 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import "./workspace.css"
+import "./choices.css"
+import {
+  useBusiness,
+  Actions,
+  Editor,
+  RecordData,
+  type Business,
+  type FormScreen,
+  type Snapshot,
+} from "./Forms"
+type Session = ReturnType<typeof useBusiness>
+
+type Screen = FormScreen & {
+  id: string
+  label: string
+  owner: string
+  queue: string
+  read: string
+  param: string
+  search: boolean
+  cursor: boolean
+}
+type Props = {
+  business?: Business
+  account: string
+  screens: readonly Screen[]
+  read: (id: string, input: unknown, signal: AbortSignal) => Promise<unknown>
+  titles?: Record<string, { en: string; sw: string }>
+}
+type Row = { id: string; reference: string; stage: string; officeLabel?: string; nextAction?: string }
+type Page = { rows: Row[]; nextCursor?: string }
+type Detail = Snapshot
+type Language = "en" | "sw"
+const words = {
+  en: {
+    title: "Work queue",
+    work: "Find a workflow",
+    choose: "Choose a workflow to view its records.",
+    access: "No workflows available.",
+    none: "No matches",
+    empty: "No records in this queue.",
+    denied: "You do not have access. Check your account.",
+    offline: "You are offline. Reconnect to load records.",
+    failed: "Could not load records.",
+    stale: "This view is out of date.",
+    loading: "Loading…",
+    retry: "Reload",
+    bad: "This link is invalid or unavailable.",
+    search: "Search records",
+    back: "Back to queue",
+    ref: "Reference",
+    stage: "Stage",
+    office: "Office",
+    next: "Next action",
+    more: "Next page",
+    prev: "Previous page",
+    version: "Version",
+    created: "Created",
+    skip: "Skip to content",
+    language: "Language",
+    apply: "Search",
+    asc: "Ascending",
+    desc: "Descending",
+    clear: "Clear",
+    page: "Page",
+    record: "Record",
+    sort: "Sort this page",
+    draft: "Draft",
+    submitted: "Submitted",
+    returned: "Returned",
+    recorded: "Recorded",
+    withdrawn: "Withdrawn",
+  },
+  sw: {
+    title: "Foleni ya kazi",
+    work: "Tafuta mchakato",
+    choose: "Chagua mchakato ili kuona rekodi zake.",
+    access: "Hakuna michakato inayopatikana.",
+    none: "Hakuna matokeo",
+    empty: "Hakuna rekodi kwenye foleni hii.",
+    denied: "Huna ruhusa. Kagua akaunti yako.",
+    offline: "Uko nje ya mtandao. Unganisha tena ili kupakia rekodi.",
+    failed: "Imeshindikana kupakia rekodi.",
+    stale: "Taarifa hizi zimepitwa na wakati.",
+    loading: "Inapakia…",
+    retry: "Pakia tena",
+    bad: "Kiungo hiki si sahihi au hakipatikani.",
+    search: "Tafuta rekodi",
+    back: "Rudi kwenye foleni",
+    ref: "Kumbukumbu",
+    stage: "Hatua",
+    office: "Ofisi",
+    next: "Hatua inayofuata",
+    more: "Ukurasa unaofuata",
+    prev: "Ukurasa uliopita",
+    version: "Toleo",
+    created: "Iliundwa",
+    skip: "Ruka hadi maudhui",
+    language: "Lugha",
+    apply: "Tafuta",
+    asc: "Kupanda",
+    desc: "Kushuka",
+    clear: "Futa",
+    page: "Ukurasa",
+    record: "Rekodi",
+    sort: "Panga ukurasa huu",
+    draft: "Rasimu",
+    submitted: "Imewasilishwa",
+    returned: "Imerudishwa",
+    recorded: "Imerekodiwa",
+    withdrawn: "Imeondolewa",
+  },
+}
+type Copy = typeof words.en
+function stage(value: string, t: Copy) {
+  switch (value) {
+    case "draft":
+    case "submitted":
+    case "returned":
+    case "recorded":
+    case "withdrawn":
+      return t[value]
+    default:
+      return value
+  }
+}
+function link(w: string, id?: string) {
+  return "#" + new URLSearchParams(id ? { workflow: w, record: id } : { workflow: w })
+}
+function useRead<T>(read: Props["read"], op: string, input: unknown, active: boolean) {
+  const [attempt, retry] = useState(0)
+  const key = JSON.stringify([op, input, attempt])
+  const [result, set] = useState<{ key: string; data?: T; error?: keyof Copy }>()
+  useEffect(() => {
+    if (!active) {
+      set(undefined)
+      return
+    }
+    const ctrl = new AbortController()
+    const fail = (error: keyof Copy) => set({ key, error })
+    const disconnect = () => {
+      ctrl.abort()
+      fail("offline")
+    }
+    window.addEventListener("offline", disconnect)
+    if (!navigator.onLine) disconnect()
+    else
+      read(op, input, ctrl.signal).then(
+        (data) => {
+          if (!ctrl.signal.aborted) set({ key, data: data as T })
+        },
+        (err) => {
+          if (ctrl.signal.aborted) return
+          // Consumers can load the SDK and React as independent bundles.
+          const code = typeof err?.status === "number" ? err.status : 0
+          fail(
+            code === 401 || code === 403
+              ? "denied"
+              : code === 409 || code === 412
+                ? "stale"
+                : code === 404
+                  ? "bad"
+                  : "failed",
+          )
+        },
+      )
+    return () => {
+      ctrl.abort()
+      window.removeEventListener("offline", disconnect)
+    }
+  }, [read, key, active])
+  return {
+    data: result?.key === key ? result.data : undefined,
+    error: result?.key === key ? result.error : undefined,
+    reload: () => retry((x) => x + 1),
+  }
+}
+function State({ error, t, reload }: { error: keyof Copy | undefined; t: Copy; reload: () => void }) {
+  return (
+    <div role="status" className="pad bar">
+      {error ? t[error] : t.loading}
+      {error && error !== "bad" && <button onClick={reload}>{t.retry}</button>}
+    </div>
+  )
+}
+function RecordView({
+  session,
+  title,
+  screen,
+  id,
+  read,
+  t,
+  lang,
+}: {
+  title: string
+  session: Session
+  screen: Screen
+  id: string
+  read: Props["read"]
+  t: Copy
+  lang: Language
+}) {
+  const result = useRead<Detail>(read, screen.read, { path: { [screen.param]: id } }, true)
+  const r = result.data?.record
+  const detail = r?.id === id ? result.data : undefined
+  const header = (
+    <header className="bar pad">
+      <div>
+        <small>
+          {screen.id} · {screen.owner}
+        </small>
+        <h2>{title}</h2>
+      </div>
+      <div className="bar">
+        {detail && (
+          <Actions session={session} screen={screen} title={title} detail={detail} reload={result.reload} />
+        )}
+        <a href={link(screen.id)}>{t.back}</a>
+      </div>
+    </header>
+  )
+  if (!r || !result.data)
+    return (
+      <>
+        {header}
+        <State {...result} t={t} />
+      </>
+    )
+  if (!detail)
+    return (
+      <>
+        {header}
+        <p role="alert" className="pad">
+          {t.bad}
+        </p>
+      </>
+    )
+  return (
+    <>
+      {header}
+      <dl className="detail">
+        <div>
+          <dt>{t.ref}</dt>
+          <dd>{r.reference}</dd>
+        </div>
+        <div>
+          <dt>{t.stage}</dt>
+          <dd>{stage(r.stage, t)}</dd>
+        </div>
+        <div>
+          <dt>{t.version}</dt>
+          <dd>{r.version}</dd>
+        </div>
+        <div>
+          <dt>{t.created}</dt>
+          <dd>{new Date(r.createdAt).toLocaleString(lang)}</dd>
+        </div>
+      </dl>
+      <RecordData session={session} screen={screen} detail={result.data} />
+    </>
+  )
+}
+function Queue({
+  session,
+  screen,
+  read,
+  id,
+  t,
+  title,
+  lang,
+}: {
+  session: Session
+  screen: Screen
+  read: Props["read"]
+  id: string | null
+  t: Copy
+  title: string
+  lang: Language
+}) {
+  const [draft, edit] = useState("")
+  const [query, search] = useState("")
+  const [tokens, paginate] = useState<string[]>([])
+  const [direction, sort] = useState(0)
+  const previous = useRef<string | null>(null)
+  const panel = useRef<HTMLElement>(null)
+  const restore = useRef<string | null>(null)
+  const [left, announce] = useState(false)
+  const cursor = tokens.at(-1)
+  const input =
+    query || cursor ? { query: { ...(query ? { q: query } : {}), ...(cursor ? { cursor } : {}) } } : {}
+  const result = useRead<Page>(read, screen.queue, input, !id)
+  const { data } = result
+  const rows = [...(data?.rows ?? [])]
+  const valid =
+    rows.every((r) => r.id && r.reference && r.stage) && new Set(rows.map((r) => r.id)).size === rows.length
+  if (valid && direction)
+    rows.sort((a, b) => direction * a.reference.localeCompare(b.reference, lang, { numeric: true }))
+  useEffect(() => {
+    restore.current = id ? null : previous.current
+    announce(false)
+    panel.current?.focus()
+    previous.current = id
+  }, [id])
+  useEffect(() => {
+    if (!restore.current || (!data && !result.error)) return
+    const back = document.getElementById("row-" + restore.current)
+    if (back) back.focus()
+    else if (data && valid) announce(true)
+    restore.current = null
+  }, [data, result.error, valid])
+  function submit(q: string) {
+    announce(false)
+    search(q.trim())
+    paginate([])
+    sort(0)
+  }
+  return (
+    <section className="panel" tabIndex={-1} ref={panel}>
+      {id ? (
+        <RecordView key={id} {...{ screen, id, read, t, lang, session, title }} />
+      ) : (
+        <>
+          <header className="pad bar">
+            <div>
+              <small>
+                {screen.id} · {screen.owner}
+              </small>
+              <h2>{title}</h2>
+            </div>
+            <div className="bar">
+              <Actions session={session} title={title} screen={screen} detail={null} reload={result.reload} />
+              <button onClick={result.reload}>{t.retry}</button>
+            </div>
+          </header>
+          {screen.search && (
+            <form
+              className="pad pair"
+              onSubmit={(e) => {
+                e.preventDefault()
+                submit(draft)
+              }}
+            >
+              <label>
+                {t.search}
+                <input type="search" maxLength={120} value={draft} onChange={(e) => edit(e.target.value)} />
+              </label>
+              <div className="pair">
+                <button>{t.apply}</button>
+                {(draft || query) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      edit("")
+                      submit("")
+                    }}
+                  >
+                    {t.clear}
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
+          {left && (
+            <p role="status" className="pad">
+              {lang === "sw"
+                ? "Rekodi haipo tena kwenye ukurasa huu."
+                : "The record is no longer on this page."}
+            </p>
+          )}
+          {!data ? (
+            <State {...result} t={t} />
+          ) : !valid ? (
+            <p className="pad" role="alert">
+              {t.bad}
+            </p>
+          ) : !rows.length ? (
+            <p role="status" className="pad">
+              {query ? t.none : t.empty}
+            </p>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th aria-sort={direction > 0 ? "ascending" : direction < 0 ? "descending" : "none"}>
+                    <button className="plain" title={t.sort} onClick={() => sort(direction === 1 ? -1 : 1)}>
+                      {t.ref} {direction > 0 ? "↑" : direction < 0 ? "↓" : "↕"}
+                    </button>
+                  </th>
+                  <th>{t.stage}</th>
+                  <th className="secondary">{t.office}</th>
+                  <th className="secondary">{t.next}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      <a id={"row-" + r.id} href={link(screen.id, r.id)}>
+                        {r.reference}
+                      </a>
+                    </td>
+                    <td>
+                      <span className="short meta">{t.stage} </span>
+                      <span className="stage">{stage(r.stage, t)}</span>
+                    </td>
+                    <td className="secondary">{r.officeLabel ?? "—"}</td>
+                    <td className="secondary">{r.nextAction ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {screen.cursor && (cursor || data?.nextCursor) && (
+            <footer className="bar pad">
+              <span>
+                {t.page} {tokens.length + 1}
+              </span>
+              <div className="pair">
+                {cursor && <button onClick={() => paginate(tokens.slice(0, -1))}>{t.prev}</button>}
+                {data?.nextCursor && !tokens.includes(data.nextCursor) && (
+                  <button onClick={() => paginate([...tokens, data.nextCursor!])}>{t.more}</button>
+                )}
+              </div>
+            </footer>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+const languages = [
+  { code: "en", name: "English" },
+  { code: "sw", name: "Kiswahili" },
+] as const
+
+function LanguageChoice({ lang, change }: { lang: Language; change: (lang: Language) => void }) {
+  const field = useRef<HTMLDivElement>(null)
+  const group = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLSelectElement>(null)
+  useLayoutEffect(() => {
+    const container = field.current!
+    const buttons = group.current!
+    const select = menu.current!
+    const viewport = matchMedia("(max-width: 480px)")
+    function layout() {
+      const compact =
+        viewport.matches || container.clientWidth < 14 * parseFloat(getComputedStyle(container).fontSize)
+      if (buttons.hidden === compact) return
+      const focused = container.contains(document.activeElement)
+      buttons.hidden = compact
+      select.parentElement!.hidden = !compact
+      if (focused)
+        (compact ? select : buttons.querySelector<HTMLButtonElement>("[aria-pressed=true]"))?.focus({
+          preventScroll: true,
+        })
+    }
+    const observer = new ResizeObserver(layout)
+    observer.observe(container)
+    viewport.addEventListener("change", layout)
+    layout()
+    return () => {
+      observer.disconnect()
+      viewport.removeEventListener("change", layout)
+    }
+  }, [])
+  return (
+    <div className="kp-choices language" ref={field}>
+      <div className="locale" ref={group} role="group" aria-label={words[lang].language}>
+        {languages.map(({ code, name }) => (
+          <button
+            type="button"
+            lang={code}
+            key={code}
+            aria-pressed={lang === code}
+            onClick={() => change(code)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <label hidden>
+        <select
+          ref={menu}
+          aria-label={words[lang].language}
+          value={lang}
+          onChange={(e) => {
+            const chosen = languages.find(({ code }) => code === e.target.value)
+            if (chosen) change(chosen.code)
+          }}
+        >
+          {languages.map(({ code, name }) => (
+            <option lang={code} key={code} value={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  )
+}
+
+export function WorkflowQueue({ account, screens, read, titles, business }: Props) {
+  const [lang, setLang] = useState<Language>("en")
+  const [filter, setFilter] = useState("")
+  const [hash, go] = useState(location.hash)
+  const main = useRef<HTMLElement>(null)
+  const t = words[lang]
+  const session = useBusiness(business, lang === "sw", go)
+  const label = (s: Screen) => titles?.[s.id]?.[lang] ?? s.label
+  const available = screens.filter((s) =>
+    (s.id + " " + s.owner + " " + label(s)).toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase()),
+  )
+  const params = new URLSearchParams(hash.slice(1))
+  const id = params.get("record")
+  const matches = screens.filter((s) => s.id === params.get("workflow"))
+  const screen =
+    matches.length === 1 &&
+    params.getAll("workflow").length === 1 &&
+    params.size === (id ? 2 : 1) &&
+    (id === null || (!/[\\/%\u0000-\u001f]/.test(id) && id.trim() === id && id !== "." && id !== ".."))
+      ? matches[0]
+      : undefined
+  return (
+    <div className="kp" lang={lang}>
+      <a
+        className="skip"
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault()
+          main.current?.focus()
+        }}
+      >
+        {t.skip}
+      </a>
+      <header className="bar">
+        <div>
+          <small>{account}</small>
+          <h1>{t.title}</h1>
+        </div>
+        <LanguageChoice lang={lang} change={setLang} />
+      </header>
+      <div className="layout">
+        <nav className="panel" aria-label={t.work}>
+          <div className="pad">
+            <label>
+              {t.work}
+              <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />
+            </label>
+          </div>
+          <div className="menu">
+            {available.map((s) => (
+              <a key={s.id} href={link(s.id)} aria-current={s === screen ? "page" : undefined}>
+                <span>
+                  {s.id} · {s.owner}
+                </span>
+                {label(s)}
+              </a>
+            ))}
+            {!available.length && (
+              <p className="pad" role="status">
+                {screens.length ? t.none : t.access}
+              </p>
+            )}
+          </div>
+        </nav>
+        <main id="content" ref={main} tabIndex={-1}>
+          {session.editor ? <Editor session={session} /> : session.feedback}
+          <div hidden={!!session.editor}>
+            {screen ? (
+              <Queue key={screen.id} title={label(screen)} {...{ screen, id, read, t, lang, session }} />
+            ) : (
+              <p className="panel pad" role="status">
+                {hash ? t.bad : screens.length ? t.choose : t.access}
+              </p>
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}

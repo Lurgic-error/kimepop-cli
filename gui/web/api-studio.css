@@ -1,0 +1,194 @@
+.adm .studio,
+.adm .studio-work,
+.adm .studio-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+.adm .studio :is(.studio-feedback, [role="alert"], .studio-work > div):empty {
+  display: none;
+}
+
+.adm .studio-tools,
+.adm .studio-feedback,
+.adm .studio-submit,
+.adm .studio-target {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+.adm .studio-tools {
+  justify-content: space-between;
+}
+
+.adm .studio header .adm-badge {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.adm .studio-filters {
+  display: grid;
+  flex: 1 1 24rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.adm .studio-target > * {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+.adm .studio-target > :last-child {
+  flex: 3 1 25rem;
+}
+
+.adm .studio-selector {
+  display: grid;
+  inline-size: min(100%, 24rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 3px;
+  background: var(--tint);
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+}
+.adm .studio-selector button {
+  padding-inline: 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  white-space: normal;
+  transition:
+    color 150ms,
+    background-color 150ms;
+}
+.adm .studio-selector:has([data-studio="explorer"]) {
+  inline-size: min(100%, 32rem);
+}
+.adm .studio-body-mode {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  inline-size: min(100%, 19rem);
+}
+.adm .studio .adm-filter + .adm-actions {
+  padding: 4px 16px 12px;
+  align-items: center;
+}
+.adm .studio-selector button:hover {
+  color: var(--ink);
+}
+.adm .studio-selector [aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--outline);
+  color: var(--purple);
+  font-weight: 650;
+}
+.adm .studio-disclosure {
+  align-self: flex-start;
+  color: var(--purple);
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 0;
+  box-shadow: none;
+}
+.adm .studio-disclosure svg {
+  pointer-events: none;
+  transition: transform 150ms;
+}
+.adm .studio-disclosure[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.adm .studio-submit {
+  justify-content: flex-end;
+  align-items: stretch;
+}
+.adm .studio-feedback {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.adm .studio-feedback:has([role="alert"]),
+.adm .studio-failed,
+.adm .studio-result .studio-failed {
+  color: var(--error);
+}
+.adm .studio-result {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+}
+.adm .studio-result .studio-failed {
+  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+}
+.adm .studio-result :is(button, .adm-badge) {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+.adm .studio-result [role="alert"]:empty {
+  display: none;
+}
+.adm .studio-fields textarea {
+  min-block-size: 5rem;
+  block-size: 6rem;
+}
+.adm .studio .picker span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.adm .studio .adm-table td .adm-actions {
+  min-inline-size: max-content;
+  align-items: stretch;
+}
+.adm .studio .adm-table td button {
+  white-space: nowrap;
+}
+.adm .studio .adm-actions {
+  align-items: stretch;
+}
+.adm .studio .adm-actions .icon {
+  block-size: auto;
+}
+
+@container (max-width: 42rem) {
+  .adm .studio-tools > * {
+    flex: 1 1 100%;
+  }
+  .adm .studio-tools .adm-actions > * {
+    flex: 1 1 auto;
+  }
+  .adm .studio-selector button {
+    padding-inline: 4px;
+  }
+}
+@container (max-width: 23rem) {
+  .adm .studio-filters {
+    flex-basis: auto;
+    inline-size: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm .studio-submit > *,
+  .adm .studio-file .adm-actions > button,
+  .adm .studio-tools .adm-actions > * {
+    flex: 1 1 100%;
+  }
+}
+@media (forced-colors: active) {
+  .adm .studio-selector [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm .studio :is(.studio-disclosure svg, .studio-selector button) {
+    transition: none;
+  }
+}

@@ -1,0 +1,31 @@
+# Service workspace
+
+Each folder in `services` builds and runs independently. `services.json` lists module owners and suggested ports for launching services from a terminal. Give each service its own database and credentials. Use API contracts between services. Do not share private tables.
+
+## Manage this workspace
+
+Choose **Open project** and select this folder containing `services.json`, or run `kimepop gui --project .` with the full console. Choose **Create service** for a new Go or Node.js service. If the workspace has no issuer, **Set up IAM → Embedded** adds accounts to an eligible service. **Standalone** creates an independent `services/identity` project. Select its runtime and database separately. Both options leave existing accounts and grants in place. Open a service to manage its modules and use **All services** to return.
+
+After editing a service's modules or routes, refresh the workspace and choose **Review ownership**. Inspect the changes to module lists, permission names and files. Review roles separately. Existing grants and data remain in place. Backups of affected files and a list of additions are stored in the root's `.kimepop/.gui-backups` directory. Use **Check status** if a save is interrupted.
+
+## Start a local system
+
+For a local IAM issuer, find the service named under **Identity & access**. For an external provider, configure it on each service and choose **Use token**. The steps below cover a local issuer. For an isolated tenant, provision the consumer deployment before pairing the issuer.
+
+1. Open **Set up** for each service and follow its README for dependencies. Test and activate a dedicated profile in **Database connections**. For MongoDB use a replica set.
+2. On a fresh local workspace, choose **Local sign-in** before starting services. Review the identity owner first, then each trusted service. Confirm **Save sign-in settings** once per service. Every approved service can sign tokens for this workspace. The console keeps the key in private local settings. If a reply is interrupted, use **Check status**. Choose **Continue setup** to return to a service’s checklist. If you manage credentials yourself, open **Environment** and set `AUTH_MODE=jwt`, the same random `JWT_SECRET` of at least 32 bytes, a common `JWT_ISSUER` and the intended `JWT_AUDIENCE` across the trusted services. Match `TENANT_ID` and `SERVICE_PURPOSE` on each connected pair. Keep credentials outside source control. Never use a development default key.
+3. On the identity owner, enable **Account policy**. Node.js SQL issuers require this policy. A Go consumer also requires the policy to connect to a Node.js issuer. For each service, open **Migrations & backfills** to initialize an empty database or review changes to an existing one. Back up existing data first. For an empty identity store, choose **Open IAM** from the workspace and then **Users & authentication → Set up administrator**.
+4. Choose **Server → Start server** on the issuer. The console assigns a temporary loopback port on each launch. Use the **Local address** shown in **Server**. Sign in and assign only the required grants under **Roles & permissions**. Adding permission names to the catalog grants no access by itself.
+5. Choose **All services**, open a consumer and start its server. In **Users & authentication**, choose **Connect IAM → Use IAM service → Sign in**. The link lasts for this session. For terminal clients, sign in through the issuer and pass the access token as an Authorization bearer token to the consumer. Test a permitted request and a forbidden request with a limited account. Refresh and revoke sessions at the issuer.
+
+A shared symmetric signing key gives every holder signing authority. Keep this local setup inside a single trust boundary. For separated production trust domains use an external issuer with independently verified keys, per-service audiences, TLS and key rotation. Enterprise services require external identity.
+
+## Session and tenant checks
+
+Keep `KIMEPOP_ACCOUNT_POLICY` on the issuer only. Node.js SQL issuers require it before setup and startup. Enable **Environment → Account policy** or use an empty JSON object in the trusted environment for default limits. Set the dedicated authenticator key and trusted passkey origin to enable those factors. Back up the configuration privately with the issuer's recovery plan. Account policy makes access tokens session-bound. Clients send them as usual. Each resource service verifies the signature and scope, then asks the issuer for current permissions and session status. A terminated session, disabled account or unavailable issuer denies access. Role changes can reduce permissions immediately. Sign in again to obtain new grants.
+
+**Local sign-in** is available from a full workspace selection with an identity owner and multiple services. Stop the issuer, the selected service and their jobs before changing settings. The wizard leaves existing authentication settings and tenant deployments alone. Moving a workspace, changing its owner or rotating its key requires a fresh manual configuration. Never reuse a local key in a deployment. Use independently verified keys for separate trust domains.
+
+For a local, console-managed deployment, use **Connect IAM** on each consumer. For a command-line deployment, configure each consumer with `KIMEPOP_IAM_ORIGIN` set to the trusted HTTPS origin of the issuer, without credentials, path, query, fragment or trailing slash. Use plain HTTP only on the literal local loopback address `127.0.0.1` with a port. Set `KIMEPOP_IAM_PREFIX` only if the issuer uses a prefix other than `/api/v1`. This service endpoint must never point at a consumer. Keep the issuer, audience, tenant and purpose aligned. Existing stateless tokens from an issuer without account policy retain their original expiry behavior.
+
+For an isolated tenant, set `KIMEPOP_TENANT_MODE=isolated`, `TENANT_ID`, `SERVICE_PURPOSE`, `AUTH_MODE=jwt`, issuer, audience, signing key and dedicated database connection **outside** any project `.env`. Give all services a separate database or restricted schema per tenant. Every protected request must carry signed `tenant` and `purpose` claims matching that deployment. This profile does not implement shared-table row isolation.

@@ -1,0 +1,638 @@
+/* Use the workspace's fixed shell and content scroller. Every tool remains
+   available without a second horizontal scroll surface. */
+.ws-ops {
+  --ws-pad: clamp(0.85rem, 1.7vw, 1.25rem);
+  --ws-height: max(40px, 2.55rem);
+  container: ws-operations / inline-size;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ws-ops :is(.ws-alert, .ws-message, .ws-current, .ws-hidden-status):empty,
+.ws-ops .ws-current[hidden] {
+  display: none;
+}
+.ws-ops .ws-alert {
+  color: var(--error);
+}
+.ws-ops .ws-message {
+  color: var(--muted);
+}
+.ws-ops :is(header, .ws-row, .ws-controls, .ws-result-meta),
+.ws-line,
+.ws-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.ws-ops :is(header, h2, .ws-row, .ws-line, .ws-buttons, .ws-identity, .ws-controls, .ws-count) > *,
+.ws-dialog .ws-line > * {
+  min-width: 0;
+}
+.ws-ops .ws-buttons {
+  justify-content: flex-end;
+}
+.ws-ops header .ws-buttons {
+  align-items: stretch;
+}
+.ws-ops header .ws-buttons > button {
+  flex: 1 1 auto;
+}
+.ws-ops :is(button:not(.plain), .control > input) {
+  height: auto;
+  min-width: 0;
+  min-height: var(--ws-height);
+  max-width: 100%;
+  border-radius: 0.55rem;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.ws-ops button span,
+.ws-dialog button span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ws-ops :is(button, header) svg,
+.ws-dialog svg {
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.ws-ops .ws-tools {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.ws-ops .control {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  align-items: stretch;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.ws-ops .ws-tools .control > :is(input, button) {
+  margin-top: auto;
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--control);
+  font-weight: 400;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.ws-ops .ws-tools .picker {
+  justify-content: space-between;
+}
+.ws-ops .ws-tools .picker span {
+  overflow: visible;
+  text-overflow: clip;
+}
+.ws-ops :is(.ws-options, .ws-controls, .ws-row, .ws-result-body),
+.ws-ops .ws-history > .ws-note {
+  padding: 1rem var(--ws-pad);
+}
+.ws-note {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.895rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ws-options > .ws-note {
+  margin-top: 0.8rem;
+}
+.ws-ops .ws-controls {
+  gap: 0.7rem;
+  padding-block: 0.7rem;
+  background: var(--hover);
+}
+.ws-ops .ws-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+}
+.ws-ops .ws-options + .ws-controls {
+  box-shadow: inset 0 1px var(--line);
+}
+.ws-ops :is(.ws-history, .ws-roster, .ws-controls):last-child {
+  border-radius: 0 0 12px 12px;
+  overflow: clip;
+}
+.ws-ops .ws-history {
+  display: grid;
+  gap: 1px;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--line);
+}
+.ws-ops .ws-row,
+.ws-ops .ws-history > .ws-note {
+  background: var(--surface);
+}
+.ws-ops .ws-row > :first-child {
+  flex: 1;
+}
+.ws-ops .ws-roster table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--line);
+}
+.ws-ops .ws-roster :is(th, td) {
+  height: auto;
+  text-align: left;
+  line-height: 1.35;
+  white-space: normal;
+  background: var(--surface);
+  padding: 0.7rem var(--ws-pad);
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  box-shadow: inset 0 1px var(--line);
+}
+.ws-ops .ws-roster th {
+  color: var(--muted);
+  font-size: 0.86rem;
+  padding-block: 0.32rem;
+  font-weight: 600;
+}
+.ws-ops .ws-roster th:first-child {
+  width: 37%;
+}
+.ws-ops .ws-roster th:last-child,
+.ws-ops .ws-roster td:last-child {
+  text-align: right;
+}
+.ws-ops .ws-roster th button.plain {
+  font-size: inherit;
+  min-height: 32px;
+  padding: 0;
+  gap: 0.3rem;
+  background: transparent;
+  color: inherit;
+}
+.ws-ops th button svg {
+  width: 0.86rem;
+  transform: rotate(-90deg);
+}
+.ws-ops th button[data-direction="desc"] svg {
+  transform: rotate(90deg);
+}
+.ws-ops .ws-roster td {
+  font-size: 0.94rem;
+}
+.ws-ops .ws-roster tr:is(:hover, :focus-within) td {
+  background: var(--hover);
+}
+.ws-ops .ws-roster tr:has(:checked) td {
+  background: var(--lavender);
+}
+.ws-roster .ws-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.73rem;
+}
+.ws-roster .box {
+  flex: none;
+}
+.ws-title {
+  font-weight: 600;
+}
+.ws-ops .ws-manage button {
+  flex-direction: row-reverse;
+}
+.ws-ops .ws-roster .workflow-state {
+  border: 0;
+  border-radius: 0;
+}
+.ws-badge {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  background: var(--tint);
+  padding: 0.25rem 0.62rem;
+  border-radius: 2rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  font-weight: 600;
+  max-width: 100%;
+}
+.ws-badge:is([data-state="Running"], [data-state="Passed"]) {
+  background: var(--lavender);
+  color: var(--purple);
+}
+.ws-badge:is([data-state="Failed"], [data-state="Outcome unknown"]) {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+}
+.ws-result-body > details {
+  margin-top: 0.8rem;
+}
+.ws-ops summary,
+.ws-dialog summary {
+  cursor: pointer;
+  line-height: 1.55;
+  padding: 0.5rem 0;
+  overflow-wrap: anywhere;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+:is(.ws-ops, .ws-dialog) summary::-webkit-details-marker {
+  display: none;
+}
+:is(.ws-ops, .ws-dialog) summary > svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  pointer-events: none;
+}
+:is(.ws-ops, .ws-dialog) details[open] > summary > svg {
+  transform: rotate(90deg);
+}
+:is(.ws-ops, .ws-dialog) summary > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ws-result-meta {
+  justify-content: flex-start !important;
+}
+.ws-dialog .body {
+  line-height: 1.45;
+}
+.ws-dialog .ws-note + .ws-line,
+.ws-dialog .ws-line + .ws-note {
+  margin-block: 0.7rem;
+}
+.ws-dialog .ws-links {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ws-dialog .ws-activity {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.8rem 0;
+}
+.ws-dialog .ws-activity .ws-steps {
+  margin: 0.15rem 0;
+}
+.ws-local-setup,
+.ws-local-setup .ws-steps > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.45rem;
+}
+.ws-local-setup {
+  container: ws-local / inline-size;
+}
+.ws-dialog .ws-local-setup :is(.ws-steps, .ws-line, .ws-note) {
+  margin: 0;
+}
+.ws-dialog .ws-local-setup .ws-steps {
+  margin-top: 0.55rem;
+}
+.ws-local-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 0.55rem;
+  margin-top: 0.3rem;
+}
+.ws-local-actions button {
+  height: auto;
+  min-height: 44px;
+  min-width: 0;
+  white-space: normal;
+  padding-inline: 0.6rem;
+}
+@container ws-local (max-width: 24rem) {
+  .ws-local-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ws-release-owner .ws-line > button {
+    flex: 1 0 100%;
+    min-height: 44px;
+  }
+}
+.ws-dialog .ws-links button {
+  min-height: 44px;
+  justify-content: space-between;
+  flex-direction: row-reverse;
+}
+.ws-dialog .ws-links button span {
+  text-align: left;
+}
+.ws-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  gap: 1px;
+  background: var(--line);
+  margin: 1rem 0;
+  overflow: clip;
+  border-radius: 0.65rem;
+  border: 1px solid var(--outline);
+}
+.ws-steps > * {
+  background: var(--surface);
+  padding: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.ws-steps code {
+  font-size: 0.84rem;
+  white-space: normal;
+  word-break: break-all;
+}
+.ws-steps .ws-line + .ws-line {
+  margin-top: 0.5rem;
+}
+.ws-dialog .ws-steps pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font: 0.85rem/1.55 var(--mono);
+}
+.ws-source-review,
+.ws-source-detail {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+.ws-source-review :is(.ws-line, .ws-note, .ws-steps > details pre) {
+  margin: 0;
+}
+.ws-source-review input[type="search"] {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--control);
+  border-radius: 0.5rem;
+}
+.ws-source-review input[type="search"]::placeholder {
+  color: var(--muted);
+}
+.ws-source-review .ws-file-heading {
+  display: grid;
+  gap: 0.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.ws-source-review .ws-file-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ws-source-review .ws-file-heading small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.ws-source-review .ws-steps > details {
+  padding: 0;
+}
+.ws-source-review :is(summary, details .ws-source-detail) {
+  padding: 0.7rem 0.8rem;
+}
+.ws-source-review .ws-steps > details[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line);
+}
+.ws-source-review details[open] > :is(summary, .ws-source-detail) {
+  background: var(--surface);
+}
+.ws-source-review .ws-steps {
+  margin-block: 0.4rem 0;
+}
+.ws-source-detail {
+  padding-block: 0.6rem;
+}
+.ws-source-detail pre {
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--ink);
+}
+.ws-source-review .ws-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.6rem;
+  justify-content: space-between;
+}
+.ws-source-review .ws-pages .ws-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(7rem, 1fr));
+  align-items: stretch;
+}
+.ws-source-review .ws-pages .ws-note {
+  align-self: center;
+}
+.ws-source-review .ws-source-detail [aria-live]:empty,
+.ws-source-review .ws-source-detail > div:empty {
+  display: none;
+}
+@container (max-width: 29rem) {
+  .ws-source-review .ws-pages .ws-buttons {
+    width: 100%;
+  }
+}
+@container (max-width: 20rem) {
+  .ws-source-review .ws-pages .ws-buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+  }
+}
+.ws-dialog footer {
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.65rem;
+}
+.ws-dialog footer button {
+  min-height: 42px;
+  height: auto;
+}
+.ws-dialog header h2 {
+  white-space: normal;
+}
+@container ws-operations (max-width:48rem) {
+  .ws-ops .ws-tools {
+    flex-direction: column;
+    gap: 0.72rem;
+  }
+  .ws-ops .ws-tools .control {
+    flex: auto;
+  }
+  .ws-ops .ws-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ws-ops .ws-buttons > button {
+    flex: 1 1 0;
+  }
+  .ws-ops .ws-steps .ws-buttons {
+    width: 100%;
+    align-items: stretch;
+  }
+  .ws-ops .ws-roster th:first-child {
+    width: 33%;
+  }
+  .ws-ops .ws-roster :is(th, td) {
+    padding-inline: 0.69rem;
+  }
+  .ws-ops .ws-manage button svg {
+    display: none;
+  }
+}
+@container ws-operations (max-width:37rem) {
+  .ws-ops header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ws-ops header > :is(button, .ws-buttons, .ws-badge) {
+    width: 100%;
+  }
+  .ws-ops .ws-roster :is(table, thead, tbody) {
+    display: block;
+  }
+  .ws-ops .ws-roster tr {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--surface);
+    padding: 0.75rem var(--ws-pad);
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .ws-ops .ws-roster thead tr {
+    padding-block: 0.15rem;
+  }
+  .ws-ops .ws-roster tbody tr {
+    box-shadow: inset 0 1px var(--line);
+  }
+  .ws-ops .ws-roster :is(th, td, th:first-child) {
+    width: auto;
+    min-width: 0;
+    display: block;
+    box-shadow: none;
+    padding: 0;
+  }
+  .ws-ops .ws-roster th:last-child {
+    display: none;
+  }
+  .ws-ops .ws-roster :is(th button.plain, td.ws-manage button) {
+    width: 100%;
+  }
+  .ws-ops .ws-roster tr:is(:hover, :focus-within) {
+    background: var(--hover);
+  }
+  .ws-ops .ws-roster tr:has(:checked) {
+    background: var(--lavender);
+  }
+  .ws-ops .ws-roster :is(th, td) {
+    flex: 1 1 auto;
+  }
+  .ws-ops .ws-roster td:first-child,
+  .ws-ops .ws-roster td:last-child {
+    flex: 1 0 100%;
+  }
+  .ws-ops .ws-row > :first-child {
+    flex: 1 0 100%;
+  }
+  .ws-ops .ws-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ws-ops header .ws-buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+  }
+  .ws-ops .ws-buttons > button {
+    flex: auto;
+  }
+  .ws-ops .ws-result-meta {
+    flex-wrap: wrap;
+  }
+  .ws-ops .ws-result-meta > * {
+    min-width: 0;
+  }
+  .ws-steps .ws-line {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@container ws-operations (max-width:20rem) {
+  .ws-ops .ws-steps .ws-buttons > button {
+    padding: 0.25rem;
+  }
+  .ws-ops .ws-steps .ws-buttons svg {
+    display: none;
+  }
+}
+@media (max-width: 32rem) {
+  .ws-dialog footer > button {
+    flex: 1 0 100%;
+  }
+  .ws-dialog:is(.ws-dependency-review, .ws-source-dialog) footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+  }
+}
+@media (forced-colors: active) {
+  /* Forced colors suppress the header shadow and the gaps between rows.
+     Paint only the separators, leaving controls and text system-managed. */
+  .ws-dialog > header,
+  .ws-steps > :not(:last-child) {
+    position: relative;
+  }
+  .ws-dialog > header::after,
+  .ws-steps > :not(:last-child)::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: auto 0 0;
+    height: 1px;
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .ws-steps > :not(:last-child)::after {
+    bottom: -1px;
+  }
+  .ws-ops :is(td, th),
+  .ws-badge,
+  .ws-steps,
+  .ws-ops .ws-row {
+    border: 1px solid CanvasText;
+  }
+  .ws-ops button:focus-visible,
+  .ws-dialog button:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

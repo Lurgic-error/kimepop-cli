@@ -1,0 +1,16 @@
+[
+  [{"code":"B","gross":16,"sold":1,"remaining":3},{"code":"A","gross":10,"sold":3,"remaining":-1}],
+  [{"area":"West","records":2,"turnover":26}],
+  [{"code":"C","sold":null,"sales":0}],
+  [{"area":"South"},{"area":"West"}],
+  [{"code":"A"}],
+  [{"code":"B"}],
+  [],
+  [{"code":"A","item":1},{"code":"A","item":2},{"code":"B","item":1},{"code":"C","item":null}],
+  [{"code":"A","ranking":2,"running":26},{"code":"B","ranking":1,"running":16},{"code":"C","ranking":1,"running":6}],
+  [{"code":"C"}],
+  [{"code":"B"},{"code":"C"}],
+  [{"code":"A"},{"code":"B"}],
+  [],
+  [{"code":"A"},{"code":"B"}]
+]

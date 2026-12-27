@@ -1,0 +1,16 @@
+import { createRoot } from "react-dom/client"
+import { WorkflowQueue } from "../Workspace"
+import catalogue from "../clients/AUDIENCE.screens.json"
+import type { ComponentProps } from "react"
+
+type Settings = Omit<ComponentProps<typeof WorkflowQueue>, "screens"> & { visible: readonly string[] }
+
+// The host chooses the current tenant and authorized workflow IDs. Its
+// read function remains responsible for acquiring a live access token.
+export function mount(element: HTMLElement, { visible, ...options }: Settings) {
+  const allowed = new Set(visible)
+  const screens = catalogue.filter((s) => allowed.has(s.id))
+  const root = createRoot(element)
+  root.render(<WorkflowQueue {...options} screens={screens} />)
+  return () => root.unmount()
+}

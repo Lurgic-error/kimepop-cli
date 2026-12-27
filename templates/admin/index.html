@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Administration</title>
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="query.css" />
+    <script type="module" src="admin.mjs"></script>
+  </head>
+  <body>
+    <button type="button" class="skip">Skip to content</button>
+    <header>
+      <strong>Administration</strong>
+      <div id="language"></div>
+      <nav aria-label="Administration" hidden></nav>
+      <button id="leave" hidden>Sign out</button>
+    </header>
+    <main tabindex="-1">
+      <p id="status" role="status" tabindex="-1">Loading the application…</p>
+      <form id="access" hidden>
+        <label
+          ><span>Application token</span
+          ><input type="password" required autocomplete="off" spellcheck="false"
+        /></label>
+        <button class="primary">Connect</button>
+      </form>
+      <section id="workspace" hidden aria-labelledby="title">
+        <div class="bar">
+          <h1 id="title" tabindex="-1"></h1>
+          <div class="actions">
+            <button id="design">Design form</button>
+            <button id="create" class="primary">Add record</button>
+          </div>
+        </div>
+        <div id="pending" hidden>
+          <span
+            >A previous save has an unknown outcome. Verify its result with the service owner before writing
+            again.</span
+          >
+          <button id="resolved">I verified the result</button>
+        </div>
+        <div id="scope" class="bar" hidden>
+          <span id="scope-note"></span>
+        </div>
+        <div id="query"></div>
+        <div class="bar" id="selection" hidden>
+          <label><input type="checkbox" id="select-page" /><span>Select this page</span></label>
+          <span role="status" id="selected"></span>
+          <button id="edit-selected" disabled>Edit selected</button>
+        </div>
+        <div id="batch-results" hidden></div>
+        <div id="results" tabindex="0" role="region" aria-label="Current page"></div>
+        <footer>
+          <span id="page" role="status"></span>
+          <div class="actions">
+            <button id="prev">Previous</button>
+            <button id="next">Next</button>
+            <button id="reload">Reload</button>
+          </div>
+        </footer>
+      </section>
+    </main>
+    <dialog id="editor" aria-labelledby="heading">
+      <form>
+        <div class="bar">
+          <h2 id="heading"></h2>
+          <button type="button" id="close">Close</button>
+        </div>
+        <h3 id="step" tabindex="-1" class="bar" hidden></h3>
+        <div class="fields"></div>
+        <div id="review" hidden></div>
+        <p role="alert" tabindex="-1" hidden></p>
+        <footer>
+          <span id="changes"></span>
+          <div class="actions">
+            <button type="button" id="reset">Reset</button>
+            <button type="button" id="back" hidden>Back</button>
+            <button type="button" id="advance" hidden class="primary">Continue</button>
+            <button id="save" class="primary">Save</button>
+          </div>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="batch" aria-labelledby="batch-title"></dialog>
+    <dialog id="attachments" aria-labelledby="files-title"></dialog>
+    <dialog id="designer" aria-labelledby="layout-title"></dialog>
+  </body>
+</html>

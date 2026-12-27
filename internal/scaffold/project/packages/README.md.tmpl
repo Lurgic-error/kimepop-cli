@@ -1,0 +1,91 @@
+# Workspace clients
+
+Copy this folder to a clean build directory. Use Node 22 or later and run
+`npm ci && npm run build`. Keep dependencies and build products outside
+the reviewed generator tree. Each audience gets an independent ES module
+and typed operation definitions. Distribute only the intended audience.
+Keep machine credentials and machine-only bundles off browser hosts.
+A gateway must enforce audience, service authority and object scope.
+
+```ts
+import { createClient } from "./clients/staff"
+const api = createClient({origin: location.origin, token: currentAccessToken})
+const result = await api.call("Ticket_list", {query: {limit: 20}})
+```
+
+Substitute the actual audience and operation. Use path, query, header
+and body properties when declared. Hold tokens in the identity adapter.
+For commands provide the declared Idempotency-Key and If-Match headers.
+Retain the same attempt and use an authorized lookup after an uncertain
+failure. The transport never retries writes. A successful response includes
+data and the returned etag.
+
+For matching queue and detail contracts, import WorkflowQueue from
+Workspace.tsx and the corresponding clients/*.screens.json catalogue.
+Pass the client's read method, verified visible workflows (only those the
+current user can list and inspect), an account label, and optional translated
+titles. Remount by session and tenant on identity changes. Serve through
+HTTPS with the applicable CSP and no-store policies. The component owns
+the URL fragment. The service rechecks every read. Use the optional business adapter below for workflow commands.
+
+## Mount a generated portal
+
+For an audience with supported workflow screens, serve the audience module,
+its matching chunk directory and the portal's index.js and index.css.
+The following illustrates an audience named staff. Keep the sources and
+other audience bundles out of the public asset directory. Provide the
+authorized workflow identifiers and label from your session adapter.
+
+```js
+import {createClient} from "./staff.js"
+import {mount} from "./portals/staff/index.js"
+const client = createClient({origin:location.origin, token:currentAccessToken})
+const close = mount(document.querySelector("#work"), {
+  read: client.read,
+  visible: session.readableWorkflows,
+  account: session.displayLabel
+})
+// Call close() before changing principal or tenant.
+```
+
+The default portal uses GET only. English and Swahili
+interface strings ship together. Supply translated workflow titles through
+the optional titles map keyed by workflow ID with en and sw values.
+
+## Enable business forms
+
+Pass the following additional option to mount after wiring the owner.
+The session, choice provider and receipt lookup come from your host.
+
+```js
+const business = {
+  scope: session.opaqueRecoveryScope,
+  create: session.creatableWorkflows,
+  send: client.command,
+  choices: (target, path) => directory.options(target, path),
+  check: ({operation, key}) => receipts.lookup(operation, key)
+}
+```
+
+Use a stable, opaque scope unique to this application, tenant and principal.
+Remount on changes. Keep the same scope through reloads. Only the operation
+and command key are kept in session storage. Resolve unknown attempts
+before another write. Return received only after a verified commit, rejected
+only after definitive non-commit, otherwise pending or unavailable.
+The lookup must authenticate and authorize the initiating actor. Without
+a lookup, unresolved attempts require owner intervention.
+
+Only matching protected operations are generated. On detail reads supply
+the current record, permitted data, history and allowed verbs for that
+person. The owner must enforce scope, lifecycle, evidence validity and
+signing authority in every command. Keep draft work in the editor until a
+confirmed save. Changes without a save do not survive reload.
+
+Supply authorized {value, label} arrays for UUIDs, evidence and controlled
+fields. Use paths such as fields.category, items[].unit and attachments[].
+Return undefined for ordinary inputs. Include version, file type and size in
+document labels. The editor links existing screened versions only.
+Use label(workflow, path, language) for domain translations and
+validate(target, body) for local field errors keyed by indexed paths.
+The generated Forms.tsx exports the Business type. Keep access tokens,
+policy resolution, uploads and domain persistence in reviewed adapters.

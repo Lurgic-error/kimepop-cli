@@ -1,0 +1,39 @@
+
+## Integration and configuration
+
+See the adjacent API.md and openapi.json for payloads, permissions and methods.
+Generate client bindings with kimepop-go sdk. Set DATABASE_URL for the owning
+database. Set KIMEPOP_SETTINGS and APP_ENV as described in config/README.md.
+Keep signing keys and identity settings outside source control. Supply TLS
+certificates and a distinct service audience for enterprise deployments.
+Record outbound schema versions and deduplicate deliveries by event ID.
+
+## Deployment and operations
+
+Run kimepop-go doctor, review migrations and run the generated tests.
+Build the Dockerfile in a controlled builder and pin its image digest.
+Review the deploy overlays and probe /ready before routing traffic.
+Check audit continuity, latency and pending outbox counts before scaling.
+If error rates increase, stop rollout and restore the previous service selector.
+
+## Backup and recovery
+
+Follow deploy/recovery.md. Protect the snapshot digest and encryption key
+separately. Rehearse in isolation and reconcile deliveries before cutover.
+
+## Upgrade
+
+Start with a clean tracked tree. Preview kimepop-go upgrade --dry-run, review
+the changes, run upgrade and generate, then rerun tests. Restore the previous
+source revision if verification fails. Never rewind persisted data without
+an approved recovery plan.
+
+## Decision record template
+
+Record date, owner, context, alternatives considered, decision, consequences,
+validation evidence and rollback trigger.
+
+## Threat model template
+
+Identify actors, assets, trust boundaries, privileged actions, failure modes,
+abuse limits, mitigation owners, negative tests and residual risk.

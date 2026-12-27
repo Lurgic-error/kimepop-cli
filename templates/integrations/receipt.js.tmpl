@@ -1,0 +1,5 @@
+.then(result => {
+    // invoke has checked both the response header and the provider acknowledgement.
+    if (!link.receiptField) return result;
+    return { [link.receiptField]: deliveryId, status: result.status, duplicate: result.duplicate };
+  })

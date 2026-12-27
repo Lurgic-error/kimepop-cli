@@ -1,0 +1,528 @@
+import { useEffect, useId, useRef, useState } from "react"
+
+export type Rule = {
+  type: string
+  enum?: string[]
+  format?: string
+  pattern?: string
+  minLength?: number
+  maxLength?: number
+  minimum?: number
+  maximum?: number
+  minItems?: number
+  maxItems?: number
+  items?: Rule
+  properties?: Record<string, Rule>
+  required?: string[]
+}
+export type Choice = { value: string; label: string }
+export type Value = string | boolean | number | Value[] | { [key: string]: Value }
+export type Model = Record<string, Value>
+export type Context = {
+  sw: boolean
+  hints: Record<string, string>
+  choices: (path: string) => readonly Choice[] | undefined
+  label: (path: string) => string | undefined
+}
+type Errors = Record<string, string>
+const names: Record<string, string> = {
+  sourceAt: "Muda wa chanzo",
+  office: "Ofisi",
+  sector: "Sekta",
+  fields: "Taarifa",
+  items: "Vipengele",
+  attachments: "Viambatisho",
+  subjectRef: "Mhusika",
+  position: "Msimamo",
+  findingsEvidence: "Ushahidi wa tathmini",
+  ruleVersion: "Toleo la kanuni",
+  assessmentId: "Tathmini",
+  outcome: "Uamuzi",
+  authorityEvidence: "Ushahidi wa mamlaka",
+  signedDocument: "Hati iliyosainiwa",
+  reasonCode: "Msimbo wa sababu",
+  issueCodes: "Misimbo ya kasoro",
+  explanation: "Maelezo",
+  affectedFields: "Sehemu zinazohitaji marekebisho",
+  revisionId: "Toleo",
+  contentHash: "Alama ya maudhui",
+}
+function keyOf(path: string) {
+  return path.replace(/\[\d+\]/g, "[]")
+}
+function nameOf(path: string, c: Context) {
+  const key = keyOf(path)
+  const last = key.split(".").at(-1)!.replace(/\[\]$/, "")
+  const fallback = last
+    .replace(/_/g, " ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/^./, (m) => m.toUpperCase())
+  return c.label(key) ?? (c.sw ? names[last] : undefined) ?? fallback
+}
+function options(r: Rule, path: string, c: Context): readonly Choice[] | undefined {
+  const key = keyOf(path)
+  if (r.type === "boolean")
+    return [
+      { value: "true", label: c.sw ? "Ndiyo" : "Yes" },
+      { value: "false", label: c.sw ? "Hapana" : "No" },
+    ]
+  const list = c.choices(key)
+  if (r.enum)
+    return r.enum
+      .filter((value) => !list || list.some((x) => x.value === value))
+      .map((value) => ({
+        value,
+        label: list?.find((x) => x.value === value)?.label ?? value.replace(/_/g, " "),
+      }))
+  if (list) return list
+  if (
+    r.format === "uuid" ||
+    ["Authorised lookup", "Verified evidence", "Controlled choice"].includes(c.hints[key] ?? "")
+  )
+    return []
+}
+function decimal(r: Rule, path: string, c: Context) {
+  return (
+    ["Signed decimal", "Quantity or amount"].includes(c.hints[keyOf(path)] ?? "") ||
+    r.pattern?.includes("[0-9]{0,15}") === true
+  )
+}
+function grouped(value: string) {
+  const [whole = "", fraction] = value.split(".")
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (fraction === undefined ? "" : "." + fraction)
+}
+export function blank(rule: Rule): Value {
+  if (rule.type === "array") return []
+  if (rule.type !== "object") return ""
+  const obj: Model = {}
+  for (const [k, field] of Object.entries(rule.properties ?? {})) {
+    if (rule.required?.includes(k)) obj[k] = blank(field)
+  }
+  return obj
+}
+function validDate(text: string) {
+  const date = new Date(text)
+  return (
+    /^\d{4}-\d\d-\d\d$/.test(text) &&
+    Number.isFinite(date.valueOf()) &&
+    date.toISOString().slice(0, 10) === text
+  )
+}
+// Construct a new wire value using declared properties only. Preserve decimal
+// strings and distinguish an empty field from false and zero.
+export function prepare(rule: Rule, value: Value, c: Context, locked: Model = {}) {
+  const errors: Errors = {}
+  function visit(r: Rule, v: Value | undefined, path: string, required: boolean): Value | undefined {
+    function fail(en: string, sw: string) {
+      errors[path] = c.sw ? sw : en
+      return undefined
+    }
+    if (v === undefined || v === "") return required ? fail("Required", "Inahitajika") : undefined
+    if (r.type === "object") {
+      const out: Model = {}
+      for (const [k, child] of Object.entries(r.properties ?? {})) {
+        const field = path ? path + "." + k : k
+        const next = visit(child, (v as Model)[k], field, !!r.required?.includes(k))
+        if (next !== undefined) out[k] = next
+      }
+      return out
+    }
+    if (r.type === "array") {
+      const arr = Array.isArray(v) ? v : []
+      if (arr.length < (r.minItems ?? 0) || arr.length > (r.maxItems ?? Infinity))
+        fail("Check the number of entries", "Kagua idadi ya vipengele")
+      if (path === "attachments" && new Set(arr).size !== arr.length)
+        fail("Remove duplicate evidence", "Ondoa ushahidi uliojirudia")
+      return arr.map((item, i) => visit(r.items!, item, path + "[" + i + "]", true) ?? "")
+    }
+    const text = String(v)
+    if (
+      r.format === "uuid" &&
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text)
+    )
+      return fail("Invalid reference", "Rejea batili")
+    const choices = options(r, path, c)
+    if (
+      choices &&
+      !(Object.hasOwn(locked, path) && locked[path] === v) &&
+      choices.filter((x) => x.value === text).length !== 1
+    )
+      return fail("Choose an available option", "Chagua chaguo linalopatikana")
+    if (r.type === "boolean") return text === "true"
+    if (r.type === "integer" || r.type === "number") {
+      const n = Number(text)
+      if (
+        !/^-?\d+(\.\d+)?$/.test(text) ||
+        !Number.isFinite(n) ||
+        (r.type === "integer" && !Number.isSafeInteger(n)) ||
+        n < (r.minimum ?? -Infinity) ||
+        n > (r.maximum ?? Infinity)
+      )
+        return fail("Enter a valid number in range", "Weka namba sahihi ndani ya mipaka")
+      return n
+    }
+    if (r.format === "date" && !validDate(text)) return fail("Use YYYY-MM-DD", "Tumia YYYY-MM-DD")
+    if (
+      r.format === "date-time" &&
+      (!validDate(text.slice(0, 10)) ||
+        !/^.{10}T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/.test(text) ||
+        !Number.isFinite(Date.parse(text)))
+    )
+      return fail("Include time and UTC offset", "Weka muda na tofauti ya saa na UTC")
+    if (
+      [...text].length < (r.minLength ?? 0) ||
+      [...text].length > (r.maxLength ?? Infinity) ||
+      (r.pattern && !new RegExp(r.pattern, "u").test(text))
+    )
+      return fail("Check the format and length", "Kagua muundo na urefu")
+    return text
+  }
+  const body = visit(rule, value, "", true) as Model
+  return { body, errors }
+}
+
+function Picker({
+  id,
+  list,
+  value,
+  update,
+  sw,
+  invalid,
+  required,
+}: {
+  id: string
+  list: readonly Choice[]
+  value: string
+  update: (v: string) => void
+  sw: boolean
+  invalid: boolean
+  required: boolean
+}) {
+  const [open, toggle] = useState(false)
+  const [query, search] = useState("")
+  const [at, move] = useState(0)
+  const wrap = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const box = useRef<HTMLInputElement>(null)
+  const shown = list.filter((o) => o.label.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+  const chosen = list.find((o) => o.value === value)
+  function close() {
+    toggle(false)
+    trigger.current?.focus()
+  }
+  function choose(option: Choice) {
+    update(option.value)
+    close()
+  }
+  useEffect(() => {
+    if (open) {
+      box.current?.focus()
+      box.current?.scrollIntoView({ block: "nearest" })
+    }
+  }, [open])
+  useEffect(() => {
+    if (open) document.getElementById(id + "-" + at)?.scrollIntoView({ block: "nearest" })
+  }, [open, at, id, query])
+  return (
+    <div
+      className="choice"
+      ref={wrap}
+      onBlur={(e) => {
+        if (!wrap.current?.contains(e.relatedTarget)) toggle(false)
+      }}
+      onKeyDown={(e) => {
+        if (!open) return
+        if (e.key === "Escape") {
+          e.stopPropagation()
+          e.preventDefault()
+          close()
+        }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault()
+          move(Math.max(0, Math.min(shown.length - 1, at + (e.key === "ArrowDown" ? 1 : -1))))
+        }
+        if (e.key === "Enter") {
+          e.preventDefault()
+          if (shown[at]) choose(shown[at])
+        }
+      }}
+    >
+      <button
+        type="button"
+        ref={trigger}
+        id={id}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? id + "-error" : undefined}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => {
+          search("")
+          move(0)
+          toggle(!open)
+        }}
+        onKeyDown={(e) => {
+          if (!open && e.key === "ArrowDown") {
+            e.preventDefault()
+            trigger.current?.click()
+          }
+        }}
+      >
+        <span>
+          {chosen?.label ?? (value ? (sw ? "Haipatikani" : "Unavailable") : sw ? "Chagua" : "Choose")}
+        </span>
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path
+            d="m4 7 6 6 6-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+      </button>
+      {open && (
+        <div className="choices">
+          <input
+            ref={box}
+            role="combobox"
+            autoComplete="off"
+            aria-label={sw ? "Tafuta chaguo" : "Find option"}
+            aria-expanded="true"
+            aria-controls={id + "-list"}
+            aria-activedescendant={shown[at] ? id + "-" + at : undefined}
+            value={query}
+            onChange={(e) => {
+              search(e.target.value)
+              move(0)
+            }}
+          />
+          <div role="listbox" id={id + "-list"} aria-labelledby={id}>
+            {shown.map((o, i) => (
+              <div
+                key={o.value}
+                role="option"
+                id={id + "-" + i}
+                aria-selected={o.value === value}
+                data-active={i === at}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => choose(o)}
+              >
+                {o.label}
+                <span aria-hidden="true">{o.value === value ? "✓" : ""}</span>
+              </div>
+            ))}
+            {!shown.length && <p role="status">{sw ? "Hakuna chaguo" : "No available options"}</p>}
+          </div>
+          {!required && value && (
+            <button
+              type="button"
+              onClick={() => {
+                update("")
+                close()
+              }}
+            >
+              {sw ? "Futa" : "Clear"}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+type FieldProps = {
+  rule: Rule
+  value: Value | undefined
+  update: (v: Value) => void
+  ctx: Context
+  path: string
+  errors: Errors
+  required: boolean
+  review: boolean
+  locked: Model
+}
+export function Field(props: FieldProps) {
+  const { rule: r, value, update, ctx: c, path, errors, required, review, locked } = props
+  const id = useId()
+  const [editing, focus] = useState(false)
+  const keys = useRef<string[]>([])
+  const title = nameOf(path, c)
+  const sw = c.sw
+  const error = errors[path]
+  if (r.type === "object") {
+    const data = (value ?? {}) as Model
+    const entries = Object.entries(r.properties ?? {})
+    const simple = entries.filter(([, v]) => v.type !== "object" && v.type !== "array")
+    const nested = entries
+      .filter(([, v]) => v.type === "object" || v.type === "array")
+      .sort(([a], [b]) => Number(a === "attachments") - Number(b === "attachments"))
+    return (
+      <div className="section wide">
+        {path && <h4>{title}</h4>}
+        <div className="fieldGrid">
+          {[...simple, ...nested].map(([k, child]) => {
+            const p = path ? path + "." + k : k
+            return (
+              <Field
+                key={k}
+                {...props}
+                path={p}
+                rule={child}
+                value={data[k]}
+                required={!!r.required?.includes(k)}
+                update={(v) => update({ ...data, [k]: v })}
+              />
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+  if (r.type === "array") {
+    const arr = Array.isArray(value) ? value : []
+    while (keys.current.length < arr.length) keys.current.push(crypto.randomUUID())
+    const max = r.maxItems ?? 1000
+    function focusChild(i: number) {
+      requestAnimationFrame(() => {
+        const row = document.getElementById(id + "-row-" + i)
+        ;(row?.querySelector<HTMLElement>("input,textarea,button") ?? document.getElementById(id))?.focus()
+      })
+    }
+    return (
+      <section className="repeat wide" aria-label={title}>
+        <div className="bar">
+          <h4>
+            {title} ({arr.length})
+          </h4>
+          {!review && (
+            <button
+              type="button"
+              id={id}
+              aria-invalid={!!error}
+              aria-describedby={error ? id + "-error" : undefined}
+              disabled={arr.length >= max}
+              onClick={() => {
+                update([...arr, blank(r.items!)])
+                focusChild(arr.length)
+              }}
+            >
+              {sw ? "Ongeza" : "Add"} {title}
+            </button>
+          )}
+        </div>
+        {!review && (
+          <p className="meta">
+            {sw ? "Kiwango" : "Entries"} {r.minItems ?? 0}–{max}.{" "}
+            {path === "attachments"
+              ? sw
+                ? "Chagua hati iliyokaguliwa. Hakuna upakiaji hapa."
+                : "Select screened documents only. This links existing versions."
+              : ""}
+          </p>
+        )}
+        {error && (
+          <p id={id + "-error"} role="alert">
+            {error}
+          </p>
+        )}
+        {arr.map((item, i) => (
+          <div key={keys.current[i]} className="line" id={id + "-row-" + i}>
+            <Field
+              {...props}
+              rule={r.items!}
+              required
+              path={path + "[" + i + "]"}
+              value={item}
+              update={(v) => update(arr.map((old, j) => (j === i ? v : old)))}
+            />
+            {!review && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!confirm(sw ? "Ondoa kipengele hiki?" : "Remove this entry?")) return
+                  keys.current.splice(i, 1)
+                  update(arr.filter((_, j) => i !== j))
+                  focusChild(i)
+                }}
+              >
+                {sw ? "Ondoa" : "Remove"} {i + 1}
+              </button>
+            )}
+          </div>
+        ))}
+      </section>
+    )
+  }
+  const list = options(r, path, c)
+  const text = value === undefined ? "" : String(value)
+  const amount = decimal(r, path, c)
+  const display = amount && !editing && /^-?\d+(\.\d+)?$/.test(text) ? grouped(text) : text
+  const long = c.hints[keyOf(path)] === "Long text" || (r.maxLength ?? 0) > 300
+  const wide =
+    long ||
+    /^(attachments\[|signedDocument$|authorityEvidence$|findingsEvidence$)/.test(path) ||
+    c.hints[keyOf(path)] === "Verified evidence" ||
+    r.format === "date-time"
+  if (review || Object.hasOwn(locked, path)) {
+    const shown = list && !Object.hasOwn(locked, path) ? list.find((x) => x.value === text)?.label : display
+    return (
+      <div className={wide ? "wide" : ""}>
+        <small>{title}</small>
+        <p>{shown || (text ? (sw ? "Haipatikani" : "Unavailable") : "—")}</p>
+      </div>
+    )
+  }
+  const input = {
+    id,
+    value: display,
+    autoComplete: "off",
+    "aria-invalid": !!error,
+    "aria-describedby": error ? id + "-error" : undefined,
+    "aria-required": required,
+    onFocus: () => focus(true),
+    onBlur: () => focus(false),
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const next = e.target.value
+      update(amount && /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(next) ? next.replaceAll(",", "") : next)
+    },
+  }
+  return (
+    <div data-field={path} className={wide ? "wide" : ""}>
+      <label htmlFor={id}>
+        {title}
+        {required ? " *" : ""}
+      </label>
+      {list ? (
+        <Picker
+          id={id}
+          value={text}
+          update={update}
+          sw={sw}
+          list={list}
+          invalid={!!error}
+          required={required}
+        />
+      ) : long ? (
+        <textarea {...input} rows={4} />
+      ) : (
+        <input
+          {...input}
+          inputMode={amount ? "decimal" : r.type === "integer" ? "numeric" : "text"}
+          placeholder={
+            r.format === "date" ? "YYYY-MM-DD" : r.format === "date-time" ? "YYYY-MM-DDTHH:mm:ssZ" : ""
+          }
+        />
+      )}
+      {r.maxLength && long && (
+        <small>
+          {[...text].length} / {r.maxLength}
+        </small>
+      )}
+      {error && (
+        <p id={id + "-error"} role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}

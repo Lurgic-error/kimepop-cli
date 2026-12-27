@@ -1,0 +1,27 @@
+
+## Optional local identity
+
+Use a separate database and credentials per tenant and service. On an existing
+project, back up data and review `kimepop-go upgrade --dry-run` before applying
+an upgrade. Retain authored startup changes while merging seed support and
+document schema checks from a matching new project. Keep MongoDB on a replica
+set or mongos and MySQL on InnoDB. Enterprise profiles require PostgreSQL or SQLite.
+
+For a standard service, install local accounts once with `kimepop-go add-iam`
+unless identity is already present. Apply and verify the schema as described
+above. In an empty IAM database, set `IAM_ADMIN_EMAIL` and provide a new password
+on standard input to `go run . seed-iam`. Run the application with
+`AUTH_MODE=jwt`, a private random `JWT_SECRET` of at least 32 bytes, and the
+issuer, audience and tenant required by your deployment. Never use development
+authentication with real accounts. Enable account policy through the console
+and keep backup copies of the MFA keys in protected storage.
+
+All replicas must use the same private service database. Transactions serialize
+identity changes, audit records and login limits through this database.
+Requests that exceed the network or per-account budget must wait for the limit
+window. Keep the runtime's clock synchronized across replicas.
+
+For record attachments, the native API limits a record to 20 files of up to
+8 MiB each. Configure MySQL clients and the server to permit packets of at
+least 16 MiB. Include all private document buckets in backups. Restore them
+together to preserve attachment ownership and references.

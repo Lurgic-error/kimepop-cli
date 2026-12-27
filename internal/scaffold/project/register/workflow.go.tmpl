@@ -1,0 +1,125 @@
+package workflow
+
+import (
+	"errors"
+	"slices"
+	"strings"
+	"time"
+)
+
+var ErrDenied = errors.New("workflow authority denied")
+var ErrConflict = errors.New("stale or conflicting command")
+var ErrTransition = errors.New("invalid workflow transition")
+
+type policy struct {
+	rights   map[string][]string
+	separate bool
+	outcomes []string
+	class    string
+}
+type Operation struct{ Workflow, Action, Audience string }
+type Grant struct {
+	Expected                                                                                                 int64
+	Outcome                                                                                                  string
+	Tenant, Subject, Purpose, Office, Role, Audience, Workflow, Object, Action, Digest, PolicyVersion, Route string
+	Human, Assigned, Cleared                                                                                 bool
+	Until                                                                                                    time.Time
+}
+type Request struct {
+	Tenant, Subject, Purpose, Office, Object, Operation, Digest, Outcome string
+	Expected                                                             int64
+}
+type State struct {
+	Version                int64
+	Stage, Maker, Reviewer string
+}
+
+// A static role is only an upper bound. The caller must also supply a fresh
+// assertion from the trusted authorization adapter for this exact request.
+func Candidate(id, role, action string) bool {
+	p, ok := policies[id]
+	return ok && role != "" && action != "" && slices.Contains(p.rights[role], action)
+}
+func Lookup(id string) (Operation, bool) { op, ok := operations[id]; return op, ok }
+func Classification(id string) string    { return policies[id].class }
+
+func Check(r Request, g Grant, now time.Time) (Operation, error) {
+	op, ok := Lookup(r.Operation)
+	if !ok || g.Expected != r.Expected || g.Outcome != r.Outcome || r.Expected < 0 || !Candidate(op.Workflow, g.Role, op.Action) || !g.Human || !g.Assigned || !g.Cleared || !now.Before(g.Until) ||
+		g.Tenant != r.Tenant || g.Subject != r.Subject || g.Purpose != r.Purpose || g.Office != r.Office || g.Object != r.Object ||
+		g.Workflow != op.Workflow || g.Action != op.Action || g.Audience != op.Audience || g.Digest != r.Digest {
+		return Operation{}, ErrDenied
+	}
+	for _, value := range []string{g.Tenant, g.Subject, g.Purpose, g.Office, g.Object, g.PolicyVersion, g.Digest, g.Audience} {
+		if strings.TrimSpace(value) == "" || len(value) > 256 {
+			return Operation{}, ErrDenied
+		}
+	}
+	return op, nil
+}
+
+// Next runs on the locked local snapshot. It never makes a remote decision.
+func Next(r Request, g Grant, current State, now time.Time) (State, error) {
+	op, err := Check(r, g, now)
+	if err != nil {
+		return State{}, err
+	}
+	if current.Version != r.Expected {
+		return State{}, ErrConflict
+	}
+	p := policies[op.Workflow]
+	next := current
+	switch op.Action {
+	case "create":
+		if current.Stage != "" || current.Version != 0 {
+			return State{}, ErrConflict
+		}
+		next.Stage = "draft"
+		next.Maker = g.Subject
+	case "revise":
+		if current.Stage != "draft" && current.Stage != "returned" {
+			return State{}, ErrTransition
+		}
+		if current.Maker != g.Subject {
+			return State{}, ErrDenied
+		}
+		next.Stage = "draft"
+		next.Reviewer = ""
+	case "submit":
+		if current.Stage != "draft" {
+			return State{}, ErrTransition
+		}
+		if current.Maker != g.Subject {
+			return State{}, ErrDenied
+		}
+		next.Stage = "submitted"
+	case "assess", "return":
+		if current.Stage != "submitted" {
+			return State{}, ErrTransition
+		}
+		if current.Maker == g.Subject {
+			return State{}, ErrDenied
+		}
+		if op.Action == "return" {
+			next.Stage = "returned"
+			next.Reviewer = ""
+		} else {
+			if current.Reviewer != "" {
+				return State{}, ErrConflict
+			}
+			next.Reviewer = g.Subject
+		}
+	case "record":
+		if current.Stage != "submitted" || current.Reviewer == "" || !slices.Contains(p.outcomes, r.Outcome) {
+			return State{}, ErrTransition
+		}
+		if g.Subject == current.Maker || p.separate && g.Subject == current.Reviewer {
+			return State{}, ErrDenied
+		}
+		next.Stage = "recorded"
+	default:
+		return State{}, ErrDenied
+	}
+	next.Version++
+	return next, nil
+}

@@ -1,0 +1,20 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { contracts } = require("../src/core/service-links/contract");
+const client = require("./client");
+const cfg = contracts(require("./contracts.json"));
+
+test("only this service's integrations are bound and unsigned retries are refused", async () => {
+  assert.equal(cfg.service, "{{service}}");
+  assert.ok(cfg.integrations.length);
+  for (const link of cfg.integrations) {
+    const send = client["send_" + link.id.replaceAll("-", "_")];
+    if (link.source === cfg.service) {
+      assert.equal(typeof send, "function");
+      await assert.rejects(send("", {}));
+    } else {
+      assert.equal(link.target, cfg.service);
+      assert.equal(send, undefined);
+    }
+  }
+});

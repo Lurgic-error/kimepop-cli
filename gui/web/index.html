@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kimepop · Project builder</title>
+  <link rel="icon" href="/kimepop.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/service-workspace.css">
+  <link rel="stylesheet" href="/workspace-operations.css">
+  <link rel="stylesheet" href="/domain.css">
+  <link rel="stylesheet" href="/admin.css">
+  <link rel="stylesheet" href="/archive-operator.css">
+  <link rel="stylesheet" href="/api-key-operator.css">
+  <link rel="stylesheet" href="/api-studio.css">
+  <link rel="stylesheet" href="/field-catalog.css">
+  <link rel="stylesheet" href="/operations.css">
+  <link rel="stylesheet" href="/data.css">
+  <link rel="stylesheet" href="/privacy.css">
+  <link rel="stylesheet" href="/setup-guide.css">
+  <link rel="stylesheet" href="/workbench.css">
+  <link rel="stylesheet" href="/create-resource.css">
+  <link rel="stylesheet" href="/architecture.css">
+  <link rel="stylesheet" href="/service-map.css">
+  <link rel="stylesheet" href="/source-history.css">
+  <link rel="stylesheet" href="/go-tools.css">
+  <link rel="stylesheet" href="/project-catalogue.css">
+  <link rel="stylesheet" href="/inspector.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <section id="startup" class="workflow-state state-loading" role="status" aria-busy="true">
+    <div class="state-summary">
+      <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>Opening Kimepop…</span></h2>
+      <p>Loading the local project builder.</p>
+    </div>
+    <button type="button" class="primary" hidden>Reload builder</button>
+  </section>
+  <a href="#editor" class="skip">Skip to editor</a>
+  <header id="top"></header>
+  <div class="workspace">
+    <aside id="rail" aria-label="Project navigation"></aside>
+    <main id="editor" tabindex="-1">
+      <div id="heading"></div>
+      <div id="module"></div>
+      <section class="terminal" aria-label="CLI preview">
+        <header><h2 id="preview-title">CLI preview</h2></header>
+        <div id="preview"></div>
+      </section>
+    </main>
+  </div>
+  <input type="file" accept=".json,application/json" id="upload" hidden>
+  <div role="status" id="notice"></div>
+  <noscript>Enable JavaScript to use the local project builder.</noscript>
+</body>
+</html>

@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "name": "schedule-lab",
+  "runtime": "go",
+  "database": "postgres",
+  "nodeDatabase": "sqlite",
+  "enterprise": false,
+  "modules": [
+    {
+      "name": "submission",
+      "domain": "",
+      "fields": [
+        {
+          "name": "reference",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": "",
+          "options": {
+            "unique": true,
+            "updatable": false
+          }
+        },
+        {
+          "name": "category",
+          "type": "enum",
+          "required": true,
+          "array": false,
+          "arg": "academic,commercial"
+        },
+        {
+          "name": "evidence",
+          "type": "document",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "proposal",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "endorsement",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "signoff",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "amount",
+          "type": "decimal",
+          "required": true,
+          "array": false,
+          "arg": "18,2"
+        },
+        {
+          "name": "rate",
+          "type": "decimal",
+          "required": true,
+          "array": false,
+          "arg": "8,3"
+        },
+        {
+          "name": "charge",
+          "type": "decimal",
+          "required": false,
+          "array": false,
+          "arg": "18,2"
+        }
+      ],
+      "statuses": [
+        "draft",
+        "submitted",
+        "correction",
+        "complete",
+        "held",
+        "approved",
+        "denied",
+        "granted",
+        "revoked",
+        "withdrawn"
+      ],
+      "behavior": {
+        "release": {
+          "version": 1,
+          "field": "evidence",
+          "approval": "approved",
+          "granted": "granted",
+          "minutes": 1440
+        },
+        "auditTrail": true,
+        "actions": [
+          "find",
+          "list",
+          "create",
+          "update"
+        ],
+        "transitions": {
+          "draft": [
+            "submitted"
+          ],
+          "submitted": [
+            "correction",
+            "complete",
+            "withdrawn"
+          ],
+          "correction": [
+            "submitted"
+          ],
+          "complete": [
+            "held",
+            "approved",
+            "denied"
+          ],
+          "held": [
+            "complete"
+          ],
+          "approved": [
+            "granted"
+          ],
+          "denied": [],
+          "granted": [
+            "revoked"
+          ],
+          "revoked": [],
+          "withdrawn": []
+        },
+        "customActions": {
+          "submit": {
+            "from": [
+              "draft"
+            ],
+            "to": [
+              "submitted"
+            ],
+            "method": "PATCH",
+            "path": "submit",
+            "event": "REQUEST_SUBMIT",
+            "permission": "submission:submit"
+          },
+          "correct": {
+            "from": [
+              "submitted"
+            ],
+            "to": [
+              "correction"
+            ],
+            "method": "PATCH",
+            "path": "correct",
+            "event": "REQUEST_CORRECT",
+            "permission": "submission:correct"
+          },
+          "resubmit": {
+            "from": [
+              "correction"
+            ],
+            "to": [
+              "submitted"
+            ],
+            "method": "PATCH",
+            "path": "resubmit",
+            "event": "REQUEST_RESUBMIT",
+            "permission": "submission:resubmit"
+          },
+          "complete": {
+            "from": [
+              "submitted"
+            ],
+            "to": [
+              "complete"
+            ],
+            "method": "PATCH",
+            "path": "complete",
+            "event": "REQUEST_COMPLETE",
+            "permission": "submission:complete"
+          },
+          "hold": {
+            "from": [
+              "complete"
+            ],
+            "to": [
+              "held"
+            ],
+            "method": "PATCH",
+            "path": "hold",
+            "event": "REQUEST_HOLD",
+            "permission": "submission:hold"
+          },
+          "resume": {
+            "from": [
+              "held"
+            ],
+            "to": [
+              "complete"
+            ],
+            "method": "PATCH",
+            "path": "resume",
+            "event": "REQUEST_RESUME",
+            "permission": "submission:resume"
+          },
+          "decide": {
+            "from": [
+              "complete"
+            ],
+            "to": [
+              "approved"
+            ],
+            "method": "PATCH",
+            "path": "decide",
+            "event": "REQUEST_DECIDE",
+            "permission": "submission:decide"
+          },
+          "deny": {
+            "from": [
+              "complete"
+            ],
+            "to": [
+              "denied"
+            ],
+            "method": "PATCH",
+            "path": "deny",
+            "event": "REQUEST_DENY",
+            "permission": "submission:deny"
+          },
+          "issue": {
+            "from": [
+              "approved"
+            ],
+            "to": [
+              "granted"
+            ],
+            "method": "PATCH",
+            "path": "issue",
+            "event": "REQUEST_ISSUE",
+            "permission": "submission:issue"
+          },
+          "revoke": {
+            "from": [
+              "granted"
+            ],
+            "to": [
+              "revoked"
+            ],
+            "method": "PATCH",
+            "path": "revoke",
+            "event": "REQUEST_REVOKE",
+            "permission": "submission:revoke"
+          },
+          "withdraw": {
+            "from": [
+              "submitted"
+            ],
+            "to": [
+              "withdrawn"
+            ],
+            "method": "PATCH",
+            "path": "withdraw",
+            "event": "REQUEST_WITHDRAW",
+            "permission": "submission:withdraw"
+          }
+        },
+        "scenarios": [
+          {
+            "id": "missing",
+            "rule": "proof",
+            "at": "2026-01-01T00:00:00Z",
+            "facts": {
+              "category": "academic"
+            },
+            "expected": "deny"
+          },
+          {
+            "id": "endorsed",
+            "rule": "proof",
+            "at": "2026-01-01T00:00:00Z",
+            "facts": {
+              "category": "academic",
+              "endorsement": "fictional"
+            },
+            "expected": "allow"
+          }
+        ],
+        "portal": {
+          "version": 1,
+          "title": "Data requests",
+          "timeline": true,
+          "commands": [
+            "submit",
+            "correct",
+            "resubmit",
+            "complete",
+            "hold",
+            "resume",
+            "decide",
+            "deny",
+            "issue",
+            "revoke",
+            "withdraw"
+          ],
+          "columns": [
+            "reference",
+            "category",
+            "proposal",
+            "endorsement",
+            "signoff",
+            "amount",
+            "rate"
+          ]
+        },
+        "computed": {
+          "charge": {
+            "op": "multiply",
+            "args": [
+              "amount",
+              "rate"
+            ],
+            "rounding": "halfUp",
+            "version": 1
+          }
+        },
+        "workflowPolicy": {
+          "version": 1,
+          "rules": [
+            {
+              "id": "proof",
+              "condition": {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "field": "category",
+                        "op": "eq",
+                        "value": "academic"
+                      },
+                      {
+                        "field": "endorsement",
+                        "op": "present"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "category",
+                        "op": "eq",
+                        "value": "commercial"
+                      },
+                      {
+                        "field": "signoff",
+                        "op": "present"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "guards": [
+            {
+              "from": "draft",
+              "to": "submitted",
+              "required": [
+                "proposal"
+              ]
+            },
+            {
+              "from": "submitted",
+              "to": "complete",
+              "rule": "proof",
+              "withinMinutes": 7200,
+              "escalation": "casework:escalate"
+            },
+            {
+              "from": "complete",
+              "to": "held",
+              "permission": "workflow:hold",
+              "independent": true
+            },
+            {
+              "from": "held",
+              "to": "complete",
+              "permission": "workflow:release",
+              "independent": true,
+              "rule": "proof"
+            },
+            {
+              "from": "complete",
+              "to": "approved",
+              "independent": true,
+              "rule": "proof"
+            },
+            {
+              "from": "complete",
+              "to": "denied",
+              "independent": true
+            },
+            {
+              "from": "approved",
+              "to": "granted",
+              "independent": true
+            }
+          ]
+        },
+        "schedule": {
+          "first": "2025-01-08T14:00:00Z",
+          "minutes": 0,
+          "attempts": 2,
+          "backoff": 2,
+          "version": 1,
+          "zone": "America/New_York"
+        }
+      }
+    }
+  ]
+}

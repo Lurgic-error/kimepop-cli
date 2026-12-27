@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workflow designer · Kimepop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#132d37;font:15px/1.45 system-ui,sans-serif;--gap:clamp(16px,3vw,54px)}
+header,main{padding:24px var(--gap)}
+header{background:#102e39;color:white}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{font-size:12px;letter-spacing:2px;font-weight:700;color:#96e7d8}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,2.2vw,32px);letter-spacing:-1px}h2{font-size:17px}
+button,input{font:inherit;border:1px solid #b9cbd1;color:inherit;background:white;border-radius:8px;padding:9px 12px;min-height:40px;min-width:0}
+button{cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
+button:disabled{opacity:.5;cursor:default}
+button:hover:not(:disabled){background:#e5f6f3}
+button:focus-visible,input:focus-visible{outline:3px solid #1d86e6;outline-offset:2px}
+header button{color:#103037;background:#93ecda;border-color:transparent}
+label{display:grid;gap:5px;font-weight:600;font-size:13px;color:#3c5560}
+input{font-size:15px;color:#162f39;font-weight:400;width:100%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+main>p{margin:18px 0;color:#48626d}
+article{border:1px solid #cad7dc;border-radius:14px;background:#fff}
+article>div,article>section{padding:16px 20px}
+article>*+*{border-top:1px solid #d8e2e6}
+.groups{display:grid;gap:14px;grid-template-columns:repeat(5,minmax(0,1fr)) auto;align-items:end}
+footer{padding:16px 20px}
+.controls{display:flex;gap:8px;align-items:center}
+.controls button{flex:1}
+.mark{display:inline-grid;place-items:center;border-radius:50%;width:30px;height:30px;color:#096251;background:#d9f7ed;margin-right:10px;font-size:14px}
+#stages article+article{margin-top:24px}
+#stages{margin:0 0 20px}
+#message{color:#9e322f;font-weight:600}
+@media(max-width:860px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{width:100%}.grid{grid-template-columns:1fr}nav button,footer button,main>button{width:100%}}
+@media(max-width:480px){.groups{grid-template-columns:1fr}.controls button{font-size:12px;padding:8px}article>div,article>section,footer{padding:14px}input{font-size:16px}}
+</style></head>
+<body>
+<header><nav><div><small>KIMEPOP / OFFLINE</small><h1>Workflow designer</h1></div><button id="download">Download JSON</button></nav></header>
+<main>
+<div class="grid"><label>Workflow name<input id="name" value="approval" required maxlength="128"></label><label>Version<input id="version" type="number" min="1" max="2147483647" required value="1"></label></div>
+<p>Stages run in order. Within each stage, every group must reach its quorum before work moves on.</p>
+<div id="stages"></div>
+<button id="add">Add stage</button>
+<p id="message" role="status"></p>
+<p>Download a copy before closing. Validate it with <code>kimepop-go workflow validate FILE.json</code> before use.</p>
+</main>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const stages=[];
+let counter=0,groupCounter=0;
+const newGroup=()=>({id:"group"+(++groupCounter),permission:"request:approve",role:"",department:"",quorum:1});
+function node(tag,parent,text,cls){
+ const el=document.createElement(tag);
+ if(cls)el.className=cls;
+ if(text)el.textContent=text;
+ parent.append(el);
+ return el;
+}
+function action(parent,label,disabled,fn){
+ const b=node("button",parent,label);
+ b.disabled=disabled;
+ b.onclick=fn;
+}
+function field(parent,obj,key,label,required=true){
+ const input=node("input",node("label",parent,label));
+ input.value=obj[key];input.required=required;
+ if(key==="quorum"){input.type="number";input.min=1;input.max=100}
+ else if(key==="id"){input.pattern="[a-zA-Z_][a-zA-Z0-9_.\\-]{0,127}"}
+ input.oninput=()=>{obj[key]=input.type==="number"?input.valueAsNumber:input.value.trim()};
+}
+function render(focus){
+ const root=byId("stages");
+ root.replaceChildren();
+ stages.forEach((stage,i)=>{
+ const card=node("article",root);
+ const row=node("div",card,"","row");
+ const title=node("h2",row);
+ node("span",title,String(i+1),"mark");
+ title.append("Stage "+(i+1));
+ const controls=node("div",row,"","controls");
+ function move(to){stages.splice(i,1);stages.splice(to,0,stage);render(to)}
+ action(controls,"Move up",i===0,()=>move(i-1));
+ action(controls,"Move down",i===stages.length-1,()=>move(i+1));
+ action(controls,"Remove",stages.length===1,()=>{stages.splice(i,1);render(Math.max(0,i-1))});
+ field(node("div",card),stage,"id","Stage ID");
+ stage.groups.forEach((g,j)=>{
+ const area=node("section",card,"","groups");
+ field(area,g,"id","Group ID");
+ field(area,g,"permission","Permission");
+ field(area,g,"role","Role (optional)",false);
+ field(area,g,"department","Department (optional)",false);
+ field(area,g,"quorum","Quorum");
+ action(area,"Remove group",stage.groups.length===1,()=>{stage.groups.splice(j,1);render(i)});
+ });
+ action(node("footer",card),"Add review group",stage.groups.length>=64,()=>{stage.groups.push(newGroup());render(i);cardFocus(i)});
+ });
+ function cardFocus(i){root.children[i].querySelector("section:last-of-type input").focus()}
+ byId("add").disabled=stages.length>=128;
+ if(focus!==undefined)root.children[focus].querySelector("input").focus();
+}
+function add(){stages.push({id:"stage"+(++counter),groups:[newGroup()]});render(stages.length-1)}
+byId("add").onclick=add;
+byId("download").onclick=()=>{
+ const name=byId("name").value.trim(),version=byId("version").valueAsNumber;
+ const msg=byId("message");msg.textContent="";
+ for(const input of document.querySelectorAll("input"))if(!input.reportValidity())return;
+ const repeated=items=>new Set(items.map(x=>x.id)).size!==items.length;
+ if(!/^[a-zA-Z_][a-zA-Z0-9_.-]{0,127}$/.test(name)||repeated(stages)||stages.some(s=>repeated(s.groups)||s.groups.some(g=>!g.id||!g.permission||g.permission==="*"))){
+ msg.textContent="Use a valid workflow name, distinct IDs and explicit permissions.";return;
+ }
+ const link=document.createElement("a");
+ link.download=name+".json";
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({name,version,stages},null,2)],{type:"application/json"}));
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
+add();
+</script></body></html>

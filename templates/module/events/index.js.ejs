@@ -1,0 +1,11 @@
+const generated = require("../_generated/events");
+
+/**
+ * Domain events. Lifecycle names are derived from the spec; declare custom
+ * business events here, e.g.
+ *
+ *   const CUSTOM = Object.freeze({ SUBMITTED: "<%= eventPrefix %>_SUBMITTED" });
+ */
+module.exports = {
+  <%= Singular %>Events: Object.freeze({ ...generated.<%= Singular %>Events }),
+};

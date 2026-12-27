@@ -1,0 +1,147 @@
+type Route = {
+  path: string
+  method: string
+  input: number
+  output: number
+  status: number
+  anonymous: boolean
+  command?: boolean
+}
+type Validator = (index: number, value: unknown) => Promise<boolean>
+export interface Options {
+  origin: string
+  token?: () => Promise<string>
+  fetch?: typeof fetch
+}
+export class RequestFailure extends Error {
+  constructor(
+    readonly status: number,
+    readonly uncertain: boolean,
+  ) {
+    super(uncertain ? "Check the result before retrying." : "Request failed.")
+  }
+}
+
+export function connect<Ops extends { [K in keyof Ops]: { input: unknown; output: unknown } }>(
+  routes: Record<string, Route>,
+  validate: Validator,
+  options: Options,
+) {
+  const origin = new URL(options.origin)
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname)
+  if (
+    (origin.protocol !== "https:" && !(local && origin.protocol === "http:")) ||
+    origin.username ||
+    origin.password ||
+    origin.pathname !== "/" ||
+    origin.search ||
+    origin.hash
+  ) {
+    throw new TypeError("An HTTPS origin is required")
+  }
+  const send = options.fetch ?? globalThis.fetch.bind(globalThis)
+  const token = options.token
+  async function request(id: string, raw: unknown, signal?: AbortSignal, readOnly = false) {
+    const op = Object.hasOwn(routes, id) ? routes[id] : undefined
+    if (!op || (readOnly && op.method !== "GET")) throw new TypeError("Unknown operation")
+    // Snapshot before awaiting the token. Validate the bytes that will be sent.
+    const input = JSON.parse(JSON.stringify(raw)) as {
+      path?: Record<string, string | number>
+      query?: Record<string, unknown>
+      header?: Record<string, string>
+      body?: unknown
+    }
+    if (!(await validate(op.input, input))) throw new TypeError("Invalid input")
+    const path = op.path.replace(/\{([^}]+)\}/g, (_, key: string) => {
+      const value = input.path?.[key]
+      if (value == null || !String(value) || /^\.{1,2}$|[\\/%\u0000-\u001f]/.test(String(value)))
+        throw new TypeError("Invalid identifier")
+      return encodeURIComponent(String(value))
+    })
+    const url = new URL(path, origin)
+    if (url.origin !== origin.origin) throw new TypeError("Invalid route")
+    for (const [key, value] of Object.entries(input.query ?? {})) url.searchParams.set(key, String(value))
+    const headers = new Headers(input.header)
+    for (const [name, value] of headers) {
+      if (!["idempotency-key", "if-match"].includes(name) || !value) throw new TypeError("Invalid header")
+    }
+    headers.set("Accept", "application/json")
+    const init: RequestInit = {
+      method: op.method,
+      headers,
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+      referrerPolicy: "no-referrer",
+    }
+    if (signal) init.signal = signal
+    if (input.body !== undefined) {
+      headers.set("Content-Type", "application/json")
+      init.body = JSON.stringify(input.body)
+      if (new TextEncoder().encode(init.body).length > 1048576) throw new TypeError("Request too large")
+    }
+    if (!op.anonymous) {
+      const value = await token?.()
+      if (!value || /\s/.test(value)) throw new RequestFailure(401, false)
+      headers.set("Authorization", "Bearer " + value)
+    }
+    const write = !["GET", "HEAD", "OPTIONS"].includes(op.method)
+    try {
+      const response = await send(url, init)
+      if (response.status !== op.status) {
+        await response.body?.cancel()
+        throw new RequestFailure(
+          response.status,
+          write && (response.ok || response.status >= 500 || response.status === 408),
+        )
+      }
+      const etag = response.headers.get("etag")
+      if (op.output < 0) {
+        await response.body?.cancel()
+        return { data: undefined, etag }
+      }
+      if (response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json")
+        throw new TypeError()
+      const reader = response.body?.getReader()
+      if (!reader) throw new TypeError()
+      const decoder = new TextDecoder("utf-8", { fatal: true })
+      let bytes = 0,
+        text = ""
+      for (;;) {
+        const part = await reader.read()
+        if (part.done) break
+        bytes += part.value.byteLength
+        if (bytes > 4194304) {
+          await reader.cancel()
+          throw new TypeError()
+        }
+        text += decoder.decode(part.value, { stream: true })
+      }
+      const data: unknown = JSON.parse(text + decoder.decode())
+      if (!(await validate(op.output, data))) throw new TypeError()
+      return { data, etag }
+    } catch (error) {
+      if (error instanceof RequestFailure) throw error
+      throw new RequestFailure(0, write)
+    }
+  }
+  return {
+    call<K extends keyof Ops & string>(id: K, input: Ops[K]["input"], signal?: AbortSignal) {
+      return request(id, input, signal) as Promise<{ data: Ops[K]["output"]; etag: string | null }>
+    },
+    // Dynamic form dispatch is limited to compiled, protected workflow commands.
+    async command(id: string, input: unknown) {
+      if (!Object.hasOwn(routes, id) || routes[id]?.command !== true) throw new RequestFailure(403, false)
+      try {
+        return await request(id, input)
+      } catch (error) {
+        // request wraps every failure from dispatch onwards in RequestFailure.
+        if (error instanceof RequestFailure) throw error
+        throw new RequestFailure(0, false)
+      }
+    },
+    async read(id: string, input: unknown, signal: AbortSignal): Promise<unknown> {
+      return (await request(id, input, signal, true)).data
+    },
+  }
+}

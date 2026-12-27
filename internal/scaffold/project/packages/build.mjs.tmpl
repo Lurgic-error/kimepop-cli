@@ -1,0 +1,71 @@
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises"
+import Ajv from "ajv"
+import formats from "ajv-formats"
+import standalone from "ajv/dist/standalone/index.js"
+import { build } from "esbuild"
+
+// Compile validators at build time. Browsers need no dynamic code evaluation.
+await mkdir("validation", { recursive: true })
+await mkdir("clients", { recursive: true })
+await mkdir("portals", { recursive: true })
+const portals = await readdir("portals")
+for (const file of (await readdir("clients")).filter((name) => name.endsWith(".ts"))) {
+  const name = file.slice(0, -3)
+  const { rules } = JSON.parse(await readFile("clients/" + name + ".json", "utf8"))
+  const imports = []
+  const width = 12
+  for (let start = 0; start < rules.length; start += width) {
+    const ajv = new Ajv({ strict: true, ownProperties: true, code: { source: true } })
+    formats(ajv)
+    const ids = {}
+    rules.slice(start, start + width).forEach((rule, i) => {
+      const key = "v" + (start + i)
+      ajv.addSchema(rule, key)
+      ids[key] = key
+    })
+    const part = name + "-" + start
+    await writeFile("validation/" + part + ".cjs", standalone(ajv, ids))
+    imports.push('()=>import("./' + part + '.cjs")')
+  }
+  const path = "validation/" + name
+  await writeFile(
+    path + ".mjs",
+    [
+      "const parts = [" + imports.join(",") + "]",
+      "export default async (i,data) => (await parts[Math.floor(i/" + width + ")]()).default['v'+i](data)",
+    ].join("\n"),
+  )
+  await writeFile(
+    path + ".d.mts",
+    "export default function validate(i:number,data:unknown):Promise<boolean>\n",
+  )
+  await build({
+    entryPoints: ["clients/" + file],
+    outdir: "dist",
+    chunkNames: name + "/[hash]",
+    splitting: true,
+    bundle: true,
+    minify: true,
+    format: "esm",
+    target: "es2022",
+  })
+  if (portals.includes(name + ".tsx")) {
+    await build({
+      entryPoints: ["portals/" + name + ".tsx"],
+      bundle: true,
+      jsx: "automatic",
+      target: "es2022",
+      format: "esm",
+      minify: true,
+      outfile: "dist/portals/" + name + "/index.js",
+    })
+  }
+}
+await build({
+  entryPoints: ["Workspace.tsx"],
+  bundle: true,
+  format: "esm",
+  minify: true,
+  external: ["react", "react-dom"],
+  outfile: "dist/ui/Workspace.js",
+})

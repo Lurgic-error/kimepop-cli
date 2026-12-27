@@ -1,0 +1,12 @@
+{
+  "name": "product",
+  "fields": {
+    "name": "string!",
+    "rate": {
+      "type": "decimal",
+      "precision": 10,
+      "scale": 2,
+      "required": true
+    }
+  }
+}

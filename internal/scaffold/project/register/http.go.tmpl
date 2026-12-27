@@ -1,0 +1,148 @@
+package commands
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"slices"
+	"strconv"
+
+	"github.com/Lurgic-error/kimepop-cli/internal/application/workflow"
+	"github.com/Lurgic-error/kimepop-cli/internal/core"
+)
+
+type validator struct {
+	parameters        func(*http.Request) error
+	request, response func([]byte) error
+	status            int
+	objectParam       string
+}
+
+var validators map[string]validator
+
+// Prepare resolves trusted scope and obtains live authority outside any
+// transaction. It must bind the verified object, payload, action and purpose.
+// Its mutation rechecks local holds and persists only an approved projection.
+type Prepare func(context.Context, core.Record, *http.Request, []byte, string) (workflow.Request, workflow.Grant, Mutation, error)
+
+// Bind returns a protected contract endpoint, never a public HTTP handler.
+// The composition root must explicitly bind each reviewed operation.
+func (s Store) Bind(id string, prepare Prepare) core.Endpoint {
+	return func(w http.ResponseWriter, r *http.Request, actor core.Record) {
+		check, ok := validators[id]
+		if !ok || prepare == nil || actor["userId"] == nil || actor["tenantId"] != s.Tenant || actor["principalType"] != "human" {
+			w.WriteHeader(403)
+			return
+		}
+		if check.parameters(r) != nil || len(r.Header.Values("Idempotency-Key")) != 1 {
+			w.WriteHeader(400)
+			return
+		}
+		body, err := io.ReadAll(io.LimitReader(r.Body, (1<<20)+1))
+		if err != nil || len(body) > 1<<20 || check.request(body) != nil {
+			w.WriteHeader(400)
+			return
+		}
+		hash := digest(body)
+		in, grant, write, err := prepare(r.Context(), actor, r, body, hash)
+		if err != nil || write == nil || actor["userId"] != in.Subject || in.Operation != id || in.Digest != hash ||
+			(check.objectParam != "" && r.PathValue(check.objectParam) != in.Object) || (actor["purpose"] != nil && actor["purpose"] != in.Purpose) {
+			w.WriteHeader(403)
+			return
+		}
+		op, _ := workflow.Lookup(id)
+		if op.Action != "create" && (len(r.Header.Values("If-Match")) != 1 || r.Header.Get("If-Match") != etag(in.Expected)) {
+			w.WriteHeader(412)
+			return
+		}
+		result, err := s.Execute(r.Context(), r.Header.Get("Idempotency-Key"), in, grant, func(ctx context.Context, tx Unit, next workflow.State) (Effect, error) {
+			if err := verifyDecision(ctx, tx, op, in, body); err != nil {
+				return Effect{}, err
+			}
+			e, err := write(ctx, tx, next)
+			if err == nil {
+				err = check.response(e.Response)
+			}
+			return e, err
+		})
+		switch {
+		case errors.Is(err, workflow.ErrDenied):
+			w.WriteHeader(403)
+		case errors.Is(err, workflow.ErrConflict), errors.Is(err, workflow.ErrTransition):
+			w.WriteHeader(409)
+		case err != nil:
+			w.WriteHeader(503)
+		default:
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("ETag", etag(result.Version))
+			w.WriteHeader(check.status)
+			_, _ = w.Write(result.Response)
+		}
+	}
+}
+func etag(version int64) string { return strconv.Quote(strconv.FormatInt(version, 10)) }
+
+// Match revision-bound commands against committed receipts of this object.
+// Run after the aggregate lock and before the owner mutation. A previous
+// submission or assessment cannot authorize a later correction cycle.
+func verifyDecision(ctx context.Context, u Unit, op workflow.Operation, r workflow.Request, body []byte) error {
+	if op.Action != "submit" && op.Action != "record" {
+		return nil
+	}
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(body, &fields) != nil {
+		return workflow.ErrDenied
+	}
+	if outcome, ok := fields["outcome"]; ok && op.Action == "record" {
+		var value string
+		if json.Unmarshal(outcome, &value) != nil || value != r.Outcome {
+			return workflow.ErrDenied
+		}
+	}
+	// The versioned profile uses these reserved names. Custom command bodies
+	// without references continue to use the owner's transaction guards.
+	if fields["revisionId"] == nil && fields["assessmentId"] == nil && fields["contentHash"] == nil {
+		return nil
+	}
+	match := func(version int64, actions []string, keys map[string]string) error {
+		var raw []byte
+		var action string
+		err := u.Row(ctx, `SELECT a.action,c.response FROM kp_command_audit a
+ JOIN kp_command_receipt c USING(tenant,command_key,version)
+ WHERE a.tenant=$1 AND a.workflow=$2 AND a.object_id=$3 AND a.version=$4`,
+			r.Tenant, op.Workflow, r.Object, version).Scan(&action, &raw)
+		if errors.Is(err, sql.ErrNoRows) {
+			return workflow.ErrConflict
+		}
+		if err != nil {
+			return err
+		}
+		var previous map[string]json.RawMessage
+		if !slices.Contains(actions, action) || json.Unmarshal(raw, &previous) != nil {
+			return workflow.ErrConflict
+		}
+		for input, output := range keys {
+			if fields[input] == nil {
+				continue
+			}
+			var want, got string
+			if json.Unmarshal(fields[input], &want) != nil || json.Unmarshal(previous[output], &got) != nil || want == "" || want != got {
+				return workflow.ErrConflict
+			}
+		}
+		return nil
+	}
+	refs := map[string]string{"revisionId": "revisionId", "contentHash": "contentHash"}
+	if op.Action == "submit" {
+		return match(r.Expected, []string{"create", "revise"}, refs)
+	}
+	if fields["assessmentId"] != nil {
+		if err := match(r.Expected, []string{"assess"}, map[string]string{"assessmentId": "id"}); err != nil {
+			return err
+		}
+	}
+	return match(r.Expected-1, []string{"submit"}, refs)
+}

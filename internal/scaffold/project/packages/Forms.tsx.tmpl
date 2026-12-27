@@ -1,0 +1,567 @@
+import { useEffect, useId, useRef, useState } from "react"
+import { Field, blank, prepare, type Model, type Context, type Rule, type Choice } from "./fields"
+import "./forms.css"
+
+const verbs = {
+  create: ["Save draft", "Hifadhi rasimu"],
+  revise: ["Save changes", "Hifadhi mabadiliko"],
+  submit: ["Submit for review", "Wasilisha kwa uhakiki"],
+  assess: ["Save assessment", "Hifadhi tathmini"],
+  return: ["Return for correction", "Rudisha kwa marekebisho"],
+  record: ["Record decision", "Rekodi uamuzi"],
+}
+type Action = keyof typeof verbs
+type Command = { operation: string; param: string; key: string; match: string; body: Rule }
+export type FormScreen = {
+  id: string
+  label: string
+  commands?: Partial<Record<Action, Command>>
+  widgets?: Record<string, string>
+  separate?: boolean
+}
+export type Snapshot = {
+  record: {
+    id: string
+    reference: string
+    createdAt: string
+    version: number
+    stage: string
+    revisionId?: string
+    contentHash?: string
+  }
+  data?: Model
+  allowed?: string[]
+  history?: { id: string; version: number; state: string; reasonCode: string; recordedAt: string }[]
+}
+type Target = { workflow: string; record: string | null; action: Action; version: number }
+type Attempt = { key: string; operation: string }
+export type Business = {
+  scope: string
+  create: readonly string[]
+  send: (operation: string, input: unknown) => Promise<{ data: unknown }>
+  choices?: (target: Target, path: string) => readonly Choice[] | undefined
+  label?: (workflow: string, path: string, language: "en" | "sw") => string | undefined
+  validate?: (target: Target, body: Model) => Record<string, string>
+  check?: (attempt: Attempt) => Promise<"received" | "rejected" | "pending" | "unavailable">
+}
+type Session = ReturnType<typeof useBusiness>
+type EditorState = {
+  screen: FormScreen
+  detail: Snapshot | null
+  action: Action
+  reload: () => void
+  title: string
+}
+function safeID(id: unknown): id is string {
+  return (
+    typeof id === "string" &&
+    id.trim() === id &&
+    id.length > 0 &&
+    !/[\\/%\u0000-\u001f]/.test(id) &&
+    id !== "." &&
+    id !== ".."
+  )
+}
+function eligible(s: FormScreen, d: Snapshot | null, b: Business): Action[] {
+  if (!s.commands) return []
+  if (!d) return s.commands.create && b.create.includes(s.id) ? ["create"] : []
+  const r = d.record
+  if (!Number.isSafeInteger(r.version) || r.version < 1 || !Array.isArray(d.allowed)) return []
+  const stages: Record<string, Action[]> = {
+    draft: ["revise", "submit"],
+    returned: ["revise"],
+    submitted: ["assess", "return", "record"],
+  }
+  return (Object.hasOwn(stages, r.stage) ? stages[r.stage]! : []).filter(
+    (a) => s.commands?.[a] && d.allowed!.includes(a) && (a !== "revise" || !!d.data),
+  )
+}
+function storage(b: Business) {
+  return "kp.attempt.v1." + b.scope
+}
+function recover(b?: Business) {
+  if (!b) return null
+  try {
+    const raw = sessionStorage.getItem(storage(b))
+    if (!raw) return null
+    const v = JSON.parse(raw)
+    if (typeof v.key === "string" && typeof v.operation === "string")
+      return { key: v.key, operation: v.operation } as Attempt
+  } catch {}
+  return { key: "", operation: "" }
+}
+export function useBusiness(b: Business | undefined, sw: boolean, navigate: (hash: string) => void) {
+  const [editor, edit] = useState<EditorState | null>(null)
+  const [pending, setPending] = useState(() => recover(b))
+  const [busy, working] = useState(false)
+  const [notice, notify] = useState("")
+  const [issue, report] = useState("")
+  const lock = useRef(false)
+  const dirty = useRef(false)
+  const trigger = useRef<HTMLElement | null>(null)
+  const leave = () =>
+    !lock.current &&
+    (!dirty.current || confirm(sw ? "Futa mabadiliko ambayo hayajahifadhiwa?" : "Discard unsaved changes?"))
+  function close() {
+    dirty.current = false
+    edit(null)
+    requestAnimationFrame(() => {
+      if (trigger.current?.isConnected) trigger.current.focus()
+      else document.querySelector<HTMLElement>(".kp main")?.focus()
+    })
+  }
+  useEffect(() => {
+    const url = location.href
+    const guard = (e: HashChangeEvent) => {
+      if (editor && !leave()) {
+        e.stopImmediatePropagation()
+        history.replaceState(history.state, "", url)
+        return
+      }
+      if (editor) {
+        close()
+        report("")
+      }
+      navigate(location.hash)
+    }
+    const unload = (event: BeforeUnloadEvent) => {
+      if (dirty.current || lock.current) {
+        event.preventDefault()
+        event.returnValue = true
+      }
+    }
+    window.addEventListener("hashchange", guard, true)
+    window.addEventListener("beforeunload", unload)
+    return () => {
+      window.removeEventListener("hashchange", guard, true)
+      window.removeEventListener("beforeunload", unload)
+    }
+  }, [editor, sw, navigate])
+  function finish(data: unknown) {
+    const id = (data as { id?: unknown } | undefined)?.id
+    notify(sw ? "Huduma imethibitisha mabadiliko." : "The service confirmed the change.")
+    close()
+    if (editor?.action === "create" && safeID(id))
+      location.hash = new URLSearchParams({ workflow: editor.screen.id, record: id }).toString()
+    else if (editor) editor.reload()
+    else location.reload()
+  }
+  function clear() {
+    if (b) sessionStorage.removeItem(storage(b))
+    setPending(null)
+  }
+  async function check() {
+    if (!b?.check || !pending?.key || lock.current) return
+    lock.current = true
+    working(true)
+    try {
+      const state = await b.check(pending)
+      report("")
+      if (state === "received") {
+        clear()
+        finish(null)
+      } else if (state === "rejected") {
+        clear()
+        report(sw ? "Haijahifadhiwa. Kagua kisha ujaribu tena." : "Not saved. Review before trying again.")
+      } else
+        report(
+          state === "pending"
+            ? sw
+              ? "Bado inashughulikiwa."
+              : "Still pending."
+            : sw
+              ? "Hali haipatikani."
+              : "Status unavailable.",
+        )
+    } catch {
+      report(sw ? "Hali haipatikani." : "Status unavailable.")
+    } finally {
+      lock.current = false
+      working(false)
+    }
+  }
+  async function send(cmd: Command, body: Model) {
+    if (!editor || !b || lock.current || pending) return
+    const { screen, detail, action } = editor
+    if (!eligible(screen, detail, b).includes(action)) return
+    if (recover(b)) {
+      setPending(recover(b))
+      return
+    }
+    lock.current = true
+    working(true)
+    const attempt = { key: crypto.randomUUID(), operation: cmd.operation }
+    const header: Record<string, string> = { [cmd.key]: attempt.key }
+    const input: { body: Model; header: typeof header; path?: Record<string, string> } = { body, header }
+    if (detail) {
+      input.path = { [cmd.param]: detail.record.id }
+      header[cmd.match] = '"' + detail.record.version + '"'
+    }
+    try {
+      // Store the opaque attempt before sending. Never persist draft contents,
+      // identity tokens, evidence selections or decision text in the browser.
+      try {
+        sessionStorage.setItem(storage(b), JSON.stringify(attempt))
+      } catch {
+        report(
+          sw
+            ? "Uhifadhi haupatikani. Hakuna kilichotumwa."
+            : "Session storage unavailable. Nothing was sent.",
+        )
+        return
+      }
+      try {
+        const result = await b.send(cmd.operation, input)
+        clear()
+        finish(result.data)
+      } catch (err) {
+        const failure = err as { status?: number; uncertain?: boolean }
+        if (failure?.uncertain !== false) {
+          setPending(attempt)
+          report("")
+          return
+        }
+        clear()
+        const status = failure.status
+        report(
+          status === 409 || status === 412
+            ? sw
+              ? "Toleo limebadilika. Hifadhi maelezo yako kabla ya kupakia upya."
+              : "Version conflict. Keep your edits and reconcile with the current record."
+            : status === 401 || status === 403
+              ? sw
+                ? "Ruhusa imekataliwa. Mabadiliko yako yamebaki hapa."
+                : "Access denied. Your edits remain here."
+              : sw
+                ? "Haijahifadhiwa. Kagua kisha ujaribu tena."
+                : "Not saved. Review before trying again.",
+        )
+      }
+    } finally {
+      lock.current = false
+      working(false)
+    }
+  }
+  const feedback = (
+    <>
+      {notice && (
+        <p role="status" className="pad">
+          {notice}
+        </p>
+      )}
+      {pending && (
+        <div className="bar pad" role="alert">
+          <span>
+            {sw ? "Matokeo hayajathibitishwa. Usitume tena." : "Result unconfirmed. Do not send again."}
+          </span>
+          {b?.check && pending.key ? (
+            <button disabled={busy} onClick={check}>
+              {sw ? "Kagua hali" : "Check status"}
+            </button>
+          ) : (
+            <span>
+              {sw ? "Wasiliana na msimamizi." : "Contact the service owner to reconcile this attempt."}
+            </span>
+          )}
+        </div>
+      )}
+      {issue && (
+        <p className="pad" role="alert">
+          {issue}
+        </p>
+      )}
+    </>
+  )
+  return {
+    editor,
+    b,
+    sw,
+    pending,
+    busy,
+    dirty,
+    feedback,
+    send,
+    cancel: () => {
+      if (leave()) {
+        close()
+        report("")
+      }
+    },
+    open: (state: EditorState, source: HTMLElement) => {
+      if (lock.current || pending || editor) return
+      trigger.current = source
+      dirty.current = false
+      report("")
+      notify("")
+      edit(state)
+    },
+  }
+}
+
+export function Actions({
+  session,
+  screen,
+  detail,
+  reload,
+  title,
+}: {
+  session: Session
+  screen: FormScreen
+  detail: Snapshot | null
+  reload: () => void
+  title: string
+}) {
+  const { b, sw } = session
+  if (!b?.scope.trim() || session.pending) return null
+  const available = eligible(screen, detail, b)
+  if (!available.length) return null
+  return (
+    <div className="actions">
+      {available.map((action) => (
+        <button
+          key={action}
+          className={action === "create" || action === "submit" ? "primary" : ""}
+          onClick={(e) => session.open({ screen, action, detail, reload, title }, e.currentTarget)}
+        >
+          {action === "create"
+            ? sw
+              ? "Rasimu mpya"
+              : "New draft"
+            : action === "revise"
+              ? sw
+                ? "Hariri rasimu"
+                : "Edit draft"
+              : verbs[action][sw ? 1 : 0]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function context(b: Business, s: FormScreen, target: Target, sw: boolean): Context {
+  return {
+    sw,
+    hints: s.widgets ?? {},
+    choices: (path) => b.choices?.(target, path),
+    label: (path) => b.label?.(s.id, path, sw ? "sw" : "en"),
+  }
+}
+export function RecordData({
+  session,
+  screen,
+  detail,
+}: {
+  session: Session
+  screen: FormScreen
+  detail: Snapshot
+}) {
+  const { b, sw } = session
+  const rule = screen.commands?.revise?.body ?? screen.commands?.create?.body
+  if (!b?.scope.trim() || !rule || !detail.data) return null
+  const ctx = context(
+    b,
+    screen,
+    { action: "revise", workflow: screen.id, record: detail.record.id, version: detail.record.version },
+    sw,
+  )
+  return (
+    <>
+      <div className="pad">
+        <h3>{sw ? "Taarifa zilizohifadhiwa" : "Saved details"}</h3>
+        <Field
+          {...{ rule, ctx }}
+          review
+          required
+          value={detail.data}
+          path=""
+          locked={{}}
+          errors={{}}
+          update={() => {}}
+        />
+      </div>
+      {!!detail.history?.length && (
+        <section>
+          <h3 className="pad">{sw ? "Historia" : "History"}</h3>
+          <ol className="timeline">
+            {detail.history.map((event) => (
+              <li key={event.id}>
+                <strong>
+                  {event.version} · {event.state}
+                </strong>{" "}
+                {event.reasonCode} <time>{event.recordedAt}</time>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </>
+  )
+}
+export function Editor({ session }: { session: Session }) {
+  const { editor, b, sw, pending, busy } = session
+  const { detail, action, screen, title } = editor!
+  const record = detail?.record
+  const cmd = screen.commands![action]!
+  const target: Target = {
+    workflow: screen.id,
+    action,
+    record: record?.id ?? null,
+    version: record?.version ?? 0,
+  }
+  const ctx = context(b!, screen, target, sw)
+  const locked: Model = {}
+  if (record && (action === "submit" || action === "record")) {
+    for (const k of ["revisionId", "contentHash"] as const) {
+      if (cmd.body.properties?.[k]) locked[k] = record[k] ?? ""
+    }
+  }
+  const [initial] = useState<Model>(() =>
+    action === "revise" ? structuredClone(detail!.data!) : { ...(blank(cmd.body) as Model), ...locked },
+  )
+  const [value, set] = useState(initial)
+  const [errors, mark] = useState<Record<string, string>>({})
+  const [review, show] = useState(false)
+  const [confirmed, confirmAction] = useState(false)
+  const [generation, reset] = useState(0)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const form = useRef<HTMLFormElement>(null)
+  const uid = useId()
+  const verb = verbs[action][sw ? 1 : 0]
+  useEffect(() => {
+    heading.current?.focus()
+  }, [review, generation])
+  function change(next: Model) {
+    session.dirty.current = JSON.stringify(next) !== JSON.stringify(initial)
+    set(next)
+  }
+  function proceed() {
+    if (busy || pending) return
+    const result = prepare(cmd.body, value, ctx, locked)
+    const problems = { ...result.errors }
+    if (!Object.keys(problems).length)
+      Object.assign(problems, b!.validate?.(target, structuredClone(result.body)))
+    if (Object.keys(locked).some((k) => problems[k]))
+      problems[""] = sw
+        ? "Toleo halipatikani. Fungua tena rekodi."
+        : "Revision unavailable. Reopen the record."
+    mark(problems)
+    if (Object.keys(problems).length) {
+      show(false)
+      requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus())
+      return
+    }
+    if (!review) {
+      confirmAction(false)
+      show(true)
+      return
+    }
+    if (!confirmed) return
+    confirmAction(false)
+    void session.send(cmd, result.body)
+  }
+  return (
+    <section className="panel editor" aria-labelledby={uid}>
+      <header className="bar pad">
+        <div>
+          <small>
+            {title} · {screen.id}
+          </small>
+          <h2 tabIndex={-1} ref={heading} id={uid}>
+            {review ? (sw ? "Hakiki" : "Review") + " · " : ""}
+            {verb}
+          </h2>
+          <p>
+            {record
+              ? record.reference + " · " + (sw ? "Toleo " : "Version ") + record.version
+              : sw
+                ? "Rasimu mpya"
+                : "New draft"}
+          </p>
+        </div>
+        <button disabled={busy} onClick={session.cancel}>
+          {sw ? "Funga" : "Close"}
+        </button>
+      </header>
+      {session.feedback}
+      <p className="pad meta">
+        {sw
+          ? "Mabadiliko yako yako hapa hadi uhifadhi. * Lazima ijazwe."
+          : "Edits stay in this view until saved. * Required."}
+        {action === "record" &&
+          screen.separate &&
+          (sw ? " Mtu tofauti lazima asaini." : " A separate signer is required.")}
+      </p>
+      {Object.keys(errors).length > 0 && (
+        <p className="pad" role="alert">
+          {sw ? "Kagua sehemu zilizoonyeshwa." : "Check the highlighted fields."} {errors[""]}
+        </p>
+      )}
+      <form
+        ref={form}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!review) proceed()
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") session.cancel()
+        }}
+      >
+        <fieldset className="pad" disabled={busy || !!pending}>
+          <Field
+            key={generation}
+            rule={cmd.body}
+            value={value}
+            path=""
+            ctx={ctx}
+            errors={errors}
+            review={review}
+            locked={locked}
+            required
+            update={(v) => change(v as Model)}
+          />
+        </fieldset>
+        {review && (
+          <label className="pad confirm">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              disabled={busy || !!pending}
+              onChange={(e) => confirmAction(e.target.checked)}
+            />
+            {sw
+              ? "Nimehakiki taarifa na ninathibitisha hatua hii."
+              : "I reviewed the details and confirm this action."}
+          </label>
+        )}
+        <footer className="pad actions">
+          {review ? (
+            <button type="button" disabled={busy || !!pending} onClick={() => show(false)}>
+              {sw ? "Rudi kuhariri" : "Back to edit"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={busy || !!pending}
+              onClick={() => {
+                change(initial)
+                mark({})
+                reset((x) => x + 1)
+              }}
+            >
+              {sw ? "Rejesha" : "Reset"}
+            </button>
+          )}
+          <button
+            className="primary"
+            type="button"
+            disabled={busy || !!pending || (review && !confirmed)}
+            onClick={proceed}
+          >
+            {busy ? (sw ? "Inasubiri…" : "Waiting…") : review ? verb : sw ? "Hakiki" : "Review"}
+          </button>
+        </footer>
+      </form>
+    </section>
+  )
+}

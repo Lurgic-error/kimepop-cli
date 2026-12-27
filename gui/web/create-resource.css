@@ -1,0 +1,297 @@
+.resource-create {
+  container-type: inline-size;
+  --rc-pad: clamp(14px, 2.25cqi, 24px);
+  --rc-height: max(44px, 2.65rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.resource-create :is(section, header, footer, .control, button, input, span) {
+  min-width: 0;
+}
+.rc-steps {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 0.9rem;
+}
+.rc-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  white-space: nowrap;
+}
+.rc-steps li:not(:last-child) {
+  flex: 1;
+}
+.rc-steps li:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--outline);
+  margin-inline-start: 0.375rem;
+}
+.rc-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.rc-steps li[aria-current],
+.rc-steps li.done > span {
+  color: var(--purple);
+  font-weight: 650;
+}
+.rc-steps li.done > span {
+  background: var(--lavender);
+  border-color: transparent;
+}
+.rc-steps li[aria-current] > span {
+  color: white;
+  background: var(--accent);
+  border-color: transparent;
+}
+.resource-create section header,
+.resource-create section footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px var(--rc-pad);
+}
+.resource-create section header > button {
+  flex: 0 1 auto;
+  width: auto;
+}
+.resource-create .rc-status {
+  font-size: 0.8rem;
+  font-weight: 550;
+  color: var(--purple);
+  background: var(--lavender);
+  border-radius: 1rem;
+  padding: 0.2rem 0.6rem;
+}
+.resource-create section .rc-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.resource-create .rc-heading small {
+  display: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.resource-create .rc-body,
+.rc-field,
+.resource-create .rc-fields > .rc-hint,
+.rc-list + .rc-hint,
+.resource-create [role="alert"] {
+  padding: var(--rc-pad);
+}
+.rc-hint {
+  color: var(--muted);
+  font-size: 0.935rem;
+}
+.rc-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.resource-create .rc-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  column-gap: 20px;
+  row-gap: 7px;
+  min-width: 0;
+}
+.rc-pair > .control {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  align-items: stretch;
+}
+.rc-pair > .control:only-child {
+  grid-column: 1 / -1;
+}
+.resource-create .control :is(.picker, input),
+.resource-create section button,
+.resource-create .rc-flags .box {
+  min-height: var(--rc-height);
+  height: auto;
+  padding-block: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.resource-create button {
+  white-space: normal;
+}
+.resource-create .control :is(.picker, input) {
+  border-radius: 8px;
+  width: 100%;
+}
+.rc-field {
+  display: flex;
+  align-items: end;
+  gap: 20px;
+  padding-block: 16px;
+  box-shadow: inset 0 1px var(--line);
+}
+.rc-field > .rc-pair {
+  flex: 1;
+}
+.rc-flags {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.resource-create .rc-flags button.icon {
+  width: var(--rc-height);
+}
+.resource-create .rc-list {
+  margin: 0;
+}
+.rc-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 14px;
+  align-items: baseline;
+  padding: 13px var(--rc-pad);
+  font-size: 0.9375rem;
+}
+.rc-list > div + div,
+.rc-list + .rc-hint {
+  box-shadow: inset 0 1px var(--line);
+}
+.rc-list dt {
+  color: var(--muted);
+}
+.rc-list dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.resource-create [role="alert"] {
+  padding-top: 0;
+}
+.resource-create .rc-pair [role="alert"],
+.resource-create .rc-body > [role="alert"] {
+  grid-column: 1/-1;
+  padding: 0;
+}
+@container (width > 47rem) {
+  .rc-field:has([aria-invalid]) .rc-flags {
+    align-self: start;
+    margin-block-start: calc(1.27rem + 7px);
+  }
+}
+.resource-create section footer {
+  align-items: stretch;
+}
+@container (max-width: 47rem) {
+  .resource-create .rc-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .rc-flags button {
+    margin-inline-start: auto;
+  }
+}
+@container (max-width: 36rem) {
+  .resource-create .rc-steps {
+    display: none;
+  }
+  .resource-create section .rc-heading {
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 0.125rem;
+  }
+  .resource-create .rc-status {
+    order: -1;
+    margin-top: 0.25rem;
+  }
+  .resource-create .rc-heading small {
+    display: block;
+  }
+  .resource-create .rc-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .rc-pair > .control {
+    display: flex;
+    grid-row: auto;
+  }
+  .resource-create .rc-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .resource-create section footer button {
+    flex: 1;
+    margin: 0;
+  }
+}
+@container (max-width: 26rem) {
+  .resource-create section:has(.rc-body) {
+    --rc-height: max(44px, 2.1rem);
+  }
+  .resource-create section:has(.rc-body) header {
+    padding-block: 9px;
+  }
+  /* The page title already identifies this first step. Keep the
+     section name for assistive technology in the compact header. */
+  .resource-create section:has(.rc-body) .rc-heading h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .resource-create section:has(.rc-body) .rc-status {
+    margin-top: 0;
+  }
+  /* Let people reach the first input before the explanatory copy. */
+  .resource-create .rc-body > .rc-pair:first-of-type {
+    order: -1;
+  }
+  .resource-create section header > button {
+    width: 100%;
+  }
+  .resource-create section header,
+  .resource-create section footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .resource-create .rc-flags {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .resource-create .rc-flags .box {
+    flex: 1 1 auto;
+  }
+}
+@media (forced-colors: active) {
+  .resource-create .rc-steps li[aria-current] > span {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  .resource-create .rc-steps li:not(:last-child)::after {
+    background: CanvasText;
+  }
+}

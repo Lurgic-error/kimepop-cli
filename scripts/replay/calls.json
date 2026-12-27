@@ -1,0 +1,323 @@
+{
+  "iamPasswords": {
+    "a cost triple within every individual bound but with excessive total work is rejected promptly": {
+      "verify": 1
+    },
+    "a cost triple within the old 1 GiB memory cap but over the tightened 256 MiB cap is rejected promptly": {
+      "verify": 1
+    },
+    "a fresh hash embeds the current, OWASP-listed cost parameters": {
+      "hash": 1
+    },
+    "a hash made under the old N=2^15,r=8,p=1 parameters still verifies under the current cost": {
+      "verify": 2
+    },
+    "a hash verifies against its own password": {
+      "hash": 1,
+      "verify": 1
+    },
+    "a non-string password is refused": {
+      "hash": 5
+    },
+    "a password shorter than the minimum is refused": {
+      "hash": 1
+    },
+    "a stored hash with an absurd cost fails fast instead of exhausting memory": {
+      "verify": 1
+    },
+    "a stored hash with an implausibly long key is rejected without invoking scrypt": {
+      "verify": 1
+    },
+    "a stored hash with an implausibly long salt is rejected without invoking scrypt": {
+      "verify": 1
+    },
+    "a wrong password does not verify": {
+      "hash": 1,
+      "verify": 2
+    },
+    "decoded salt/key lengths outside the plausible band are rejected even at modest sizes": {
+      "verify": 2
+    },
+    "isPowerOfTwo is correct beyond the 32-bit range the bitwise trick silently breaks on": {},
+    "the minimum length is enforced on the canonicalised password, not the raw input": {
+      "hash": 1
+    },
+    "the same password hashes differently every time": {
+      "hash": 2,
+      "verify": 2
+    },
+    "the stored form names its algorithm and parameters": {
+      "hash": 1
+    },
+    "unicode passwords are normalised so equivalent forms match": {
+      "hash": 1,
+      "verify": 1
+    },
+    "users.spec.js's password minLength cannot drift from MIN_PASSWORD_LENGTH": {},
+    "verify returns false rather than throwing on a malformed stored hash": {
+      "verify": 6
+    }
+  },
+  "iamPermissions": {
+    "a non-array directPermissions is treated as empty": {
+      "resolve": 1
+    },
+    "a non-array roles list is treated as empty": {
+      "resolve": 2
+    },
+    "a non-object roleCatalogue (string, number, array) is treated as empty": {
+      "resolve": 3
+    },
+    "a null directPermissions is treated as empty": {
+      "resolve": 1
+    },
+    "a null roleCatalogue is treated as empty and does not throw": {
+      "resolve": 1
+    },
+    "a null roles list is treated as empty": {
+      "resolve": 1
+    },
+    "a user with no roles and no grants resolves to nothing": {
+      "resolve": 2
+    },
+    "a user's roles are unioned": {
+      "resolve": 1
+    },
+    "an unknown role contributes nothing and does not throw": {
+      "resolve": 1
+    },
+    "direct grants are merged with role grants and de-duplicated": {
+      "resolve": 1
+    },
+    "expandPermissions resolves a resource wildcard against a catalogue": {
+      "expand": 3
+    },
+    "malformed catalogue entries are ignored, not trusted": {
+      "resolve": 1
+    },
+    "resolution feeds authorize's matcher rather than reimplementing it": {
+      "allows": 1,
+      "resolve": 1
+    },
+    "the iam barrel exports exactly the intended public surface": {},
+    "the result is stable so it can be compared and cached": {
+      "resolve": 2
+    }
+  },
+  "iamTokens": {
+    "a minted refresh token is high entropy and its hash is stored, not the token": {
+      "mint": 1
+    },
+    "a normally-minted token expires about 15 minutes from now": {
+      "decode": 1,
+      "sign": 1
+    },
+    "a refresh token matches its own hash and nothing else": {
+      "digest": 1,
+      "matches": 2,
+      "mint": 2
+    },
+    "a tampered token is rejected": {
+      "decode": 1,
+      "sign": 1
+    },
+    "a token from another issuer is rejected": {
+      "decode": 1,
+      "sign": 1
+    },
+    "a token signed with another secret is rejected": {
+      "decode": 1
+    },
+    "a token with injected far-future iat is rejected": {
+      "sign": 1
+    },
+    "access tokens are short-lived by default": {},
+    "an access token round-trips its claims": {
+      "decode": 1,
+      "sign": 1
+    },
+    "an expired token is rejected": {
+      "decode": 1
+    },
+    "other extra claims (not reserved) are allowed": {
+      "decode": 1,
+      "sign": 1
+    },
+    "refresh token matching never throws on junk input": {
+      "matches": 12,
+      "mint": 1
+    },
+    "refresh tokens expire far enough out to be useful": {},
+    "reserved JWT claims (iat, exp, nbf, iss, aud, sub, jti) are rejected": {
+      "sign": 7
+    },
+    "signAccessToken itself rejects a claim set that would sign into an oversized token, naming the largest claim": {
+      "sign": 1
+    },
+    "the algorithm is pinned so 'none' cannot be forced": {
+      "decode": 1
+    },
+    "the auth middleware verifies through the pinned core helper": {},
+    "tokens longer than 8192 characters are rejected promptly": {
+      "decode": 1
+    },
+    "two minted refresh tokens never collide": {
+      "mint": 200
+    }
+  },
+  "inflection": {
+    "an empty name is rejected rather than silently accepted": {
+      "names": 1
+    },
+    "irregular enterprise nouns are not mangled": {
+      "names": 8
+    },
+    "multi-word names split on case, underscore and dash": {
+      "names": 3
+    },
+    "overrides win over the derived forms": {
+      "names": 1
+    },
+    "regular nouns round-trip": {
+      "plural": 5,
+      "singular": 5
+    },
+    "uncountable nouns stay put": {
+      "names": 5
+    }
+  },
+  "permissionRegistry": {
+    "an empty project yields an empty registry rather than failing": {
+      "permissions": 1
+    },
+    "every module's permissions are listed, sorted and de-duplicated": {
+      "permissions": 1
+    },
+    "the registry is deterministic and dependency-free": {
+      "permissions": 2
+    }
+  },
+  "projectConfig": {
+    "\"permissions\" collides with signAccessToken's own parameter name and is rejected as a reserved claim": {
+      "actor": 1
+    },
+    "CORE_ACTOR_FIELDS is derived from CORE_ACTOR_FIELD_DEFS, not redeclared": {},
+    "a config error names the file so the user can find it": {},
+    "a config file on disk is loaded and normalised": {},
+    "a config file with syntax error produces ConfigError": {},
+    "a config that does not export an object produces ConfigError": {},
+    "a declared actor field colliding with a reserved JWT claim is rejected": {
+      "actor": 8
+    },
+    "an absent config is valid and declares no actor fields": {},
+    "an actor field name that merely contains a reserved claim as a substring is fine": {
+      "actor": 1
+    },
+    "an unknown type or a bad field name is rejected": {
+      "actor": 3
+    },
+    "core actor fields cannot be redeclared": {
+      "actor": 3
+    },
+    "declared actor fields are normalised": {
+      "actor": 1
+    },
+    "malformed actor field values are rejected": {
+      "actor": 4
+    }
+  },
+  "spec": {
+    "--fields shorthand parses every supported form": {
+      "fields": 1
+    },
+    "a default string example is padded up to minLength": {
+      "spec": 2
+    },
+    "a field can be marked inputOnly": {
+      "spec": 1
+    },
+    "a field can be marked internal": {
+      "spec": 1
+    },
+    "a name whose singular equals its plural is refused with advice": {
+      "spec": 1
+    },
+    "a serialized spec round-trips through normalisation": {
+      "fields": 1,
+      "spec": 2
+    },
+    "a transition naming an undeclared status is rejected": {
+      "spec": 1
+    },
+    "add-module and add-sub-module write the module path into the spec header": {},
+    "an empty transitions table means unconstrained, not all-terminal": {
+      "spec": 1
+    },
+    "an explicit actions list must name changeStatus to get it": {
+      "spec": 1
+    },
+    "an explicit { parent: true, updatable: true } is refused": {
+      "spec": 2
+    },
+    "an unparseable field is reported, not silently dropped": {
+      "fields": 3
+    },
+    "an updatable:false field is settable on create but not updatable": {
+      "spec": 1
+    },
+    "at most one parent field": {
+      "spec": 1
+    },
+    "changeStatus is a default action only when statuses exist": {
+      "spec": 3
+    },
+    "changeStatus without statuses is refused": {
+      "spec": 1
+    },
+    "framework-owned field names are refused": {
+      "spec": 5
+    },
+    "initialStatus must be one of the declared statuses": {
+      "spec": 1
+    },
+    "inputOnly fields are settable (creatable) but not updatable or persisted": {
+      "spec": 1
+    },
+    "inputOnly survives a serialize/normalize round trip": {
+      "spec": 2
+    },
+    "inputOnlyFields is derived once alongside settableFields/persistedFields/updatableFields": {
+      "spec": 1
+    },
+    "internal and inputOnly are mutually exclusive": {
+      "spec": 1
+    },
+    "internal survives a serialize/normalize round trip": {
+      "spec": 2
+    },
+    "managedStatuses defaults to an empty list": {
+      "spec": 1
+    },
+    "managedStatuses must be a subset of statuses": {
+      "spec": 1
+    },
+    "managedStatuses without statuses is refused": {
+      "spec": 1
+    },
+    "parentField is exposed and forced non-updatable": {
+      "spec": 1
+    },
+    "permissions follow <entity>:<action>": {
+      "spec": 1
+    },
+    "serializeSpec round-trips the new options": {
+      "spec": 2
+    },
+    "serializeSpec tells the reader to regenerate the module by its path under src/modules": {
+      "spec": 2
+    },
+    "updatable:false with internal or inputOnly is refused as redundant": {
+      "spec": 2
+    }
+  }
+}

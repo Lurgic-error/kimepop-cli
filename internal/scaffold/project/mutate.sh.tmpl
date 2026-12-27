@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+go test -count=1 ./internal/application -run '^TestGeneratedAccess$'
+python3 - <<'PY'
+from pathlib import Path
+import tempfile, subprocess, json
+
+with tempfile.TemporaryDirectory() as tmp:
+    original = Path("internal/application/permissions.go").resolve()
+    marker = 'if strings.TrimSpace(permission) == "" {'
+    code = original.read_text()
+    if code.count(marker) != 1:
+        raise SystemExit("permission guard changed, review mutation")
+    mutant = Path(tmp) / "permissions.go"
+    mutant.write_text(code.replace(marker, 'if strings.TrimSpace(permission) != "" {'))
+    overlay = Path(tmp) / "overlay.json"
+    overlay.write_text(json.dumps({"Replace": {str(original):str(mutant)}}))
+    result = subprocess.run(["go","test","-overlay",str(overlay),"-count=1","./internal/application","-run","^TestGeneratedAccess$"],capture_output=True,text=True)
+    if result.returncode == 0 or "--- FAIL: TestGeneratedAccess" not in result.stdout:
+        raise SystemExit("mutation survived or failed to compile")
+    print("permission mutation detected")
+PY

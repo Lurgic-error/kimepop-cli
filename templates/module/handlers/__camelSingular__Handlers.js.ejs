@@ -1,0 +1,41 @@
+const { buildMakeHandlers, makeAuditHandler } = require("<%= corePath %>");
+const { <%= Singular %>Events } = require("../events");
+
+/**
+ * Side effects for <%= Singular %> lifecycle events (§12.3).
+ *
+ * The audit middleware runs for every event, so §16.1 is satisfied without
+ * per-event wiring. Handlers must never throw into the request — buildMakeHandlers
+ * catches and logs, but keep them defensive anyway.
+ */
+module.exports = function make<%= Singular %>Handlers({ eventsHandler }) {
+  return buildMakeHandlers({
+    entityName: "<%= Singular %>",
+    eventsHandler,
+
+    // Subscribe to the module's own event names, so a domain prefix in the
+    // spec cannot desynchronise publishers from subscribers.
+    events: <%= Singular %>Events,
+
+    // Runs before every subscriber, on every lifecycle and custom event.
+    middleware: [makeAuditHandler({ entityType: "<%= Singular %>" })],
+
+    // Derived from the spec: rewrites this module's copied labels when a
+    // record it refers to with mode: "sync" changes (design §2). Empty
+    // unless a ref declares one.
+    sync: require("../_generated/copySync"),
+
+    subscribers: {
+      // onCreated: async (event, ctx) => { await notify(event.entity); },
+      // onUpdated: async (event, ctx) => {},
+      // onArchived: async (event, ctx) => {},
+      // onRestored: async (event, ctx) => {},
+      // onDeleted: async (event, ctx) => {},
+    },
+
+    // Subscriptions to this module's custom events, or to other modules'.
+    custom({ subscribe }) {
+      // subscribe(<%= Singular %>Events.SUBMITTED, async (event) => {});
+    },
+  });
+};

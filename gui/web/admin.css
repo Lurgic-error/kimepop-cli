@@ -1,0 +1,1045 @@
+@import url("./client-export.css");
+@import url("./contract-tools.css");
+@import url("./permission-example.css");
+@import url("./permission-matrix.css");
+
+.adm {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.adm :is(.adm-main, .adm-choices) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.adm .adm-choices {
+  gap: 10px;
+}
+.adm .adm-actions,
+.adm .adm-context,
+.adm .adm-notice,
+.adm section header,
+.adm footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.adm .adm-actions {
+  justify-content: flex-start;
+}
+.adm .adm-notice:empty,
+.adm .adm-passkey:empty {
+  display: none;
+}
+.adm .adm-actions:has(.adm-value) {
+  gap: 16px;
+}
+.adm .adm-actions > .adm-value {
+  flex: 1 1 9rem;
+}
+.adm .adm-value {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.adm .adm-value strong {
+  font-weight: 625;
+  font-size: 1.18rem;
+  letter-spacing: -0.025em;
+}
+.adm .adm-context,
+.adm section header {
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.adm .adm-context {
+  padding: 4px 0;
+}
+.adm .adm-note,
+.adm .adm-value small,
+.adm-choices small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.52;
+}
+.adm .adm-task-filter {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.adm .adm-task,
+.adm .adm-guidance {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.adm .adm-task .adm-note {
+  max-width: 100%;
+  white-space: normal;
+}
+.adm .adm-guidance:empty {
+  display: none;
+}
+.adm .adm-review-entry > .control {
+  width: 100%;
+  min-width: 0;
+}
+.adm .adm-review-facts {
+  margin: 0;
+  width: 100%;
+  font-size: .92rem;
+  line-height: 1.45;
+}
+.adm .adm-review-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  padding-block: 5px;
+  column-gap: 12px;
+}
+.adm .adm-review-facts dt {
+  color: var(--muted);
+}
+.adm .adm-review-facts dd {
+  margin: 0;
+  font-weight: 550;
+}
+dialog.adm-review .body {
+  gap: 12px;
+}
+dialog.adm-review .control textarea {
+  min-height: 86px;
+  height: 5.5rem;
+}
+@media (min-height: 520px) {
+  dialog.adm-review[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+  }
+  dialog.adm-review[open] > form {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+  dialog.adm-review[open] > form > .body {
+    overflow: auto;
+    scroll-padding-block: 14px;
+  }
+  dialog.adm-review[open] > form > .body > * {
+    flex-shrink: 0;
+  }
+}
+@container (max-width: 30rem) {
+  .adm .adm-task-filter {
+    flex-basis: 100%;
+  }
+  .adm .adm-review-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.adm section > div:not(.body) > .adm-note {
+  padding: 16px 20px 0;
+}
+.adm .adm-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 26px;
+  padding: 3px 10px;
+  background: var(--lavender);
+  color: var(--purple);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 100px;
+}
+.adm .adm-options {
+  display: flex;
+  flex-flow: column;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: auto;
+  max-height: min(36dvh, 22rem);
+}
+.adm .adm-options .box {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 10px;
+  border-radius: 0;
+  padding: 10px 14px;
+  min-height: 44px;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+.adm .adm-options .box:hover {
+  background: var(--hover);
+}
+.adm .adm-options .box:has(input:focus-visible) {
+  outline-offset: -3px;
+}
+.adm .adm-options p {
+  padding: 12px;
+  background: var(--surface);
+}
+.adm [hidden] {
+  display: none !important;
+}
+.adm :is(button, .swagger-link, input:not([type="checkbox"]), .picker) {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.adm input:not([type="checkbox"]) {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 450;
+  padding: 8px 12px;
+  width: 100%;
+}
+.adm :is(input,textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.adm button,
+.adm .swagger-link {
+  padding-block: 7px;
+}
+.adm button.icon {
+  width: 44px;
+  padding: 0;
+  flex: 0 0 44px;
+}
+.adm .picker {
+  width: auto;
+  font-weight: 500;
+}
+.adm .control .picker {
+  width: 100%;
+}
+.adm .control textarea {
+  width: 100%;
+  min-height: 104px;
+  height: min(10rem, 38dvh);
+  resize: vertical;
+  font-weight: 450;
+  padding: 12px;
+  background: var(--surface);
+}
+.adm .adm-reference {
+  container-type: inline-size;
+  min-width: 0;
+}
+.adm .adm-reference-input,
+.adm .adm-reference > .adm-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.adm .adm-reference > .adm-actions {
+  align-items: center;
+  justify-content: space-between;
+}
+.adm .adm-reference-input input {
+  flex: 1 1 0;
+}
+.adm .adm-reference-input button {
+  flex: none;
+}
+.adm .adm-reference textarea {
+  min-height: 74px;
+  height: min(6rem, 32dvh);
+}
+.adm-reference-results .adm-reference-option {
+  flex: none;
+  text-align: start;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.adm-reference-results .adm-reference-option:hover {
+  background: var(--hover);
+}
+.adm-reference-option > span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.adm-reference-option code {
+  font-size: 0.88em;
+  font-weight: 400;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.adm-reference-results button[aria-current] {
+  color: var(--purple);
+}
+.adm-reference-results .adm-reference-option svg {
+  pointer-events: none;
+  flex: none;
+}
+.adm .adm-reference-results button:focus-visible {
+  outline-offset: -3px;
+}
+dialog.adm-reference-browser footer {
+  justify-content: space-between;
+}
+@container (max-width: 20rem) {
+  .adm .adm-reference-input,
+  .adm .adm-reference > .adm-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .adm .adm-reference-input input {
+    flex: auto;
+  }
+}
+@media (forced-colors: active) {
+  .adm-reference-browser .adm-reference-results {
+    background: CanvasText;
+  }
+  .adm-reference-browser .adm-reference-option {
+    background: Canvas;
+  }
+}
+.adm .adm-code {
+  max-height: 55dvh;
+  overflow: auto;
+  font-size: 0.87rem;
+}
+.adm section,
+.adm .adm-actions,
+.adm section header > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.adm .adm-table {
+  overflow: auto;
+  border-radius: 0 0 15px 15px;
+  max-width: 100%;
+}
+.adm .adm-filter {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 16px 20px;
+  color: var(--muted);
+}
+.adm .adm-filter input {
+  flex: 1;
+  min-width: 0;
+}
+.adm .adm-filter small {
+  white-space: nowrap;
+}
+.adm .adm-table table {
+  table-layout: auto;
+  display: table;
+  width: 100%;
+  min-width: 100%;
+}
+.adm .adm-table thead {
+  display: table-header-group;
+}
+.adm .adm-table tbody {
+  display: table-row-group;
+}
+.adm .adm-table tr {
+  display: table-row;
+  padding: 0;
+  box-shadow: none;
+}
+.adm .adm-table :is(th, td) {
+  display: table-cell;
+  text-align: left;
+  width: auto;
+  min-width: 6rem;
+  max-width: 23rem;
+  padding: 10px 14px;
+  line-height: 1.45;
+  vertical-align: middle;
+  font-size: 0.87rem;
+  height: auto;
+  overflow-wrap: anywhere;
+}
+.adm .adm-table :is(th, td)::before {
+  content: none;
+}
+.adm .adm-table th {
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding-block: 2px;
+  height: 48px;
+}
+.adm .adm-table th button {
+  text-align: left;
+  justify-content: flex-start;
+  font: inherit;
+  padding-inline: 0;
+  gap: 6px;
+}
+.adm .adm-table th .adm-matrix-role {
+  color: var(--purple);
+  padding-inline: 6px;
+}
+.adm .adm-table th button:focus-visible {
+  outline-offset: -1px;
+}
+.adm .adm-table td {
+  box-shadow: inset 0 1px var(--line);
+}
+.adm .adm-table td .adm-actions {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.adm .adm-table .adm-task-open {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.adm .adm-table td code {
+  min-width: 6rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.adm .adm-table tbody tr:hover {
+  background: var(--hover);
+}
+.adm .adm-chart {
+  display: grid;
+  gap: 14px;
+}
+.adm .adm-chart > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(2rem, auto);
+  gap: 12px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.adm .adm-chart meter {
+  width: 100%;
+  min-height: 24px;
+  accent-color: var(--accent);
+}
+.adm .adm-chart meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
+.adm .adm-chart meter::-webkit-meter-bar {
+  background: var(--tint);
+  border: 0;
+}
+.adm .adm-chart span {
+  text-align: end;
+}
+dialog.adm {
+  container-type: inline-size;
+}
+dialog.adm.adm-wide {
+  width: min(38rem, calc(100% - 24px));
+}
+dialog.adm.adm-drawer {
+  margin: 0 0 0 auto;
+  max-height: 100dvh;
+  height: 100dvh;
+  width: min(38rem, 100%);
+  max-width: 100%;
+  border-radius: 0;
+}
+dialog.adm .body > .adm-value {
+  flex: 0 0 auto;
+}
+dialog.adm .body {
+  padding: 20px;
+}
+dialog.adm .body .adm-note {
+  padding: 0;
+}
+dialog.adm.adm-grants > .body {
+  padding: 0;
+  gap: 0;
+}
+.adm-grants .adm-grant-controls {
+  padding: 18px 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.adm-grants .adm-grant-scope {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.adm-grants .body section {
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
+.adm-grants .body section .adm-filter + .adm-actions {
+  padding: 0 20px 14px;
+}
+dialog.adm footer {
+  padding: 16px 20px;
+}
+@container (max-width:40rem) {
+  .adm section header > .adm-actions,
+  .adm .adm-context > .adm-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .adm section header > .adm-actions > button,
+  .adm section header > .adm-actions > .swagger-link,
+  .adm .adm-context > .adm-actions > button {
+    flex: 1 1 auto;
+  }
+  .adm .adm-filter {
+    padding: 14px;
+  }
+  .adm .adm-filter svg {
+    display: none;
+  }
+}
+@container (max-width:26rem) {
+  .adm section header,
+  .adm .body,
+  dialog.adm .body,
+  dialog.adm footer {
+    padding: 12px;
+  }
+  .adm section header > button,
+  .adm section header > .adm-actions > button,
+  .adm section header > .adm-actions > .swagger-link,
+  dialog.adm footer button,
+  .adm .adm-context .adm-actions > button {
+    flex: 1 1 100%;
+  }
+  .adm .adm-filter {
+    flex-wrap: wrap;
+  }
+  .adm .adm-filter input {
+    flex-basis: 100%;
+  }
+  .adm .adm-chart > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .adm .adm-chart meter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 26rem) {
+  /* Keep “documentation” together at 320 CSS pixels with enlarged text. */
+  #heading:has(+ #module > .adm-docs) h1 {
+    font-size: 1.3rem;
+  }
+}
+@media (forced-colors: active) {
+  /* Forced colors removes the normal inset shadows. Draw only the
+     section joins using the user's own foreground color. */
+  .adm section > header:has(.adm-task-filter),
+  dialog.adm-review > header,
+  dialog.adm-review > form > footer {
+    position: relative;
+  }
+  .adm section > header:has(.adm-task-filter)::after,
+  dialog.adm-review > header::after,
+  dialog.adm-review > form > footer::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: CanvasText;
+    forced-color-adjust: none;
+    pointer-events: none;
+  }
+  dialog.adm-review > form > footer::before {
+    inset: 0 0 auto;
+  }
+  .adm .adm-badge,
+  .adm .adm-table :is(th, td) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+.adm .adm-badge {
+  white-space: nowrap;
+}
+.adm .adm-bulk {
+  padding: 12px 20px;
+  background: var(--lavender);
+}
+.adm .adm-table .box {
+  margin: auto;
+  width: 24px;
+  height: 24px;
+}
+@container (max-width:30rem) {
+  .adm .adm-table table,
+  .adm .adm-table tbody {
+    display: block;
+  }
+  .adm .adm-table thead {
+    display: flex;
+    overflow: auto;
+  }
+  .adm .adm-table thead tr {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 1px;
+  }
+  .adm .adm-table thead th:not(:has(button)) {
+    display: none;
+  }
+  .adm .adm-table thead th {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 auto;
+    height: auto;
+  }
+  .adm .adm-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 10px;
+    box-shadow: inset 0 1px var(--line);
+  }
+  .adm .adm-table tbody td {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    gap: 4px;
+    box-shadow: none;
+  }
+  .adm .adm-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .adm .adm-table td .adm-actions:has(.adm-task-open) {
+    flex-wrap: wrap;
+  }
+  .adm .adm-table tbody td code {
+    min-width: 0;
+  }
+  .adm .adm-table .box {
+    margin: 0;
+  }
+  @media (forced-colors: active) {
+    .adm .adm-table :is(th, td) {
+      outline: none;
+    }
+    .adm .adm-table tr {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}
+.adm .adm-codes,.adm .adm-setup-key {
+  font-family:var(--mono);
+  font-size:.9rem;
+  line-height:1.6;
+  background:var(--bg);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px;
+  user-select:all;
+}
+.adm .adm-codes {
+  list-style:none;
+  display:grid;
+  gap:6px 14px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,27ch),1fr));
+}
+.adm .adm-codes li {
+  overflow-wrap:anywhere;
+}
+@container (min-width:31rem) {
+  .adm-drawer td:is([data-label="Access"],[data-label="Trust"]) > button {
+    min-width:max-content;
+    white-space:nowrap;
+  }
+}
+.adm .adm-archive-rows {
+  display: grid;
+  gap: 1px;
+  padding: 1px;
+  margin: 0;
+  list-style: none;
+  border-radius: 10px;
+  background: var(--line);
+  overflow: hidden;
+}
+.adm .adm-archive-rows li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface);
+}
+.adm .adm-archive-rows li .adm-actions {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.adm .adm-archive-rows li .adm-note {
+  flex-basis: 100%;
+}
+.adm .adm-archive-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.adm .adm-archive-preview .adm-value strong {
+  font-size: 0.9375rem;
+}
+
+.adm .adm-actions:has(> .control) {
+  align-items: end;
+  gap: 16px;
+}
+.adm .adm-actions > .control {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.adm .adm-actions > .control > :is(input,.picker) {
+  width: 100%;
+  min-width: 0;
+}
+.adm .adm-query-fields .control > :is(input, .picker) {
+  font-size: .9375rem;
+  line-height: 1.3;
+  padding-block: 8px;
+  min-height: max(44px, calc(1.3em + 18px));
+}
+
+/* Keep the tenant and its action in the first screenful at large text sizes.
+   Other console pages and the separate deployment settings keep their layout. */
+@media (max-width: 22rem) {
+  #editor:has(.tenant-directory) {
+    padding-block-start: 12px;
+    gap: 10px;
+  }
+}
+@container (max-width: 22rem) {
+  #heading:has(+ #module .tenant-directory),
+  .console-page:has(.tenant-directory) {
+    gap: 8px;
+  }
+  #heading:has(+ #module .tenant-directory) .console-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #heading:has(+ #module .tenant-directory) .console-actions button {
+    min-height: 44px;
+    padding: 4px;
+  }
+  #heading:has(+ #module .tenant-directory) :is(.console-actions, .summary) svg {
+    display: none;
+  }
+  .adm:has(.tenant-directory) .adm-context:has(> :last-child > button:only-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 0;
+  }
+  .adm:has(.tenant-directory) .adm-context:has(> :last-child > button:only-child) > :first-child {
+    display: contents;
+  }
+  .adm:has(.tenant-directory) .adm-context .adm-note {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    line-height: 1.25;
+  }
+  /* The page heading already names the directory. Retain the section
+     heading for assistive technology and keep the count next to search. */
+  .adm .tenant-directory header {
+    flex-direction: row;
+  }
+  .adm .tenant-directory header h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .adm .tenant-directory header,
+  .adm .tenant-directory .adm-filter {
+    padding: 8px 12px;
+  }
+  .adm .tenant-directory > div:has(.adm-filter) {
+    display: flex;
+    flex-direction: column;
+  }
+  .adm .tenant-directory > div:has(.adm-filter) > .adm-note {
+    order: 1;
+    padding: 12px;
+  }
+  .adm .tenant-directory .adm-filter {
+    flex-wrap: nowrap;
+  }
+  .adm .tenant-directory .adm-filter input {
+    flex: 1;
+  }
+  .adm .tenant-directory .adm-table thead tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adm .tenant-directory .adm-table thead th {
+    padding: 0 8px;
+  }
+  .adm .tenant-directory .adm-table thead th:nth-last-child(2):nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .adm .tenant-directory .adm-table th button {
+    padding-block: 2px;
+    width: 100%;
+    line-height: 1.2;
+  }
+  .adm .tenant-directory .adm-table td:first-child {
+    order: -2;
+    font-weight: 600;
+  }
+  .adm .tenant-directory .adm-table td:last-child {
+    order: -1;
+  }
+  .adm .tenant-directory .adm-table td button {
+    line-height: 1.2;
+    padding: 6px;
+  }
+  .adm .tenant-directory .adm-table td:is(:first-child, :last-child)::before {
+    content: none;
+  }
+}
+.tenant-label {
+  background: var(--lavender);
+  color: var(--purple);
+  padding: 4px 9px;
+  border-radius: 100px;
+  font-size: .85rem;
+  font-weight: 600;
+  min-width:0;
+}
+@media (forced-colors: active) {
+  .tenant-label {border:1px solid CanvasText}
+}
+
+.adm .adm-report-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 14px;
+}
+.adm .adm-report-stack:empty {
+  display: none;
+}
+.adm .adm-report-select,
+.adm .adm-report-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+.adm .adm-report-select .picker,
+.adm .adm-report-dates .control {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+@container (max-width: 38rem) {
+  .adm .adm-report-select > button,
+  .adm .adm-report-stack > .adm-actions > button {
+    flex: 1 1 100%;
+  }
+}
+
+.adm .adm-notice > section {
+  flex: 1 1 100%;
+}
+
+.adm .adm-event summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  list-style: none;
+  color: var(--purple);
+  font-weight: 600;
+  cursor: pointer;
+}
+.adm .adm-event summary::-webkit-details-marker {
+  display: none;
+}
+.adm .adm-event summary svg {
+  flex: none;
+  pointer-events: none;
+}
+.adm .adm-event[open] summary svg {
+  transform: rotate(180deg);
+}
+.adm .adm-event summary:focus-visible,
+.adm [role=alert]:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.adm [role=alert]:not(:empty) {
+  color: var(--error);
+  line-height: 1.45;
+  padding: 6px;
+}
+.adm [aria-invalid=true] {
+  border: 1px solid var(--error);
+}
+@media (forced-colors: active) {
+  .adm .adm-event summary:focus-visible,
+  .adm [role=alert]:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* API documentation comparison. File names and route keys can be much wider
+   than the drawer. Keep the service and file actions together. */
+dialog.adm.api-comparison {
+  container-type: inline-size;
+  width: min(42rem, 100%);
+}
+.api-comparison :is(.api-outcome, .api-report, [role="alert"]):empty {
+  display: none;
+}
+.api-versions {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--outline);
+  border-radius: 14px;
+}
+.api-version {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.api-version + .api-version {
+  box-shadow: inset 0 1px var(--line);
+}
+.api-source, .api-selected, .api-outcome {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.api-source, .api-outcome {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.api-source .adm-actions > button {
+  min-height: 44px;
+}
+.api-selected > div {
+  min-width: 0;
+  flex: 1;
+}
+.api-selected :is(small, strong) {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.api-selected small, .api-selected svg {
+  color: var(--muted);
+}
+.api-selected > svg {
+  flex: none;
+}
+.api-comparison .api-outcome {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--ink);
+}
+.api-comparison .api-outcome[data-review="true"],
+.api-comparison [data-change="Changed"] {
+  background: var(--lavender);
+  color: var(--purple);
+}
+.api-comparison [data-change="Removed"] {
+  color: var(--error);
+}
+.api-comparison .adm-table code {
+  display: inline;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.api-report > section > header h2 {
+  flex: 1 1 100%;
+}
+.api-coverage summary {
+  cursor: pointer;
+  font-weight: 550;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  list-style: none;
+}
+.api-coverage summary::-webkit-details-marker {
+  display: none;
+}
+.api-coverage summary svg {
+  flex: none;
+  pointer-events: none;
+}
+.api-coverage[open] summary svg {
+  transform: rotate(180deg);
+}
+.api-coverage p {
+  margin: 8px 0 0;
+}
+@container (max-width: 34rem) {
+  .api-source .adm-actions {
+    width: 100%;
+  }
+  .api-source .adm-actions button {
+    flex: 1 1 auto;
+  }
+}
+@container (max-width: 25rem) {
+  .api-source .adm-actions button {
+    flex-basis: 100%;
+  }
+  .api-comparison .adm-table :is(td, th, th button) {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .api-comparison .adm-filter {
+    flex-wrap: wrap;
+  }
+  .api-comparison .adm-filter input {
+    flex-basis: 10rem;
+  }
+}

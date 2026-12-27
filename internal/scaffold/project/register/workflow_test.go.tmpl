@@ -1,0 +1,75 @@
+package workflow
+
+import (
+	"testing"
+	"time"
+)
+
+func TestGrantAndLifecycle(t *testing.T) {
+	now := time.Now()
+	for id, op := range operations {
+		p := policies[op.Workflow]
+		found := false
+		for role := range p.rights {
+			if !Candidate(op.Workflow, role, op.Action) {
+				continue
+			}
+			found = true
+			r := Request{Tenant: "tenant", Subject: "officer", Purpose: "review", Office: "office", Object: "matter", Operation: id, Digest: "digest", Expected: 1}
+			g := Grant{Tenant: r.Tenant, Subject: r.Subject, Purpose: r.Purpose, Office: r.Office, Role: role, Audience: op.Audience, Workflow: op.Workflow, Object: r.Object, Action: op.Action, Digest: r.Digest, PolicyVersion: "1", Human: true, Assigned: true, Cleared: true, Until: now.Add(time.Minute)}
+			current := State{Maker: "author", Stage: "submitted", Version: 1}
+			switch op.Action {
+			case "create":
+				r.Expected = 0
+				current = State{}
+			case "revise", "submit":
+				current.Stage = "draft"
+				current.Maker = g.Subject
+			case "record":
+				if len(p.outcomes) == 0 {
+					continue
+				}
+				current.Reviewer = "reviewer"
+				r.Outcome = p.outcomes[0]
+			}
+			g.Expected, g.Outcome = r.Expected, r.Outcome
+			if _, err := Next(r, g, current, now); err != nil {
+				t.Fatalf("%s: %v", id, err)
+			}
+			for _, change := range []func(*Grant){
+				func(g *Grant) { g.Expected++ }, func(g *Grant) { g.Outcome += "other" },
+				func(g *Grant) { g.Assigned = false }, func(g *Grant) { g.Human = false }, func(g *Grant) { g.Cleared = false },
+				func(g *Grant) { g.Tenant = "other" }, func(g *Grant) { g.Subject = "other" }, func(g *Grant) { g.Object = "other" },
+				func(g *Grant) { g.Audience = "" }, func(g *Grant) { g.Purpose = "" }, func(g *Grant) { g.Office = "" }, func(g *Grant) { g.Until = now },
+				func(g *Grant) { g.Digest = "" }, func(g *Grant) { g.Role = "" }, func(g *Grant) { g.Workflow = "" }, func(g *Grant) { g.PolicyVersion = "" },
+			} {
+				bad := g
+				change(&bad)
+				if _, err := Next(r, bad, current, now); err != ErrDenied {
+					t.Fatal("missing scope denial", id)
+				}
+			}
+			if op.Action == "assess" || op.Action == "record" || op.Action == "return" {
+				bad := current
+				bad.Maker = g.Subject
+				if _, err := Next(r, g, bad, now); err != ErrDenied {
+					t.Fatal("self review", id)
+				}
+			}
+			if op.Action == "record" && p.separate {
+				bad := current
+				bad.Reviewer = g.Subject
+				if _, err := Next(r, g, bad, now); err != ErrDenied {
+					t.Fatal("self signing", id)
+				}
+			}
+			current.Version++
+			if _, err := Next(r, g, current, now); err != ErrConflict {
+				t.Fatal("stale version", id)
+			}
+		}
+		if !found {
+			t.Error("no permitted command role", id)
+		}
+	}
+}

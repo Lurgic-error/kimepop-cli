@@ -1,0 +1,181 @@
+.kp .actions {
+  display: flex;
+  gap: 0.7rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.kp .actions button {
+  flex: 1 1 11rem;
+}
+.kp .bar > .bar {
+  margin-inline-start: auto;
+}
+.kp button.primary {
+  color: var(--paper);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.kp button.primary:hover {
+  background: #0c4b46;
+}
+.kp button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.kp .editor {
+  container-type: inline-size;
+}
+.kp .editor :is(h3, h4),
+.kp .section h4,
+.kp .repeat h4 {
+  margin: 0;
+}
+.kp fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+  width: 100%;
+}
+.kp .fieldGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.kp .fieldGrid > div {
+  flex: 1 1 16rem;
+}
+.kp .fieldGrid > .wide {
+  flex: 1 1 100%;
+}
+.kp .section h4 {
+  margin-bottom: 0.75rem;
+}
+.kp .fieldGrid > .wide.section,
+.kp .repeat {
+  padding-top: 0.75rem;
+}
+.kp .editor textarea {
+  display: block;
+  resize: vertical;
+  font: inherit;
+  width: 100%;
+  color: inherit;
+  border: 1px solid #859fa6;
+  border-radius: 0.55rem;
+  padding: 0.65rem;
+  margin-top: 0.3rem;
+}
+.kp .editor :is(textarea, h2):focus-visible {
+  outline: 3px solid #317abb;
+  outline-offset: 2px;
+}
+.kp .editor [aria-invalid="true"] {
+  border-color: #ad2029;
+}
+.kp [role="alert"] {
+  color: #93262c;
+  font-weight: 550;
+}
+.kp .editor label.confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.kp label.confirm input {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+.kp .choice > button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  margin-top: 0.3rem;
+  color: inherit;
+  font-weight: 400;
+}
+.kp .choice svg {
+  pointer-events: none;
+  flex: none;
+}
+.kp .choices {
+  border: 1px solid #859fa6;
+  border-radius: 0.55rem;
+  overflow: auto;
+  max-height: min(16rem, 48dvh);
+}
+.kp .choices input {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  outline-offset: -3px;
+}
+.kp .choices [role="option"] {
+  display: grid;
+  grid-template-columns: 1fr 1rem;
+  cursor: pointer;
+  padding: 0.55rem 0.85rem;
+  min-height: 2.75rem;
+  border-top: 1px solid var(--line);
+}
+.kp .choices [role="option"]:hover,
+.kp .choices [aria-selected="true"] {
+  background: var(--soft);
+}
+.kp .choices [data-active="true"] {
+  outline: 2px solid #317abb;
+  outline-offset: -2px;
+}
+.kp .line {
+  padding: 0.85rem 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.kp .line > button {
+  justify-self: end;
+}
+.kp .timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kp .timeline li {
+  padding: 0.75rem 1rem;
+}
+.kp .line + .line,
+.kp .timeline li,
+.kp .editor form > * + * {
+  border-top: 1px solid var(--line);
+}
+.kp .section p,
+.kp .line p {
+  white-space: pre-wrap;
+}
+@container (max-width:30rem) {
+  .kp .bar > .bar {
+    margin-inline: 0;
+    width: 100%;
+  }
+  .kp .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+  .kp .editor .pad {
+    padding: 0.65rem;
+  }
+  .kp .fieldGrid > div {
+    flex-basis: 100%;
+  }
+  .kp .repeat button,
+  .kp .line > button {
+    width: 100%;
+  }
+}

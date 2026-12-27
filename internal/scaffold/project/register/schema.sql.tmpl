@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS kp_flow_state (
+ tenant text NOT NULL, workflow text NOT NULL, object_id text NOT NULL,
+ office text NOT NULL, version bigint NOT NULL CHECK (version>0),
+ stage text NOT NULL, maker text NOT NULL, reviewer text NOT NULL,
+ PRIMARY KEY (tenant,workflow,object_id)
+);
+CREATE TABLE IF NOT EXISTS kp_command_receipt (
+ tenant text NOT NULL, command_key text NOT NULL, fingerprint text NOT NULL,
+ version bigint NOT NULL, response bytea NOT NULL, PRIMARY KEY(tenant,command_key)
+);
+CREATE TABLE IF NOT EXISTS kp_command_audit (
+ tenant text NOT NULL, command_key text NOT NULL, workflow text NOT NULL, object_id text NOT NULL,
+ version bigint NOT NULL, action text NOT NULL, actor text NOT NULL, purpose text NOT NULL,
+ policy_version text NOT NULL, recorded_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(tenant,command_key), UNIQUE(tenant,workflow,object_id,version)
+);
+CREATE TABLE IF NOT EXISTS kp_delivery_outbox (
+ tenant text NOT NULL, event_id uuid NOT NULL, route text NOT NULL, revision uuid NOT NULL,
+ kind text NOT NULL, body bytea NOT NULL, due timestamptz NOT NULL DEFAULT now(),
+ lease text NOT NULL DEFAULT '', attempts integer NOT NULL DEFAULT 0,
+ published_at timestamptz, disposition text NOT NULL DEFAULT 'pending',
+ PRIMARY KEY (tenant,event_id), UNIQUE(tenant,route,revision,kind)
+);
+CREATE INDEX IF NOT EXISTS kp_delivery_due ON kp_delivery_outbox(tenant,due) WHERE published_at IS NULL;
+CREATE TABLE IF NOT EXISTS kp_delivery_inbox (
+ tenant text NOT NULL, event_id uuid NOT NULL, route text NOT NULL, revision uuid NOT NULL,
+ kind text NOT NULL, digest text NOT NULL, received_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(tenant,event_id), UNIQUE(tenant,route,revision,kind)
+);
+CREATE TABLE IF NOT EXISTS kp_delivery_quarantine (
+ tenant text NOT NULL, subject text NOT NULL, digest text NOT NULL, reason text NOT NULL,
+ recorded_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (tenant,subject,digest)
+);

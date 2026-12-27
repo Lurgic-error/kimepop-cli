@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "name": "stock-api",
+  "runtime": "node",
+  "database": "sqlite",
+  "nodeDatabase": "sqlite",
+  "enterprise": false,
+  "modules": [
+    {
+      "name": "product",
+      "domain": "",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "sku",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "price",
+          "type": "money",
+          "required": true,
+          "array": false,
+          "arg": "12,2"
+        },
+        {
+          "name": "stock",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": false,
+          "array": false,
+          "arg": ""
+        }
+      ],
+      "statuses": [
+        "draft",
+        "active",
+        "archived"
+      ]
+    },
+    {
+      "name": "category",
+      "domain": "",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "required": false,
+          "array": false,
+          "arg": ""
+        }
+      ],
+      "statuses": []
+    },
+    {
+      "name": "supplier",
+      "domain": "",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "email",
+          "type": "email",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "phone",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "required": false,
+          "array": false,
+          "arg": ""
+        }
+      ],
+      "statuses": []
+    }
+  ],
+  "iam": "embedded"
+}

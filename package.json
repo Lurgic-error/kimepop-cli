@@ -1,0 +1,80 @@
+{
+  "name": "kimepop",
+  "version": "3.4.5",
+  "description": "Generate Node.js APIs and use the local Kimepop project builder with Node.js and Go.",
+  "bin": {
+    "kimepop": "bin/cli.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "support:check": "node scripts/check-support.cjs",
+    "test:roadmap": "node --test --test-concurrency=2 tests/sql-report.cjs tests/relational-expansion.cjs tests/attachment-preconditions.cjs tests/deployment-qualification.cjs tests/marketplace.cjs tests/support-lines.cjs tests/developer-tasks.cjs tests/browser/admin-advanced.cjs tests/queryset.cjs tests/relational-design.mjs tests/runtime-tools.cjs tests/roadmap-services.cjs tests/qualify-services.cjs tests/admin-app.cjs tests/browser/admin-app.cjs tests/browser/query-builder.cjs tests/browser/storage-choice.cjs tests/node-cache.cjs tests/node-relational.cjs tests/workflow-deadlines.cjs tests/query-equivalence.cjs tests/report-relations.cjs tests/query-mutations.cjs tests/browser/query-scope.cjs tests/failover-qualification.cjs tests/support-history.cjs",
+    "test:integration": "node --test tests/integration/*.test.js",
+    "test:gui": "node scripts/verify-gui.cjs",
+    "test:gui:live": "scripts/verify-gui-live.sh",
+    "test:watch": "node --test --watch tests/*.test.js",
+    "gui": "node gui/dev.js",
+    "prepack": "node scripts/check-package.cjs"
+  },
+  "keywords": [
+    "scaffold",
+    "generator",
+    "express",
+    "mongoose",
+    "clean-architecture",
+    "ddd",
+    "openapi",
+    "cli"
+  ],
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "aws4": "1.13.2",
+    "commander": "^14.0.2",
+    "dotenv": "^16.6.1",
+    "ejs": "^3.1.10",
+    "fflate": "^0.8.4",
+    "fs-extra": "^11.3.3",
+    "mongodb": "^7.10.1",
+    "mysql2": "^3.27.0",
+    "pg": "^8.23.1",
+    "swagger-jsdoc": "6.3.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "files": [
+    "bin",
+    "commands",
+    "generators",
+    "templates",
+    "utils",
+    "gui/*.js",
+    "gui/web",
+    "docs/*.md",
+    "docs/designs/*.json",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "examples",
+    "deploy/README.md",
+    "docs/SUPPORT-LINES.json",
+    "scripts/check-support.cjs",
+    "scripts/support-history.cjs"
+  ],
+  "devDependencies": {
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6",
+    "supertest": "^7.3.2"
+  },
+  "private": true,
+  "overrides": {
+    "swagger-jsdoc": {
+      "glob": "15.0.10"
+    }
+  },
+  "bundleDependencies": [
+    "swagger-jsdoc"
+  ]
+}

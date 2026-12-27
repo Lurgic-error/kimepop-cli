@@ -1,0 +1,175 @@
+package commands
+
+import (
+	"context"
+	"errors"
+	"maps"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/nats-io/nats.go"
+	js "github.com/nats-io/nats.go/jetstream"
+)
+
+// One NATS account per tenant. Broker permissions must enforce each
+// publisher subject. A message's headers alone are never credentials.
+type JetStream struct {
+	Store
+	Client js.JetStream
+	Stream string
+}
+
+func (j JetStream) Publish(ctx context.Context, subject, id string, data []byte) error {
+	e, err := decode(data)
+	from, _, target := e.endpoints()
+	if err != nil || from != Owner || id != e.ID || subject != target || j.Stream == "" || j.Client == nil || j.Tenant == "" {
+		return ErrEnvelope
+	}
+	m := nats.NewMsg(subject)
+	m.Data = data
+	m.Header.Set("Kp-Tenant", j.Tenant)
+	m.Header.Set("Kp-Owner", Owner)
+	ack, err := j.Client.PublishMsg(ctx, m, js.WithMsgID(id), js.WithExpectStream(j.Stream))
+	if err != nil {
+		return err
+	}
+	if ack == nil || ack.Stream != j.Stream || ack.Sequence == 0 {
+		return ErrEnvelope
+	}
+	return nil
+}
+
+func Incoming() []string {
+	unique := map[string]bool{}
+	for _, r := range routes {
+		if r.From == Owner {
+			unique[r.Reply] = true
+		}
+		if r.To == Owner {
+			unique[r.Subject] = true
+		}
+	}
+	return slices.Sorted(maps.Keys(unique))
+}
+
+func (j JetStream) durable(subject string) string {
+	return "kp_" + digest([]byte(j.Tenant + "/" + Owner + "/" + subject))[:32]
+}
+
+// Provision is an administrative operation. The worker needs access only
+// to the pre-created durable for its authorized subject.
+func (j JetStream) Provision(ctx context.Context, subject string) error {
+	if !slices.Contains(Incoming(), subject) || j.Client == nil || j.Stream == "" || j.Tenant == "" {
+		return ErrEnvelope
+	}
+	_, err := j.Client.CreateConsumer(ctx, j.Stream, js.ConsumerConfig{
+		Durable: j.durable(subject), FilterSubject: subject, AckPolicy: js.AckExplicitPolicy,
+		DeliverPolicy: js.DeliverAllPolicy, AckWait: time.Minute, MaxAckPending: 1, MaxDeliver: -1,
+	})
+	return err
+}
+
+// Pull processes one durable delivery. A new attempt is acknowledged only
+// after the inbox, local effect and response commit, or durable quarantine.
+func (j JetStream) Pull(ctx context.Context, subject string, review Review) error {
+	if !slices.Contains(Incoming(), subject) || j.Client == nil || j.DB == nil || j.Stream == "" || j.Tenant == "" {
+		return ErrEnvelope
+	}
+	consumer, err := j.Client.Consumer(ctx, j.Stream, j.durable(subject))
+	if err != nil {
+		return err
+	}
+	cfg := consumer.CachedInfo().Config
+	if cfg.AckPolicy != js.AckExplicitPolicy || cfg.FilterSubject != subject || cfg.MaxDeliver != -1 || cfg.MaxAckPending != 1 {
+		return ErrEnvelope
+	}
+	msg, err := consumer.Next(js.FetchContext(ctx))
+	if err != nil {
+		return err
+	}
+	meta, err := msg.Metadata()
+	if err != nil {
+		return err
+	}
+	e, parse := decode(msg.Data())
+	from, to, target := e.endpoints()
+	header := msg.Headers()
+	if parse != nil || meta.Stream != j.Stream || meta.Consumer != j.durable(subject) || msg.Subject() != subject || target != subject || to != Owner ||
+		!slices.Equal(header.Values("Kp-Tenant"), []string{j.Tenant}) || !slices.Equal(header.Values("Kp-Owner"), []string{from}) || !slices.Equal(header.Values("Nats-Msg-Id"), []string{e.ID}) {
+		err = j.quarantine(ctx, subject, msg.Data(), "binding")
+	} else {
+		err = j.Receive(ctx, subject, msg.Data(), review)
+		if err != nil && !errors.Is(err, ErrQuarantined) && meta.NumDelivered >= Attempts {
+			err = j.quarantine(ctx, subject, msg.Data(), "exhausted")
+		}
+	}
+	if err != nil && !errors.Is(err, ErrQuarantined) {
+		return errors.Join(err, msg.NakWithDelay(delay(int(meta.NumDelivered)-1)))
+	}
+	ack, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	return errors.Join(err, msg.DoubleAck(ack))
+}
+
+// Run drains the tenant outbox and one durable per selected inbound subject.
+// Provision with administrative credentials first. Use Incoming() for all.
+// Review and report must be concurrency safe. Never log raw error details.
+func (j JetStream) Run(ctx context.Context, subjects []string, review Review, report func(error)) error {
+	if j.Client == nil || j.Stream == "" || j.Tenant == "" || j.DB == nil || report == nil {
+		return ErrEnvelope
+	}
+	incoming := Incoming()
+	for i, subject := range subjects {
+		if !slices.Contains(incoming, subject) || slices.Contains(subjects[:i], subject) {
+			return ErrEnvelope
+		}
+		for _, route := range routes {
+			if route.Subject == subject && review == nil {
+				return ErrEnvelope
+			}
+		}
+	}
+	var workers sync.WaitGroup
+	loop := func(step func(context.Context) (bool, error)) {
+		failures := 0
+		for ctx.Err() == nil {
+			attempt, cancel := context.WithTimeout(ctx, 40*time.Second)
+			work, err := step(attempt)
+			cancel()
+			if ctx.Err() != nil {
+				return
+			}
+			pause := 250 * time.Millisecond
+			if err != nil {
+				report(err)
+				pause = delay(failures)
+				failures++
+			} else {
+				failures = 0
+				if work {
+					continue
+				}
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(pause):
+			}
+		}
+	}
+	workers.Go(func() { loop(func(ctx context.Context) (bool, error) { return j.Dispatch(ctx, j.Publish) }) })
+	for _, subject := range subjects {
+		workers.Go(func() {
+			loop(func(ctx context.Context) (bool, error) {
+				err := j.Pull(ctx, subject, review)
+				if errors.Is(err, nats.ErrTimeout) || errors.Is(err, context.DeadlineExceeded) {
+					return false, nil
+				}
+				return err == nil, err
+			})
+		})
+	}
+	workers.Wait()
+	return ctx.Err()
+}

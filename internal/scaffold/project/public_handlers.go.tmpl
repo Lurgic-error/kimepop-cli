@@ -1,0 +1,13 @@
+package main
+
+import (
+ "net/http"
+
+ "github.com/Lurgic-error/kimepop-cli/internal/core"
+)
+
+// Only reviewed public operations are eligible. Return an explicit public
+// projection and validate every input. Persist receipts with accepted writes.
+func publicEndpoints(repo core.Repository) map[string]http.Handler {
+ return map[string]http.Handler{}
+}

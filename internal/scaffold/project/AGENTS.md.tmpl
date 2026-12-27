@@ -1,0 +1,11 @@
+# Service engineering rules
+
+* Write a failing test for each new behavior or regression first. Record the failure, make the smallest fix and refactor while green. Include rejection, cancellation, retry, rollback and concurrent requests when relevant.
+* Keep entities, value objects and decisions in `internal/domain`. Keep use cases and the narrow interfaces they consume in `internal/application`. Inject adapters in the composition root. Keep SQL in the service’s own persistence adapter. Never query another service’s private tables.
+* Treat every policy decision as a server-side check. Deny missing identity, scope, purpose or assignment. Cover cross-tenant access and separation of duties in tests. AI output may assist a reviewer and must never independently grant access, approve, pay or penalize.
+* Threat-model new data flows. Define the data owner, trust boundary, allowed fields, audit redaction, expiry and abuse controls. Keep passwords, keys, bearer tokens and sensitive payloads out of logs and fixtures.
+* Verify OpenAPI compatibility and version integration events. Store business decisions and required audit entries in the same transaction. Persist integration notifications before commit. Design consumers and retries around stable idempotency keys. Avoid external side effects inside transaction callbacks.
+* Review policies and actions left as TODOs. Protect authored tests and hooks during regeneration. Use `kimepop-go doctor --strict`, `go test -race -count=1 ./...`, `go vet ./...` and `go mod verify` locally or on self-hosted infrastructure.
+* Before release, verify dependency and secret scans, service authentication, schema migrations, load and recovery tests, dashboards, incident ownership and rollback evidence. Record the source revision and test results. Keep approval and promotion separate from development.
+* Policies have a strict Go `bool` result. To deny access, return false. Never route undeclared actions. Check `ref` constraints in the use case, keep `display` fields public and apply policy to every `lookup` result.
+* A transaction callback may run more than once. Use `ctx.Call` to join it and run repository operations one at a time. Let the service buffer events, commit business state and audits together and notify subscribers after commit.

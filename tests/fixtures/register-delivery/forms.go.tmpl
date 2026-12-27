@@ -1,0 +1,184 @@
+// Synthetic owner callbacks and identities, real router, policy, transactions and receipts.
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	c "kimepop.local/SERVICE/internal/adapters/commands"
+	wf "kimepop.local/SERVICE/internal/application/workflow"
+	"kimepop.local/SERVICE/internal/core"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestBusinessForms(t *testing.T) {
+	socket := os.Getenv("KP_TEST_SOCKET")
+	if !strings.HasPrefix(socket, "/") {
+		t.Fatal("private socket required")
+	}
+	db, err := sql.Open("pgx", "host="+socket+" port=55437 user=water dbname=water sslmode=disable")
+	must(t, err)
+	defer db.Close()
+	must(t, c.Install(t.Context(), db))
+	_, err = db.Exec("CREATE TABLE pilot_body(workflow text,version bigint, action text, body jsonb, PRIMARY KEY(workflow,version))")
+	must(t, err)
+	store := c.Store{DB: db, Tenant: tenant}
+	auth := core.Auth{Secret: []byte(rand.Text() + rand.Text()), ActorFields: []string{"tenantId", "principalType"}}
+	roles := map[string]string{"maker": "PREP", "reviewer": "CHECK", "signer": "SIGN"}
+	tokens := map[string]string{}
+	for who := range roles {
+		tokens[who], err = auth.Tokens().Sign(core.Record{"userId": who, "tenantId": tenant, "principalType": "human"}, []string{"queue", "read", "create", "revise", "submit", "return", "assess", "record"})
+		must(t, err)
+	}
+	endpoints := map[string]core.Endpoint{}
+	for _, workflow := range []string{"OP030", "OP026"} {
+		summary := func(version int64, stage string) core.Record {
+			return core.Record{"id": object, "version": version, "stage": stage, "reference": "Pilot-" + workflow, "revisionId": revision, "contentHash": hash, "createdAt": "2026-01-01T00:00:00Z"}
+		}
+		for _, verb := range []string{"list", "read"} {
+			endpoints[workflow+"_"+verb] = func(w http.ResponseWriter, r *http.Request, actor core.Record) {
+				who := actor["userId"].(string)
+				if roles[who] == "" || actor["tenantId"] != tenant || verb == "read" && r.PathValue("matterId") != object {
+					w.WriteHeader(403)
+					return
+				}
+				w.Header().Set("Content-Type", "application/json")
+				var version int64
+				var stage, reviewer string
+				err := db.QueryRowContext(r.Context(), "SELECT version,stage,reviewer FROM kp_flow_state WHERE tenant=$1 AND workflow=$2 AND object_id=$3", tenant, workflow, object).Scan(&version, &stage, &reviewer)
+				if verb == "list" {
+					rows := []core.Record{}
+					if err == nil {
+						rows = append(rows, core.Record{"id": object, "reference": "Pilot-" + workflow, "stage": stage, "officeLabel": "Central", "ageDays": 0, "nextAction": "Review"})
+					}
+					json.NewEncoder(w).Encode(core.Record{"rows": rows})
+					return
+				}
+				if err != nil {
+					w.WriteHeader(404)
+					return
+				}
+				var data []byte
+				err = db.QueryRowContext(r.Context(), "SELECT body FROM pilot_body WHERE workflow=$1 AND action IN ('create','revise') ORDER BY version DESC LIMIT 1", workflow).Scan(&data)
+				if err != nil {
+					w.WriteHeader(500)
+					return
+				}
+				allowed := []string{"read"}
+				for _, action := range []string{"revise", "submit", "return", "assess", "record"} {
+					if !wf.Candidate(workflow, roles[who], action) || action == "record" && reviewer == "" || action == "assess" && reviewer != "" {
+						continue
+					}
+					allowed = append(allowed, action)
+				}
+				// Expose only the permitted history projection from committed rows.
+				rows, err := db.QueryContext(r.Context(), `SELECT a.command_key,a.version,a.recorded_at,a.action,
+ COALESCE(b.body->>'reasonCode',b.body->'issueCodes'->>0,a.action)
+ FROM kp_command_audit a JOIN pilot_body b USING(workflow,version)
+ WHERE a.tenant=$1 AND a.workflow=$2 AND a.object_id=$3 ORDER BY a.version`, tenant, workflow, object)
+				if err != nil {
+					w.WriteHeader(500)
+					return
+				}
+				defer rows.Close()
+				var history []core.Record
+				for rows.Next() {
+					var key, action, reason string
+					var when time.Time
+					var v int64
+					if rows.Scan(&key, &v, &when, &action, &reason) != nil {
+						w.WriteHeader(500)
+						return
+					}
+					history = append(history, core.Record{"id": key, "dimension": "test", "occurredAt": when, "recordedAt": when, "version": v, "state": action, "reasonCode": reason})
+				}
+				if rows.Err() != nil {
+					w.WriteHeader(500)
+					return
+				}
+				json.NewEncoder(w).Encode(core.Record{"record": summary(version, stage), "data": json.RawMessage(data), "history": history, "allowed": allowed})
+			}
+		}
+		for _, action := range []string{"create", "revise", "submit", "assess", "return", "record"} {
+			id := workflow + "_" + action
+			endpoints[id] = store.Bind(id, func(ctx context.Context, actor core.Record, r *http.Request, body []byte, digest string) (wf.Request, wf.Grant, c.Mutation, error) {
+				who := actor["userId"].(string)
+				expected, _ := strconv.ParseInt(strings.Trim(r.Header.Get("If-Match"), "\""), 10, 64)
+				var payload struct{ Outcome string }
+				json.Unmarshal(body, &payload)
+				req := wf.Request{Operation: id, Tenant: tenant, Subject: who, Object: object, Purpose: "pilot", Office: "central", Digest: digest, Expected: expected, Outcome: payload.Outcome}
+				role := roles[who]
+				// Deliberately grant overlapping roles to exercise separation in the service.
+				if who == "reviewer" && workflow == "OP026" && action == "record" {
+					role = "SIGN"
+				}
+				if who == "maker" && action == "assess" {
+					role = "CHECK"
+				}
+				grant := wf.Grant{Expected: expected, Outcome: req.Outcome, Tenant: tenant, Subject: who, Audience: "staff", Object: object, Purpose: req.Purpose, Office: req.Office, Workflow: workflow, Action: action, Digest: digest, PolicyVersion: "pilot", Assigned: true, Human: true, Cleared: true, Role: role, Until: time.Now().Add(time.Minute)}
+				return req, grant, func(ctx context.Context, tx c.Unit, state wf.State) (c.Effect, error) {
+					_, err := tx.Exec(ctx, "INSERT INTO pilot_body VALUES ($1,$2,$3,$4)", workflow, state.Version, action, string(body))
+					if err != nil {
+						return c.Effect{}, err
+					}
+					value := summary(state.Version, state.Stage)
+					if action == "assess" {
+						value = core.Record{"id": basis, "status": "checked", "correlation": object, "recordedAt": "2026-01-01T00:00:00Z"}
+					}
+					raw, err := json.Marshal(value)
+					return c.Effect{Response: raw}, err
+				}, nil
+			})
+		}
+	}
+	router := core.ContractRouter(nil, auth, operations(), endpoints, http.NotFoundHandler())
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/fixture/status" {
+			router.ServeHTTP(w, r)
+			return
+		}
+		// Only the initiating fixture identity may reconcile its own attempt.
+		for who, token := range tokens {
+			if r.Header.Get("Authorization") != "Bearer "+token {
+				continue
+			}
+			op, ok := wf.Lookup(r.Header.Get("Operation"))
+			if !ok {
+				break
+			}
+			var found bool
+			err := db.QueryRowContext(r.Context(), "SELECT EXISTS (SELECT 1 FROM kp_command_audit a JOIN kp_command_receipt c USING(tenant,command_key,version) WHERE a.tenant=$1 AND a.actor=$2 AND a.command_key=$3 AND a.workflow=$4 AND a.action=$5 AND a.object_id=$6)", tenant, who, r.Header.Get("Attempt"), op.Workflow, op.Action, object).Scan(&found)
+			if err == nil && found {
+				w.WriteHeader(200)
+				return
+			}
+			break
+		}
+		w.WriteHeader(403)
+	}))
+	defer server.Close()
+	info, _ := json.Marshal(core.Record{"origin": server.URL, "tokens": tokens, "object": object, "basis": basis, "projection": projection, "revision": revision})
+	cmd := exec.CommandContext(t.Context(), "node", os.Getenv("KP_TEST_HELPER"))
+	cmd.Stdin = bytes.NewReader(info)
+	cmd.Stderr = os.Stderr
+	cmd.Stdout = os.Stdout
+	must(t, cmd.Run())
+	for _, table := range []string{"pilot_body", "kp_command_audit", "kp_command_receipt"} {
+		count(t, db, table, 12)
+	}
+	count(t, db, "kp_flow_state WHERE stage='recorded'", 2)
+	count(t, db, "kp_command_audit WHERE action='record' AND actor='signer' AND workflow='OP026'", 1)
+	count(t, db, "pilot_body WHERE workflow='OP030' AND action='revise' AND body->'fields'->>'volume'='18.80' AND body->'items'->0->>'billed'='18800000.50' AND body->'attachments'->>0='"+projection+"'", 1)
+	count(t, db, "pilot_body WHERE action='return' AND body->>'explanation'='Correct the volume'", 1)
+	fmt.Println("12 committed commands, 12 receipts and audits, 2 decisions, correct data and signer")
+}

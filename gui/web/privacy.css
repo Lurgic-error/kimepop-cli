@@ -1,0 +1,484 @@
+/* The inventory wraps within its own service surface, including inside the
+   collapsed navigation layout and when the operator enlarges the text. */
+.privacy-report {
+  container: privacy / inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.privacy-report header,
+.privacy-fixtures header {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.privacy-report header button,
+.privacy-report header h2,
+.privacy-fixtures h2,
+.privacy-report button,
+.privacy-fixtures button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.privacy-report button:not(.icon),
+.privacy-fixtures button:not(.icon) {
+  height: auto;
+  line-height: 1.32;
+  min-height: 42px;
+  padding-block: 8px;
+}
+.privacy-tools,
+.privacy-bulk,
+.privacy-paging,
+.privacy-no-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  padding: 14px 20px;
+}
+.privacy-tools > input {
+  flex: 1 1 15rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.privacy-tools > input,
+.privacy-fixtures .control input {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+}
+.privacy-tools > input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.privacy-tabs {
+  flex: 1 1 17rem;
+  min-width: 0;
+}
+.privacy-context,
+.privacy-note,
+.privacy-report .empty {
+  padding: 0 20px 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.privacy-bulk {
+  background: var(--lavender);
+  color: var(--purple);
+}
+.privacy-bulk > span {
+  flex: 1 1 14rem;
+  align-self: center;
+}
+.privacy-bulk button,
+.privacy-paging button {
+  flex: 1 1 9rem;
+}
+.privacy-report table {
+  background: var(--surface);
+}
+.privacy-report th {
+  background: var(--tint);
+  color: var(--muted);
+  height: auto;
+  padding-block: 3px;
+}
+.privacy-report :is(td, th) {
+  padding-inline: 14px;
+}
+.privacy-report :is(td, th):first-child {
+  width: 60px;
+  padding-inline: 12px;
+  text-align: center;
+}
+.privacy-report .box {
+  justify-content: center;
+}
+.privacy-report th:nth-child(2) {
+  width: 45%;
+}
+.privacy-report th:nth-child(3) {
+  width: 20%;
+}
+.privacy-report th button {
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  justify-content: flex-start;
+  color: inherit;
+  font-size: 0.875rem;
+}
+.privacy-report th button:hover {
+  color: var(--purple);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.privacy-report th[aria-sort] button {
+  color: var(--ink);
+  font-weight: 650;
+}
+.privacy-report th[aria-sort="ascending"] button::after {
+  content: "↑";
+}
+.privacy-report th[aria-sort="descending"] button::after {
+  content: "↓";
+}
+.privacy-report td {
+  height: auto;
+  padding-block: 9px;
+}
+.privacy-report td small {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.privacy-report tr:has(td input:checked) td {
+  background: var(--lavender);
+}
+.privacy-report .box input:indeterminate + svg {
+  color: transparent;
+  background: var(--lavender);
+  border-color: var(--purple);
+}
+.privacy-report .box input:indeterminate + svg path {
+  color: var(--purple);
+  d: path("M5 12H19");
+}
+.privacy-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.privacy-field code {
+  min-width: 0;
+  font: 550 0.9rem/1.45 var(--mono);
+  white-space: normal;
+}
+.privacy-state,
+.privacy-type {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.privacy-state.suspected {
+  display: inline-block;
+  max-width: 100%;
+  font-weight: 600;
+  background: var(--lavender);
+  color: var(--purple);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.privacy-no-match {
+  align-items: center;
+  justify-content: space-between;
+}
+.privacy-paging span {
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.privacy-sorting {
+  display: none;
+}
+.privacy-note {
+  padding-block: 12px;
+  box-shadow: inset 0 1px var(--line);
+}
+.privacy-note summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  min-height: 32px;
+  font-weight: 600;
+  color: var(--ink);
+  list-style: none;
+}
+.privacy-note summary::-webkit-details-marker {
+  display: none;
+}
+.privacy-note[open] summary svg {
+  transform: rotate(180deg);
+}
+.privacy-note p {
+  margin-block: 6px;
+}
+.privacy-fixtures[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  container: samples / inline-size;
+}
+.privacy-fixtures > header,
+.privacy-fixtures > footer {
+  flex: none;
+}
+.privacy-fixtures > footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+.privacy-fixtures > .body {
+  min-height: 10rem;
+  overflow: auto;
+}
+.privacy-fixtures h2 {
+  flex: 1;
+}
+.privacy-fixtures .control {
+  min-width: 0;
+}
+.privacy-fixtures .control input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 12px;
+}
+.privacy-fixtures [aria-live]:empty {
+  display: none;
+}
+.privacy-fixtures [role="alert"] {
+  color: var(--error);
+}
+@container samples (max-width:25rem) {
+  .privacy-fixtures > footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .privacy-fixtures > .body {
+    overflow: visible;
+    min-height: auto;
+    flex: none;
+  }
+  .privacy-fixtures :is(header, .body, footer) {
+    padding: 12px;
+  }
+}
+@container privacy (max-width:39rem) {
+  .privacy-report header button {
+    flex: 1 0 100%;
+  }
+  .privacy-report
+    :is(header, .privacy-tools, .privacy-paging, .privacy-context, .privacy-note, .privacy-bulk) {
+    padding-inline: 12px;
+  }
+  .privacy-tools > * {
+    flex-basis: 100%;
+  }
+  .privacy-sorting {
+    display: flex;
+    padding: 0 12px 12px;
+  }
+  .privacy-sorting .picker {
+    width: 100%;
+  }
+  .privacy-report :is(table, tbody) {
+    display: block;
+  }
+  .privacy-report thead {
+    display: none;
+  }
+  .privacy-report tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    padding: 10px 12px;
+    gap: 5px 10px;
+    box-shadow: inset 0 1px var(--line);
+  }
+  .privacy-report td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    grid-column: 2;
+    box-shadow: none;
+  }
+  .privacy-report tr td:first-child {
+    width: auto;
+    grid-column: 1;
+    padding: 0;
+  }
+  .privacy-report tr:has(td input:checked) {
+    background: var(--lavender);
+  }
+  .privacy-field {
+    justify-content: space-between;
+  }
+  .privacy-paging span {
+    flex-basis: 100%;
+    text-align: center;
+    order: -1;
+  }
+}
+@container privacy (max-width:20rem) {
+  .privacy-report h2 {
+    flex-wrap: wrap;
+  }
+  .privacy-paging button {
+    flex-basis: 100%;
+  }
+}
+@media (forced-colors: active) {
+  /* Inset shadows disappear in forced colors. Keep section joins visible. */
+  .privacy-report > header,
+  .privacy-fixtures > :is(header, footer) {
+    position: relative;
+  }
+  .privacy-report > header::after,
+  .privacy-fixtures > header::after,
+  .privacy-fixtures > footer::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: CanvasText;
+    forced-color-adjust: none;
+    pointer-events: none;
+  }
+  .privacy-fixtures > footer::before {
+    inset: 0 0 auto;
+  }
+  .privacy-state.suspected {
+    border: 1px solid Highlight;
+  }
+  .privacy-report tbody tr {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+.privacy-actions,
+.privacy-input .privacy-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  gap: 12px;
+}
+.privacy-actions {
+  grid-template-columns: repeat(2, minmax(min-content, 1fr));
+}
+.privacy-report .privacy-actions button,
+.privacy-input > footer button:not(.icon) {
+  line-height: 1.375rem;
+}
+@container privacy (max-width: 46rem) {
+  .privacy-report .privacy-actions {
+    flex: 1 0 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container privacy (max-width: 28rem) {
+  .privacy-report .privacy-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+dialog.privacy-input {
+  width: min(39rem, 100%);
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  border-radius: 0;
+  margin: 0 0 0 auto;
+}
+.privacy-input > .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.privacy-input [role="alert"] {
+  font-size: .9rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.privacy-input .body > *,
+.privacy-input .privacy-row .control {
+  flex-shrink: 0;
+  min-width: 0;
+}
+.privacy-input .privacy-row .control :is(input, button) {
+  flex-grow: 1;
+}
+.privacy-input .privacy-scope,
+.privacy-input .privacy-attached {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.privacy-input .privacy-scope:empty,
+.privacy-input .privacy-attached:empty {
+  display: none;
+}
+.privacy-input .privacy-attached {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.privacy-input .privacy-attached div {
+  min-width: 0;
+  flex: 1 1 15rem;
+}
+.privacy-input .privacy-attached bdi {
+  font-weight: 600;
+}
+.privacy-input .privacy-note {
+  padding: 0;
+  box-shadow: none;
+}
+.privacy-input .privacy-note summary {
+  gap: 10px;
+}
+.privacy-input fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.privacy-input legend {
+  padding: 0;
+  font-weight: 600;
+}
+.privacy-input fieldset .box {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.privacy-input :is(input, button, .box) {
+  scroll-margin-block: 10px;
+}
+.privacy-input .box {
+  line-height: 1.4;
+}
+.privacy-input .options button {
+  overflow-wrap: anywhere;
+}
+.privacy-input .options .choice {
+  white-space: normal;
+}
+.privacy-input [role="status"] {
+  color: var(--ink);
+}
+@container samples (max-width: 32rem) {
+  .privacy-input .privacy-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+  .privacy-input .privacy-attached > button {
+    width: 100%;
+  }
+}
+@media (max-height: 34rem) {
+  .privacy-input > .body {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+}

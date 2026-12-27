@@ -1,0 +1,287 @@
+.kp {
+  container-type: inline-size;
+  --ink: #163644;
+  --muted: #44616c;
+  --line: #d2e0e3;
+  --accent: #115d58;
+  --paper: #fff;
+  --ground: #f5f8fa;
+  --soft: #e2f3f0;
+  color: var(--ink);
+  background: var(--ground);
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+  min-height: 100dvh;
+  padding: clamp(12px, 3vw, 48px);
+  overflow-wrap: anywhere;
+  color-scheme: light;
+}
+.kp * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.kp h1,
+.kp h2,
+.kp p,
+.kp dl,
+.kp dd {
+  margin: 0;
+}
+.kp h1 {
+  font-size: 1.7em;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.kp h2 {
+  font-size: 1.15em;
+  letter-spacing: -0.015em;
+}
+.kp :is(button, input, a) {
+  font: inherit;
+  color: inherit;
+}
+.kp :is(a, button) {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.kp :is(a, button, input):focus-visible,
+.kp [tabindex]:focus-visible {
+  outline: 3px solid #317abb;
+  outline-offset: 2px;
+}
+.kp :is(button, input) {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #859fa6;
+  border-radius: 0.55rem;
+  background: var(--paper);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.kp input,
+.kp label {
+  display: block;
+  width: 100%;
+}
+.kp label {
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.kp input {
+  margin-top: 0.3rem;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.kp button:hover,
+.kp .menu a:hover,
+.kp tbody tr:hover {
+  background: var(--soft);
+}
+.kp .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.kp .language {
+  flex: 0 1 16rem;
+  --card: var(--paper);
+  --bg: var(--soft);
+}
+.kp .language > label { padding: 0; font: inherit; }
+.kp .language select:focus-visible {
+  outline: 3px solid #317abb;
+  outline-offset: 2px;
+}
+.kp .layout {
+  display: grid;
+  grid-template-columns: minmax(14rem, 24%) 1fr;
+  gap: clamp(12px, 2vw, 32px);
+  align-items: start;
+  margin-top: 1.6rem;
+}
+.kp .panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+}
+.kp .pad,
+.kp .detail > div {
+  padding: 1rem 1.2rem;
+}
+.kp .panel > * + *,
+.kp .menu a + a,
+.kp .detail > div + div,
+.kp tr + tr > * {
+  border-top: 1px solid var(--line);
+}
+.kp :is(small, dt, .meta, .menu span) {
+  color: var(--muted);
+  font-weight: 450;
+  font-size: 0.875em;
+}
+.kp .menu {
+  border-radius: 0 0 0.9rem 0.9rem;
+  max-height: 60dvh;
+  overflow: auto;
+  scroll-padding: 4px;
+}
+.kp .menu a {
+  padding: 0.75rem 1.2rem;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.kp .menu a:focus-visible {
+  outline-offset: -4px;
+}
+.kp .menu span {
+  display: block;
+}
+.kp .menu a[aria-current] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.kp table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+  table-layout: fixed;
+}
+.kp th,
+.kp td {
+  padding: 0.8rem 1.2rem;
+  vertical-align: middle;
+}
+.kp th {
+  font-size: 0.9em;
+  color: var(--muted);
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+}
+.kp .plain {
+  border: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+}
+.kp .stage {
+  background: var(--soft);
+  color: var(--accent);
+  padding: 0.15em 0.55em;
+  border-radius: 0.5rem;
+  display: inline-block;
+}
+.kp .detail > div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.5rem;
+}
+.kp .skip {
+  position: absolute;
+  left: -100vw;
+}
+.kp .skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--paper);
+  padding: 0.5rem;
+}
+.kp .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 0.75rem;
+}
+.kp .pair button {
+  width: 100%;
+}
+.kp .pair > :only-child {
+  grid-column: 1/-1;
+}
+@media (max-width: 65rem) {
+  .kp .layout {
+    grid-template-columns: 1fr;
+  }
+  .kp .menu {
+    max-height: 13rem;
+  }
+}
+@media (max-width: 46rem) {
+  .kp .secondary {
+    display: none;
+  }
+  .kp .bar {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .kp .pair,
+  .kp .detail > div {
+    grid-template-columns: 1fr;
+  }
+  .kp .pad,
+  .kp .detail > div,
+  .kp td,
+  .kp th,
+  .kp .menu a {
+    padding: 0.8rem;
+  }
+}
+@media (max-width: 25rem) {
+  .kp h1 {
+    font-size: 1.25em;
+  }
+}
+
+.kp .short {
+  display: none;
+}
+@container (max-width:23rem) {
+  .kp th:not(:first-child) {
+    display: none;
+  }
+  .kp .short {
+    display: inline;
+  }
+  .kp table,
+  .kp thead,
+  .kp tbody,
+  .kp tr,
+  .kp th,
+  .kp td {
+    display: block;
+  }
+  .kp .stage {
+    background: none;
+    color: var(--ink);
+    padding: 0;
+  }
+  .kp td + td {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .kp th,
+  .kp td {
+    padding-inline: 0.55rem;
+  }
+  .kp .meta.short {
+    display: block;
+  }
+  .kp .pad,
+  .kp label,
+  .kp button,
+  .kp input,
+  .kp .menu a,
+  .kp .detail > div {
+    padding-inline: 0.55rem;
+  }
+  .kp .pad label {
+    padding-inline: 0;
+  }
+  .kp h2 {
+    font-size: 1em;
+  }
+}

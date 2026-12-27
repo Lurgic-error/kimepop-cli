@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "rates",
+  "runtime": "go",
+  "database": "sqlite",
+  "nodeDatabase": "mongodb",
+  "enterprise": false,
+  "modules": [
+    {
+      "name": "invoice",
+      "domain": "",
+      "fields": [
+        {
+          "name": "amount",
+          "type": "decimal",
+          "required": true,
+          "array": false,
+          "arg": "12,2"
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "workers",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "total",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "share",
+          "type": "decimal",
+          "required": false,
+          "array": false,
+          "arg": "18,2"
+        },
+        {
+          "name": "charge",
+          "type": "decimal",
+          "required": false,
+          "array": false,
+          "arg": "18,2"
+        }
+      ],
+      "statuses": [],
+      "behavior": {
+        "computed": {
+          "share": {
+            "op": "countShare",
+            "args": [
+              "workers",
+              "total"
+            ],
+            "rounding": "exact",
+            "version": 1
+          },
+          "charge": {
+            "op": "tierCharge",
+            "args": [
+              "amount",
+              "currency",
+              "unit"
+            ],
+            "rate": {
+              "currency": "USD",
+              "unit": "item",
+              "effective": "2025-01-01",
+              "bands": [
+                {
+                  "from": "0",
+                  "bps": 750
+                },
+                {
+                  "from": "20",
+                  "bps": 500
+                }
+              ]
+            },
+            "rounding": "halfUp",
+            "version": 1
+          }
+        }
+      }
+    }
+  ]
+}

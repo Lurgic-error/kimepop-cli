@@ -1,0 +1,10 @@
+syntax = "proto3";
+package records.v1;
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+option go_package = "github.com/Lurgic-error/kimepop-cli/protocols/records/v1;records";
+// Requests contain only string fields module and id.
+service Records {
+ rpc Read(google.protobuf.Struct) returns (google.protobuf.StringValue);
+ rpc Watch(google.protobuf.Struct) returns (stream google.protobuf.StringValue);
+}

@@ -1,0 +1,17 @@
+package integrations
+
+import (
+ "context"
+ "testing"
+ "{{module}}/internal/integration"
+)
+
+func TestIntegrationBindings(t *testing.T) {
+ cfg,err:=integration.ParseContracts(raw)
+ if err!=nil || len(cfg.Integrations)==0 || cfg.Service!="{{service}}" {t.Fatal("invalid service contracts",err)}
+ for _,link:=range cfg.Integrations{
+  if link.Source!=cfg.Service && link.Target!=cfg.Service {t.Fatal("foreign integration")}
+  // Empty idempotency keys must fail before any outbound request.
+  if _,err:=send(context.Background(),link.ID,"",nil);err==nil{t.Fatal("missing delivery ID accepted")}
+ }
+}

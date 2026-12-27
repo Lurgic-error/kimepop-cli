@@ -1,0 +1,47 @@
+{
+  "name": "ticket",
+  "statuses": [
+    "draft",
+    "approved",
+    "cancelled"
+  ],
+  "fields": {
+    "name": "string!",
+    "number": {
+      "type": "sequence",
+      "numbering": {
+        "format": "A-{number}",
+        "gapless": true,
+        "reserveUntil": "approved",
+        "voidOn": "cancelled"
+      }
+    },
+    "accessCode": "secret",
+    "privateNote": "encrypted",
+    "attachmentRef": "document",
+    "description": "richText",
+    "quantity": {
+      "type": "quantity",
+      "precision": 15,
+      "scale": 3,
+      "units": [
+        "kg",
+        "g"
+      ]
+    },
+    "price": {
+      "type": "money",
+      "precision": 18,
+      "scale": 2,
+      "currencies": [
+        "TZS",
+        "USD"
+      ]
+    }
+  },
+  "files": true,
+  "validateCreate": true,
+  "exportFields": [
+    "name"
+  ]
+}

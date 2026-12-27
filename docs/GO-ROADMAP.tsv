@@ -1,0 +1,1422 @@
+id	milestone	category	behavior	status	evidence
+01.01	0.5.0	Advanced data types	decimal — Exact decimal arithmetic	verified	TestExactDecimal TestExactArithmetic TestDecimalOrdering
+01.02	0.5.0	Advanced data types	money — Monetary amount and currency	verified	TestFinancialValueTypes
+01.03	0.5.0	Advanced data types	percentage — Percentages and rates	verified	TestFinancialValueTypes
+01.04	0.5.0	Advanced data types	quantity — Values with measurement units	verified	TestFinancialValueTypes
+01.05	0.5.0	Advanced data types	currency — Currency codes	verified	TestAdvancedValueTypes
+01.06	0.5.0	Advanced data types	bigInteger — Large whole numbers	verified	TestAdvancedValueTypes
+01.07	0.5.0	Advanced data types	uuid — Standard UUID identifiers	verified	TestAdvancedValueTypes
+01.08	0.5.0	Advanced data types	ulid — Time-sortable identifiers	verified	TestAdvancedValueTypes
+01.09	0.5.0	Advanced data types	dateOnly — Calendar dates without time	verified	TestAdvancedValueTypes
+01.10	0.5.0	Advanced data types	timeOnly — Time without a date	verified	TestAdvancedValueTypes
+01.11	0.5.0	Advanced data types	timestamp — Precise timestamps	verified	TestAdvancedValueTypes
+01.12	0.5.0	Advanced data types	duration — Time intervals	verified	TestAdvancedValueTypes
+01.13	0.5.0	Advanced data types	dateRange — Start and end dates	verified	TestAdvancedValueTypes
+01.14	0.5.0	Advanced data types	phone — International telephone numbers	verified	TestAdvancedValueTypes
+01.15	0.5.0	Advanced data types	url — Web addresses	verified	TestAdvancedValueTypes
+01.16	0.5.0	Advanced data types	country — Country codes	verified	TestAdvancedValueTypes
+01.17	0.5.0	Advanced data types	address — Structured addresses	verified	TestAdvancedValueTypes
+01.18	0.5.0	Advanced data types	coordinates — Latitude and longitude	verified	TestAdvancedValueTypes
+01.19	0.5.0	Advanced data types	geometry — Geographic boundaries and shapes	verified	TestSafeContent
+01.20	0.5.0	Advanced data types	file — Managed file references	verified	TestManagedReferences
+01.21	0.5.0	Advanced data types	image — Managed image references	verified	TestManagedReferences
+01.22	0.5.0	Advanced data types	document — Versioned document references	verified	TestManagedReferences TestTenantNumberAndHistory
+01.23	0.5.0	Advanced data types	secret — Protected secret values	verified	TestProtectedFields
+01.24	0.5.0	Advanced data types	encrypted — Encrypted application data	verified	TestProtectedFields TestEncryptedRepository
+01.25	0.5.0	Advanced data types	richText — Sanitized formatted content	verified	TestSafeContent
+01.26	0.5.0	Advanced data types	localizedText — Multilingual content	verified	TestAdvancedValueTypes
+01.27	0.5.0	Advanced data types	object — Schema-validated embedded objects	verified	TestFinancialValueTypes
+01.28	0.5.0	Advanced data types	computed — Derived values	verified	TestCalculatedReferences TestComputedDatesAndVirtualValues
+01.29	0.5.0	Advanced data types	sequence — Automatically generated sequential values	verified	TestAtomicNumbers
+01.30	0.5.0	Advanced data types	polymorphicRef — References to approved alternative entity types	verified	TestManagedReferences
+02.01	0.5.0	Advanced field validation	Conditional required fields.	verified	TestConditionalValidation TestFinancialValueTypes
+02.02	0.5.0	Advanced field validation	Conditional field visibility.	verified	TestConditionalValidation TestFinancialValueTypes
+02.03	0.5.0	Advanced field validation	Conditional field mutability.	verified	TestConditionalValidation TestFinancialValueTypes
+02.04	0.5.0	Advanced field validation	Cross-field validation.	verified	TestConditionalValidation TestFinancialValueTypes
+02.05	0.5.0	Advanced field validation	Cross-record validation.	verified	TestValidationOnlyAndActiveRanges
+02.06	0.5.0	Advanced field validation	Composite uniqueness.	verified	TestScopedActiveUniqueness
+02.07	0.5.0	Advanced field validation	Scoped uniqueness.	verified	TestScopedActiveUniqueness
+02.08	0.5.0	Advanced field validation	Unique values among active records.	verified	TestScopedActiveUniqueness
+02.09	0.5.0	Advanced field validation	Array minimum and maximum lengths.	verified	TestConditionalValidation TestFinancialValueTypes
+02.10	0.5.0	Advanced field validation	Unique array elements.	verified	TestConditionalValidation TestFinancialValueTypes
+02.11	0.5.0	Advanced field validation	Nested object validation.	verified	TestConditionalValidation TestFinancialValueTypes
+02.12	0.5.0	Advanced field validation	Mutually exclusive fields.	verified	TestFieldCombinations
+02.13	0.5.0	Advanced field validation	At-least-one-field requirements.	verified	TestFieldCombinations
+02.14	0.5.0	Advanced field validation	Exactly-one-field requirements.	verified	TestFieldCombinations
+02.15	0.5.0	Advanced field validation	Date ordering validation.	verified	TestConditionalValidation TestFinancialValueTypes
+02.16	0.5.0	Advanced field validation	Non-overlapping date ranges.	verified	TestValidationOnlyAndActiveRanges
+02.17	0.5.0	Advanced field validation	Decimal precision and scale enforcement.	verified	TestExactBoundsAndUnknownOptions TestExactDecimal
+02.18	0.5.0	Advanced field validation	Configurable rounding rules.	verified	TestExactArithmetic
+02.19	0.5.0	Advanced field validation	Measurement unit validation.	verified	TestFinancialValueTypes
+02.20	0.5.0	Advanced field validation	Country-specific validation extensions.	verified	TestReusableValidation
+02.21	0.5.0	Advanced field validation	Configurable validation messages.	verified	TestReusableValidation
+02.22	0.5.0	Advanced field validation	Multilingual validation messages.	verified	TestReusableValidation
+02.23	0.5.0	Advanced field validation	Machine-readable validation codes.	verified	TestReusableValidation
+02.24	0.5.0	Advanced field validation	Reusable validation rule libraries.	verified	TestReusableValidation
+02.25	0.5.0	Advanced field validation	Validation-only requests.	verified	TestValidationOnlyAndActiveRanges
+02.26	0.5.0	Advanced field validation	Database-backed constraint enforcement.	verified	TestScopedActiveUniqueness
+02.27	0.5.0	Advanced field validation	Concurrent validation conflict handling.	verified	TestConcurrentPostgresWrites TestAtomicNumbers
+03.01	0.5.0	Computed fields and formulas	Virtual computed fields.	verified	TestComputedDatesAndVirtualValues
+03.02	0.5.0	Computed fields and formulas	Persisted computed fields.	verified	TestCalculatedReferences
+03.03	0.5.0	Computed fields and formulas	Read-only derived values.	verified	TestCalculatedReferences
+03.04	0.5.0	Computed fields and formulas	Arithmetic expressions.	verified	TestExactArithmetic TestFormulaFailures
+03.05	0.5.0	Computed fields and formulas	Date calculations.	verified	TestComputedDatesAndVirtualValues
+03.06	0.5.0	Computed fields and formulas	Conditional expressions.	verified	TestComputedDatesAndVirtualValues
+03.07	0.5.0	Computed fields and formulas	Aggregate calculations.	verified	TestComputedDatesAndVirtualValues
+03.08	0.5.0	Computed fields and formulas	Cross-field dependencies.	verified	TestCalculatedReferences
+03.09	0.5.0	Computed fields and formulas	Controlled related-record calculations.	verified	TestSnapshotFormula
+03.10	0.5.0	Computed fields and formulas	Automatic recalculation.	verified	TestCalculatedReferences
+03.11	0.5.0	Computed fields and formulas	Dependency graph validation.	verified	TestCalculatedReferences
+03.12	0.5.0	Computed fields and formulas	Circular dependency detection.	verified	TestCalculatedReferences
+03.13	0.5.0	Computed fields and formulas	Formula versioning.	verified	TestCalculatedReferences
+03.14	0.5.0	Computed fields and formulas	Formula testing.	verified	TestExactArithmetic TestFormulaFailures
+03.15	0.5.0	Computed fields and formulas	Historical calculation preservation.	verified	TestTenantNumberAndHistory
+03.16	0.5.0	Computed fields and formulas	Deterministic calculation execution.	verified	TestExactArithmetic TestFormulaFailures
+03.17	0.5.0	Computed fields and formulas	Calculation explanation and audit history.	verified	TestSnapshotFormula
+04.01	0.5.0	Automatic numbering and reference generation	Sequential reference numbers.	verified	TestAtomicNumbers
+04.02	0.5.0	Automatic numbering and reference generation	Configurable number formats.	verified	TestCalculatedReferences
+04.03	0.5.0	Automatic numbering and reference generation	Prefixes and suffixes.	verified	TestNumberingCalendar
+04.04	0.5.0	Automatic numbering and reference generation	Year-based sequences.	verified	TestNumberingCalendar
+04.05	0.5.0	Automatic numbering and reference generation	Financial-year sequences.	verified	TestNumberingCalendar
+04.06	0.5.0	Automatic numbering and reference generation	Monthly sequences.	verified	TestNumberingCalendar
+04.07	0.5.0	Automatic numbering and reference generation	Department-based sequences.	verified	TestCalculatedReferences
+04.08	0.5.0	Automatic numbering and reference generation	Branch-based sequences.	verified	TestNumberingCalendar
+04.09	0.5.0	Automatic numbering and reference generation	Tenant-based sequences.	verified	TestTenantNumberAndHistory
+04.10	0.5.0	Automatic numbering and reference generation	Configurable starting numbers.	verified	TestCalculatedReferences
+04.11	0.5.0	Automatic numbering and reference generation	Zero padding.	verified	TestCalculatedReferences
+04.12	0.5.0	Automatic numbering and reference generation	Concurrent number allocation.	verified	TestAtomicNumbers
+04.13	0.5.0	Automatic numbering and reference generation	Duplicate prevention.	verified	TestAtomicNumbers
+04.14	0.5.0	Automatic numbering and reference generation	Number reservation.	verified	TestNumberLifecycle TestAtomicNumbers
+04.15	0.5.0	Automatic numbering and reference generation	Number cancellation and voiding.	verified	TestNumberLifecycle TestAtomicNumbers
+04.16	0.5.0	Automatic numbering and reference generation	Auditable number registers.	verified	TestAtomicNumbers
+04.17	0.5.0	Automatic numbering and reference generation	Explicit gapless numbering where the business requires it.	verified	TestNumberLifecycle TestAtomicNumbers
+05.01	0.6.0	Advanced relationships	Explicit one-to-one relationships.	verified	TestJunctionAndOneToOne
+05.02	0.6.0	Advanced relationships	One-to-many relationships.	verified	TestAuthorizedHierarchy
+05.03	0.6.0	Advanced relationships	Many-to-many relationships.	verified	TestJunctionAndOneToOne
+05.04	0.6.0	Advanced relationships	Generated junction entities.	verified	TestJunctionAndOneToOne
+05.05	0.6.0	Advanced relationships	Self-referencing relationships.	verified	TestAuthorizedHierarchy
+05.06	0.6.0	Advanced relationships	Hierarchical trees.	verified	TestAuthorizedHierarchy
+05.07	0.6.0	Advanced relationships	Recursive relationships.	verified	TestAuthorizedHierarchy
+05.08	0.6.0	Advanced relationships	Polymorphic relationships.	verified	TestManagedReferences
+05.09	0.6.0	Advanced relationships	Reverse relationship queries.	verified	TestRelatedRecords
+05.10	0.6.0	Advanced relationships	Relationship counts.	verified	TestRelatedRecords
+05.11	0.6.0	Advanced relationships	Configurable relationship expansion.	verified	TestRelatedRecords
+05.12	0.6.0	Advanced relationships	Relationship depth limits.	verified	TestAuthorizedHierarchy
+05.13	0.6.0	Advanced relationships	Effective-dated relationships.	verified	TestRelatedRecords
+05.14	0.6.0	Advanced relationships	Historical relationship tracking.	verified	TestRelatedRecords
+05.15	0.6.0	Advanced relationships	Relationship-specific permissions.	verified	TestSnapshotFormula TestAuthorizedHierarchy
+05.16	0.6.0	Advanced relationships	Configurable unlinking policies.	verified	TestAuthorizedHierarchy TestJunctionAndOneToOne TestDependentActions TestRelatedRecords
+05.17	0.6.0	Advanced relationships	Explicit cascade policies.	verified	TestDependentActions TestRelatedRecords
+05.18	0.6.0	Advanced relationships	Orphan detection.	verified	TestRepairOrphan TestDatabaseOperations
+05.19	0.6.0	Advanced relationships	Circular relationship detection.	verified	TestAuthorizedHierarchy
+05.20	0.6.0	Advanced relationships	Relationship integrity repair commands.	verified	TestRepairOrphan TestDatabaseOperations
+05.21	0.6.0	Advanced relationships	Authorization-aware batch loading.	verified	TestLookupBatch TestEmptyReferenceBatch TestRelatedRecords
+05.22	0.6.0	Advanced relationships	External references through service contracts.	verified	TestWorkspaceProcess TestServiceReference
+06.01	0.7.0	Advanced querying and filtering	Cursor-based pagination.	verified	TestAdvancedSearch
+06.02	0.7.0	Advanced querying and filtering	Keyset pagination.	verified	TestAdvancedSearch
+06.03	0.7.0	Advanced querying and filtering	Stable sorting with deterministic tie-breakers.	verified	TestAdvancedSearch
+06.04	0.7.0	Advanced querying and filtering	Date range filtering.	verified	TestAdvancedSearch
+06.05	0.7.0	Advanced querying and filtering	Numeric range filtering.	verified	TestAdvancedSearch
+06.06	0.7.0	Advanced querying and filtering	Inclusive and exclusive comparisons.	verified	TestAdvancedSearch
+06.07	0.7.0	Advanced querying and filtering	`in` and `notIn`.	verified	TestAdvancedSearch
+06.08	0.7.0	Advanced querying and filtering	Null and non-null filtering.	verified	TestAdvancedSearch
+06.09	0.7.0	Advanced querying and filtering	Contains and ends-with filtering.	verified	TestAdvancedSearch
+06.10	0.7.0	Advanced querying and filtering	Multiple-value filtering.	verified	TestAdvancedSearch
+06.11	0.7.0	Advanced querying and filtering	Logical `AND`, `OR` and `NOT`.	verified	TestAdvancedSearch
+06.12	0.7.0	Advanced querying and filtering	Nested filter groups.	verified	TestAdvancedSearch
+06.13	0.7.0	Advanced querying and filtering	Relationship filtering.	verified	TestAdvancedSearch
+06.14	0.7.0	Advanced querying and filtering	Array membership filtering.	verified	TestAdvancedSearch
+06.15	0.7.0	Advanced querying and filtering	Full-text search.	verified	TestAdvancedSearch
+06.16	0.7.0	Advanced querying and filtering	Ranked search results.	verified	TestAdvancedSearch
+06.17	0.7.0	Advanced querying and filtering	Fuzzy search.	verified	TestAdvancedSearch
+06.18	0.7.0	Advanced querying and filtering	Geographic filtering.	verified	TestAdvancedSearch
+06.19	0.7.0	Advanced querying and filtering	Selected response fields.	verified	TestAdvancedSearch
+06.20	0.7.0	Advanced querying and filtering	Controlled relationship inclusion.	verified	TestRelatedRecords
+06.21	0.7.0	Advanced querying and filtering	Saved searches.	verified	TestAdvancedSearch
+06.22	0.7.0	Advanced querying and filtering	Saved filters.	verified	TestAdvancedSearch
+06.23	0.7.0	Advanced querying and filtering	Faceted search.	verified	TestAdvancedSearch
+06.24	0.7.0	Advanced querying and filtering	Query complexity limits.	verified	TestAdvancedSearch
+06.25	0.7.0	Advanced querying and filtering	Query execution timeouts.	verified	TestQueryScope
+06.26	0.7.0	Advanced querying and filtering	Exportable query definitions.	verified	TestAdvancedSearch
+06.27	0.7.0	Advanced querying and filtering	Authorization predicates applied at database level where supported.	verified	TestQueryScope
+07.01	0.7.0	Aggregations and analytical queries	Count.	verified	TestSummaryQueries
+07.02	0.7.0	Aggregations and analytical queries	Sum.	verified	TestSummaryQueries
+07.03	0.7.0	Aggregations and analytical queries	Average.	verified	TestSummaryQueries
+07.04	0.7.0	Aggregations and analytical queries	Minimum and maximum.	verified	TestSummaryQueries
+07.05	0.7.0	Aggregations and analytical queries	Distinct values.	verified	TestSummaryQueries
+07.06	0.7.0	Aggregations and analytical queries	Distinct counts.	verified	TestSummaryQueries
+07.07	0.7.0	Aggregations and analytical queries	Grouping.	verified	TestSummaryQueries
+07.08	0.7.0	Aggregations and analytical queries	Multiple grouping dimensions.	verified	TestSummaryQueries
+07.09	0.7.0	Aggregations and analytical queries	Conditional aggregations.	verified	TestSummaryQueries
+07.10	0.7.0	Aggregations and analytical queries	Date bucketing.	verified	TestSummaryQueries
+07.11	0.7.0	Aggregations and analytical queries	Monthly and quarterly summaries.	verified	TestSummaryQueries
+07.12	0.7.0	Aggregations and analytical queries	Financial-year summaries.	verified	TestSummaryQueries
+07.13	0.7.0	Aggregations and analytical queries	Running totals.	verified	TestSummaryQueries
+07.14	0.7.0	Aggregations and analytical queries	Period comparisons.	verified	TestSummaryQueries TestSuppressedSummary
+07.15	0.7.0	Aggregations and analytical queries	Percentage changes.	verified	TestSummaryQueries TestSuppressedSummary
+07.16	0.7.0	Aggregations and analytical queries	Pivot-style aggregations.	verified	TestSummaryQueries TestSuppressedSummary
+07.17	0.7.0	Aggregations and analytical queries	Generated summary endpoints.	verified	TestSummaryQueries
+07.18	0.7.0	Aggregations and analytical queries	Materialized reporting views.	verified	TestDatabaseOperations
+07.19	0.7.0	Aggregations and analytical queries	Incremental summary updates.	verified	TestIncrementalCounts
+07.20	0.7.0	Aggregations and analytical queries	Authorization-aware aggregation.	verified	TestSummaryQueries
+07.21	0.7.0	Aggregations and analytical queries	Controls against disclosure through small groups.	verified	TestSummaryQueries TestSuppressedSummary
+08.01	1.1.0	Declarative workflow engine	Multi-stage workflows.	verified	TestWorkflowMatrix TestBusinessActions
+08.02	1.1.0	Declarative workflow engine	Sequential approvals.	verified	TestWorkflowMatrix TestBusinessActions
+08.03	1.1.0	Declarative workflow engine	Parallel approvals.	verified	TestWorkflowMatrix TestBusinessActions
+08.04	1.1.0	Declarative workflow engine	Conditional approval routes.	verified	TestWorkflowMatrix TestBusinessActions
+08.05	1.1.0	Declarative workflow engine	Exclusive and parallel gateways.	verified	TestWorkflowMatrix TestBusinessActions
+08.06	1.1.0	Declarative workflow engine	Configurable workflow stages.	verified	TestWorkflowMatrix TestBusinessActions
+08.07	1.1.0	Declarative workflow engine	Dynamic reviewer selection.	verified	TestWorkflowMatrix TestBusinessActions
+08.08	1.1.0	Declarative workflow engine	Role-based assignment.	verified	TestWorkflowMatrix TestBusinessActions
+08.09	1.1.0	Declarative workflow engine	Department-based assignment.	verified	TestWorkflowMatrix TestBusinessActions
+08.10	1.1.0	Declarative workflow engine	Amount-based approval thresholds.	verified	TestWorkflowMatrix TestBusinessActions
+08.11	1.1.0	Declarative workflow engine	Approval matrices.	verified	TestWorkflowMatrix TestBusinessActions
+08.12	1.1.0	Declarative workflow engine	Multiple approval requirements.	verified	TestWorkflowMatrix TestBusinessActions
+08.13	1.1.0	Declarative workflow engine	Quorum-based decisions.	verified	TestWorkflowMatrix TestBusinessActions
+08.14	1.1.0	Declarative workflow engine	Maker-checker enforcement.	verified	TestWorkflowMatrix TestBusinessActions
+08.15	1.1.0	Declarative workflow engine	Task claiming.	verified	TestWorkflowMatrix TestBusinessActions TestWorkflowRace
+08.16	1.1.0	Declarative workflow engine	Task reassignment.	verified	TestWorkflowCorrections TestWorkflowMatrix
+08.17	1.1.0	Declarative workflow engine	Delegation.	verified	TestWorkflowMatrix TestBusinessActions TestWorkflowDelegatedSeat
+08.18	1.1.0	Declarative workflow engine	Acting appointments.	verified	TestOrganization TestWorkflowMatrix
+08.19	1.1.0	Declarative workflow engine	Temporary delegation periods.	verified	TestWorkflowMatrix TestBusinessActions
+08.20	1.1.0	Declarative workflow engine	Escalations.	verified	TestWorkflowCorrections TestWorkflowMatrix
+08.21	1.1.0	Declarative workflow engine	Reminders.	verified	TestWorkflowCorrections TestWorkflowMatrix
+08.22	1.1.0	Declarative workflow engine	Resubmissions.	verified	TestWorkflowCorrections TestWorkflowMatrix
+08.23	1.1.0	Declarative workflow engine	Returns for correction.	verified	TestWorkflowCorrections TestWorkflowMatrix
+08.24	1.1.0	Declarative workflow engine	Withdrawal.	verified	TestWorkflowCorrections TestWorkflowMatrix
+08.25	1.1.0	Declarative workflow engine	Cancellation.	verified	TestWorkflowCorrections TestWorkflowMatrix
+08.26	1.1.0	Declarative workflow engine	Workflow suspension and resumption.	verified	TestWorkflowMatrix TestBusinessActions
+08.27	1.1.0	Declarative workflow engine	Workflow comments.	verified	TestWorkflowMatrix TestBusinessActions
+08.28	1.1.0	Declarative workflow engine	Supporting documents.	verified	TestWorkflowMatrix TestBusinessActions
+08.29	1.1.0	Declarative workflow engine	Decision reasons.	verified	TestWorkflowMatrix TestBusinessActions
+08.30	1.1.0	Declarative workflow engine	Workflow history.	verified	TestWorkflowMatrix TestBusinessActions
+08.31	1.1.0	Declarative workflow engine	Workflow versioning.	verified	TestWorkflowCorrections TestWorkflowMatrix
+08.32	1.1.0	Declarative workflow engine	In-flight workflow migration.	verified	TestWorkflowCorrections TestWorkflowMatrix
+08.33	1.1.0	Declarative workflow engine	Workflow simulation.	verified	TestProcessDesign TestWorkflowMatrix
+08.34	1.1.0	Declarative workflow engine	Workflow testing.	verified	TestWorkflowMatrix TestBusinessActions TestWorkflowCorrections TestWorkflowRace
+08.35	1.1.0	Declarative workflow engine	BPMN import and export for supported constructs.	verified	TestProcessDesign
+08.36	1.1.0	Declarative workflow engine	Optional visual workflow designer.	verified	TestProcessDesign
+09.01	1.1.0	Task and work management	Personal task inbox.	verified	TestWorkQueue
+09.02	1.1.0	Task and work management	Departmental task queues.	verified	TestWorkQueue
+09.03	1.1.0	Task and work management	Shared work queues.	verified	TestWorkQueue
+09.04	1.1.0	Task and work management	Assigned tasks.	verified	TestWorkQueue
+09.05	1.1.0	Task and work management	Unassigned tasks.	verified	TestWorkQueue
+09.06	1.1.0	Task and work management	Task priorities.	verified	TestWorkQueue
+09.07	1.1.0	Task and work management	Task deadlines.	verified	TestWorkQueue
+09.08	1.1.0	Task and work management	Task dependencies.	verified	TestWorkQueue
+09.09	1.1.0	Task and work management	Task checklists.	verified	TestWorkQueue
+09.10	1.1.0	Task and work management	Task completion evidence.	verified	TestWorkQueue
+09.11	1.1.0	Task and work management	Workload distribution.	verified	TestWorkQueue
+09.12	1.1.0	Task and work management	Round-robin assignment.	verified	TestWorkQueue
+09.13	1.1.0	Task and work management	Workload-aware assignment.	verified	TestWorkQueue
+09.14	1.1.0	Task and work management	Task acceptance and rejection.	verified	TestWorkQueue
+09.15	1.1.0	Task and work management	Overdue task tracking.	verified	TestWorkQueue
+09.16	1.1.0	Task and work management	Task escalation.	verified	TestWorkQueue
+09.17	1.1.0	Task and work management	Task history.	verified	TestWorkQueue
+09.18	1.1.0	Task and work management	Task comments.	verified	TestWorkQueue
+09.19	1.1.0	Task and work management	Task attachments.	verified	TestWorkQueue
+09.20	1.1.0	Task and work management	Task completion statistics.	verified	TestWorkQueue
+09.21	1.1.0	Task and work management	Out-of-office handling.	verified	TestWorkQueue
+10.01	1.1.0	Service-level agreements and business calendars	SLA definitions.	verified	TestServiceLevels TestSLAExceptions
+10.02	1.1.0	Service-level agreements and business calendars	Working days.	verified	TestWorkingCalendar TestGeneratedBusinessCalendar
+10.03	1.1.0	Service-level agreements and business calendars	Configurable working hours.	verified	TestWorkingCalendar TestGeneratedBusinessCalendar
+10.04	1.1.0	Service-level agreements and business calendars	Public holiday calendars.	verified	TestWorkingCalendar TestGeneratedBusinessCalendar
+10.05	1.1.0	Service-level agreements and business calendars	Regional calendars.	verified	TestWorkingCalendar TestGeneratedBusinessCalendar
+10.06	1.1.0	Service-level agreements and business calendars	Business-day calculations.	verified	TestWorkingCalendar TestGeneratedBusinessCalendar
+10.07	1.1.0	Service-level agreements and business calendars	Deadline calculations.	verified	TestWorkingCalendar TestGeneratedBusinessCalendar
+10.08	1.1.0	Service-level agreements and business calendars	SLA pause and resume.	verified	TestServiceLevels TestSLAExceptions
+10.09	1.1.0	Service-level agreements and business calendars	Configurable grace periods.	verified	TestServiceLevels TestSLAExceptions
+10.10	1.1.0	Service-level agreements and business calendars	Escalation thresholds.	verified	TestServiceLevels TestSLAExceptions
+10.11	1.1.0	Service-level agreements and business calendars	Breach notifications.	verified	TestServiceLevels TestSLAExceptions TestServiceLevelDelivery TestDeadlineAction
+10.12	1.1.0	Service-level agreements and business calendars	SLA exceptions.	verified	TestServiceLevels TestSLAExceptions
+10.13	1.1.0	Service-level agreements and business calendars	Deadline extensions with approval.	verified	TestServiceLevels TestSLAExceptions TestNoMachineDeadlineApproval
+10.14	1.1.0	Service-level agreements and business calendars	SLA compliance reporting.	verified	TestServiceLevels TestSLAExceptions
+10.15	1.1.0	Service-level agreements and business calendars	Historical calendar versions.	verified	TestCalendarHistory
+10.16	1.1.0	Service-level agreements and business calendars	Time-zone-aware deadlines.	verified	TestWorkingCalendar TestGeneratedBusinessCalendar
+11.01	1.1.0	Business rules engine	Declarative conditions.	verified	TestRuleDecisions
+11.02	1.1.0	Business rules engine	Decision tables.	verified	TestRuleDecisions
+11.03	1.1.0	Business rules engine	Eligibility rules.	verified	TestRuleDecisions
+11.04	1.1.0	Business rules engine	Threshold rules.	verified	TestRuleDecisions
+11.05	1.1.0	Business rules engine	Conditional classifications.	verified	TestRuleDecisions
+11.06	1.1.0	Business rules engine	Configurable scoring.	verified	TestRuleDecisions
+11.07	1.1.0	Business rules engine	Rule priorities.	verified	TestRuleDecisions
+11.08	1.1.0	Business rules engine	Rule dependencies.	verified	TestRuleDecisions
+11.09	1.1.0	Business rules engine	Effective dates.	verified	TestRuleReplay TestEffectiveHistory
+11.10	1.1.0	Business rules engine	Rule versioning.	verified	TestRuleReplay TestEffectiveHistory
+11.11	1.1.0	Business rules engine	Rule approval.	verified	TestRuleReplay TestEffectiveHistory
+11.12	1.1.0	Business rules engine	Rule simulation.	verified	TestRuleDecisions
+11.13	1.1.0	Business rules engine	Rule conflict detection.	verified	TestRuleDecisions
+11.14	1.1.0	Business rules engine	Rule execution explanations.	verified	TestRuleDecisions
+11.15	1.1.0	Business rules engine	Historical rule replay.	verified	TestRuleReplay TestEffectiveHistory
+11.16	1.1.0	Business rules engine	Reusable rule libraries.	verified	TestRuleDecisions
+11.17	1.1.0	Business rules engine	Rule test fixtures.	verified	TestRuleDecisions
+11.18	1.1.0	Business rules engine	Controlled human overrides.	verified	TestRuleReplay TestEffectiveHistory
+11.19	1.1.0	Business rules engine	Override justification.	verified	TestRuleReplay TestEffectiveHistory
+11.20	1.1.0	Business rules engine	Rule change auditing.	verified	TestRuleReplay TestEffectiveHistory
+11.21	1.1.0	Business rules engine	Optional DMN integration.	verified	TestDecisionXML
+12.01	1.1.0	Effective dating and historical records	Effective start dates.	verified	TestEffectiveHistory
+12.02	1.1.0	Effective dating and historical records	Effective end dates.	verified	TestEffectiveHistory
+12.03	1.1.0	Effective dating and historical records	Future-dated changes.	verified	TestEffectiveHistory
+12.04	1.1.0	Effective dating and historical records	Historical versions.	verified	TestEffectiveHistory
+12.05	1.1.0	Effective dating and historical records	Record comparison.	verified	TestEffectiveHistory
+12.06	1.1.0	Effective dating and historical records	Point-in-time queries.	verified	TestEffectiveHistory
+12.07	1.1.0	Effective dating and historical records	As-of-date reporting.	verified	TestEffectiveHistory
+12.08	1.1.0	Effective dating and historical records	Superseded records.	verified	TestEffectiveHistory
+12.09	1.1.0	Effective dating and historical records	Amendment workflows.	verified	TestEffectiveHistory
+12.10	1.1.0	Effective dating and historical records	Historical correction workflows.	verified	TestEffectiveHistory
+12.11	1.1.0	Effective dating and historical records	Non-overlapping validity periods.	verified	TestEffectiveHistory
+12.12	1.1.0	Effective dating and historical records	Scheduled activation and expiry.	verified	TestEffectiveHistory
+12.13	1.1.0	Effective dating and historical records	Business-time and system-time history.	verified	TestEffectiveHistory
+12.14	1.1.0	Effective dating and historical records	Version restoration through a new audited change.	verified	TestEffectiveHistory
+12.15	1.1.0	Effective dating and historical records	Configurable retention.	verified	TestEffectiveHistory
+13.01	1.1.0	Organization and organizational hierarchy	Organizations.	verified	TestOrganization
+13.02	1.1.0	Organization and organizational hierarchy	Institutions.	verified	TestOrganization
+13.03	1.1.0	Organization and organizational hierarchy	Directorates.	verified	TestOrganization
+13.04	1.1.0	Organization and organizational hierarchy	Departments.	verified	TestOrganization
+13.05	1.1.0	Organization and organizational hierarchy	Divisions.	verified	TestOrganization
+13.06	1.1.0	Organization and organizational hierarchy	Units.	verified	TestOrganization
+13.07	1.1.0	Organization and organizational hierarchy	Branches.	verified	TestOrganization
+13.08	1.1.0	Organization and organizational hierarchy	Regional offices.	verified	TestOrganization
+13.09	1.1.0	Organization and organizational hierarchy	Cost centres.	verified	TestOrganization
+13.10	1.1.0	Organization and organizational hierarchy	Positions.	verified	TestOrganization
+13.11	1.1.0	Organization and organizational hierarchy	Employees.	verified	TestOrganization
+13.12	1.1.0	Organization and organizational hierarchy	Reporting lines.	verified	TestOrganization
+13.13	1.1.0	Organization and organizational hierarchy	Supervisor relationships.	verified	TestOrganization
+13.14	1.1.0	Organization and organizational hierarchy	Position assignments.	verified	TestOrganization
+13.15	1.1.0	Organization and organizational hierarchy	Acting positions.	verified	TestOrganization
+13.16	1.1.0	Organization and organizational hierarchy	Temporary assignments.	verified	TestOrganization
+13.17	1.1.0	Organization and organizational hierarchy	Organizational restructuring.	verified	TestOrganization TestRestructuring
+13.18	1.1.0	Organization and organizational hierarchy	Historical organizational structure.	verified	TestOrganization TestRestructuring
+13.19	1.1.0	Organization and organizational hierarchy	Department-level permissions.	verified	TestOrganization TestRestructuring
+13.20	1.1.0	Organization and organizational hierarchy	Hierarchical access scopes.	verified	TestOrganization TestRestructuring
+13.21	1.1.0	Organization and organizational hierarchy	Approval authority limits.	verified	TestOrganization
+14.01	1.1.0	Master data and configurable registers	Reference data collections.	verified	TestReferenceRegister
+14.02	1.1.0	Master data and configurable registers	Lookup tables.	verified	TestReferenceRegister
+14.03	1.1.0	Master data and configurable registers	Code lists.	verified	TestReferenceRegister
+14.04	1.1.0	Master data and configurable registers	Hierarchical classifications.	verified	TestReferenceRegister
+14.05	1.1.0	Master data and configurable registers	Categories and subcategories.	verified	TestReferenceRegister
+14.06	1.1.0	Master data and configurable registers	Configurable labels.	verified	TestReferenceRegister
+14.07	1.1.0	Master data and configurable registers	Configurable display ordering.	verified	TestReferenceRegister
+14.08	1.1.0	Master data and configurable registers	Active and inactive values.	verified	TestReferenceRegister
+14.09	1.1.0	Master data and configurable registers	Effective dates.	verified	TestReferenceRegister
+14.10	1.1.0	Master data and configurable registers	Master data versioning.	verified	TestReferenceRegister
+14.11	1.1.0	Master data and configurable registers	Import and export.	verified	TestReferenceRegister
+14.12	1.1.0	Master data and configurable registers	Controlled amendments.	verified	TestReferenceRegister TestScheduledRegisterReplacement
+14.13	1.1.0	Master data and configurable registers	Approval of sensitive changes.	verified	TestReferenceRegister TestScheduledRegisterReplacement
+14.14	1.1.0	Master data and configurable registers	Dependency checking.	verified	TestReferenceRegister TestScheduledRegisterReplacement
+14.15	1.1.0	Master data and configurable registers	Reference usage reporting.	verified	TestReferenceRegister TestScheduledRegisterReplacement
+14.16	1.1.0	Master data and configurable registers	Shared reference data through versioned service APIs.	verified	TestReferenceRegister TestBusinessActions
+15.01	1.1.0	Dynamic forms and configurable schemas	Dynamic form definitions.	verified	TestFormLifecycle TestFormDefinition
+15.02	1.1.0	Dynamic forms and configurable schemas	Form sections.	verified	TestFormLifecycle TestFormDefinition
+15.03	1.1.0	Dynamic forms and configurable schemas	Repeating groups.	verified	TestFormLifecycle TestFormDefinition
+15.04	1.1.0	Dynamic forms and configurable schemas	Conditional questions.	verified	TestFormLifecycle TestFormDefinition
+15.05	1.1.0	Dynamic forms and configurable schemas	Conditional visibility.	verified	TestFormLifecycle TestFormDefinition
+15.06	1.1.0	Dynamic forms and configurable schemas	Conditional validation.	verified	TestFormLifecycle TestFormDefinition
+15.07	1.1.0	Dynamic forms and configurable schemas	Calculated answers.	verified	TestFormLifecycle TestFormDefinition
+15.08	1.1.0	Dynamic forms and configurable schemas	Configurable field ordering.	verified	TestFormLifecycle TestFormDefinition
+15.09	1.1.0	Dynamic forms and configurable schemas	Multi-step forms.	verified	TestFormLifecycle TestFormDefinition
+15.10	1.1.0	Dynamic forms and configurable schemas	Draft submissions.	verified	TestFormLifecycle TestFormDefinition
+15.11	1.1.0	Dynamic forms and configurable schemas	Autosave.	verified	TestFormLifecycle TestFormDefinition
+15.12	1.1.0	Dynamic forms and configurable schemas	Form versioning.	verified	TestFormLifecycle TestFormDefinition
+15.13	1.1.0	Dynamic forms and configurable schemas	Submission snapshots.	verified	TestFormLifecycle TestFormDefinition
+15.14	1.1.0	Dynamic forms and configurable schemas	Form publication workflows.	verified	TestFormLifecycle TestFormDefinition
+15.15	1.1.0	Dynamic forms and configurable schemas	Public application forms.	verified	TestFormLifecycle TestFormDefinition
+15.16	1.1.0	Dynamic forms and configurable schemas	Authenticated forms.	verified	TestFormLifecycle TestFormDefinition
+15.17	1.1.0	Dynamic forms and configurable schemas	Configurable declarations.	verified	TestFormLifecycle TestFormDefinition
+15.18	1.1.0	Dynamic forms and configurable schemas	Form attachments.	verified	TestFormLifecycle TestFormDefinition
+15.19	1.1.0	Dynamic forms and configurable schemas	Form response exports.	verified	TestFormLifecycle TestFormDefinition
+15.20	1.1.0	Dynamic forms and configurable schemas	JSON Schema generation.	verified	TestFormLifecycle TestFormDefinition
+15.21	1.1.0	Dynamic forms and configurable schemas	Frontend form metadata.	verified	TestFormLifecycle TestFormDefinition
+16.01	1.2.0	File and object storage	Local filesystem adapter.	verified	TestResumableStorage TestGeneratedBlob
+16.02	1.2.0	File and object storage	S3-compatible storage.	verified	TestProviderObjects
+16.03	1.2.0	File and object storage	MinIO integration.	verified	TestProviderObjects
+16.04	1.2.0	File and object storage	Azure Blob Storage adapter.	verified	TestProviderObjects
+16.05	1.2.0	File and object storage	Google Cloud Storage adapter.	verified	TestProviderObjects
+16.06	1.2.0	File and object storage	Multipart uploads.	verified	TestRecordDocuments TestDocumentPermissions TestTransferCapacity
+16.07	1.2.0	File and object storage	Resumable uploads.	verified	TestResumableStorage TestUploadRace
+16.08	1.2.0	File and object storage	Large-file streaming.	verified	TestResumableStorage TestProviderObjects
+16.09	1.2.0	File and object storage	Upload progress.	verified	TestResumableStorage
+16.10	1.2.0	File and object storage	Presigned upload URLs.	verified	TestSignedTransfer
+16.11	1.2.0	File and object storage	Expiring download URLs.	verified	TestSignedTransfer
+16.12	1.2.0	File and object storage	Authorized downloads.	verified	TestRecordDocuments TestDocumentPermissions TestTransferCapacity
+16.13	1.2.0	File and object storage	File size restrictions.	verified	TestRecordDocuments TestDocumentPermissions TestTransferCapacity
+16.14	1.2.0	File and object storage	File type verification.	verified	TestRecordDocuments TestDocumentPermissions TestTransferCapacity
+16.15	1.2.0	File and object storage	File content inspection.	verified	TestRecordDocuments TestContentInspection
+16.16	1.2.0	File and object storage	Malware scanning integration.	verified	TestClamd TestScannerIsolation
+16.17	1.2.0	File and object storage	File quarantine.	verified	TestStagedPolicy TestContentInspection
+16.18	1.2.0	File and object storage	SHA-256 checksums.	verified	TestFileQuotaAndIntegrity
+16.19	1.2.0	File and object storage	Duplicate detection.	verified	TestStagedPolicy
+16.20	1.2.0	File and object storage	Encryption.	verified	TestResumableStorage
+16.21	1.2.0	File and object storage	Storage quotas.	verified	TestFileQuotaAndIntegrity
+16.22	1.2.0	File and object storage	File lifecycle policies.	verified	TestStagedPolicy TestAttachmentCommit
+16.23	1.2.0	File and object storage	Orphaned file cleanup.	verified	TestStagedPolicy TestAttachmentCommit
+16.24	1.2.0	File and object storage	Transaction-aware attachment finalization.	verified	TestFileTransactions TestAttachmentCommit
+16.25	1.2.0	File and object storage	Image resizing and thumbnails.	verified	TestThumbnail
+16.26	1.2.0	File and object storage	Download audit trails.	verified	TestTenantNumberAndHistory
+17.01	1.2.0	Document management	Document registers.	verified	TestDocumentRegister
+17.02	1.2.0	Document management	Document categories.	verified	TestDocumentRegister
+17.03	1.2.0	Document management	Document classifications.	verified	TestDocumentRegister
+17.04	1.2.0	Document management	Document metadata.	verified	TestDocumentRegister
+17.05	1.2.0	Document management	Automatic document numbering.	verified	TestDocumentRegister
+17.06	1.2.0	Document management	Document versions.	verified	TestDocumentRegister
+17.07	1.2.0	Document management	Check-in and check-out.	verified	TestDocumentRegister
+17.08	1.2.0	Document management	Document locking.	verified	TestDocumentRegister
+17.09	1.2.0	Document management	Revision comparison.	verified	TestDocumentRegister
+17.10	1.2.0	Document management	Document approval.	verified	TestDocumentRegister
+17.11	1.2.0	Document management	Document publication.	verified	TestDocumentRegister
+17.12	1.2.0	Document management	Document expiry.	verified	TestDocumentRegister
+17.13	1.2.0	Document management	Document review reminders.	verified	TestDocumentRegister
+17.14	1.2.0	Document management	Restricted and confidential documents.	verified	TestDocumentRegister TestDocumentSearch
+17.15	1.2.0	Document management	Document access history.	verified	TestDocumentRegister TestDocumentSearch
+17.16	1.2.0	Document management	Document retention schedules.	verified	TestDocumentRegister
+17.17	1.2.0	Document management	Legal holds.	verified	TestDocumentRegister
+17.18	1.2.0	Document management	Document disposal workflows.	verified	TestDocumentRegister
+17.19	1.2.0	Document management	OCR integration.	verified	TestDocumentSearch TestLiveRecognition
+17.20	1.2.0	Document management	Full-text document indexing.	verified	TestDocumentSearch TestLiveRecognition
+17.21	1.2.0	Document management	Watermarking.	verified	TestDocumentOutput TestTemplateHistory
+17.22	1.2.0	Document management	Document templates.	verified	TestDocumentOutput TestTemplateHistory
+17.23	1.2.0	Document management	Digital signature integration.	verified	TestAuthenticity TestPublicProof
+17.24	1.2.0	Document management	Signature verification.	verified	TestAuthenticity TestPublicProof
+17.25	1.2.0	Document management	QR-code verification.	verified	TestAuthenticity TestPublicProof
+17.26	1.2.0	Document management	Public document authenticity verification.	verified	TestAuthenticity TestPublicProof
+18.01	1.2.0	Document and certificate generation	PDF generation.	verified	TestDocumentOutput TestGeneratedDocuments
+18.02	1.2.0	Document and certificate generation	Word document generation.	verified	TestDocumentOutput TestGeneratedDocuments
+18.03	1.2.0	Document and certificate generation	Excel workbook generation.	verified	TestDocumentOutput TestGeneratedDocuments
+18.04	1.2.0	Document and certificate generation	CSV generation.	verified	TestDocumentOutput TestGeneratedDocuments
+18.05	1.2.0	Document and certificate generation	HTML templates.	verified	TestDocumentOutput TestGeneratedDocuments
+18.06	1.2.0	Document and certificate generation	Reusable letterheads.	verified	TestDocumentOutput TestGeneratedDocuments
+18.07	1.2.0	Document and certificate generation	Institutional branding.	verified	TestDocumentOutput TestGeneratedDocuments
+18.08	1.2.0	Document and certificate generation	Configurable headers and footers.	verified	TestDocumentOutput TestGeneratedDocuments
+18.09	1.2.0	Document and certificate generation	Template variables.	verified	TestDocumentOutput TestGeneratedDocuments
+18.10	1.2.0	Document and certificate generation	Conditional template sections.	verified	TestDocumentOutput TestGeneratedDocuments
+18.11	1.2.0	Document and certificate generation	Repeating table rows.	verified	TestDocumentOutput TestGeneratedDocuments
+18.12	1.2.0	Document and certificate generation	Page numbering.	verified	TestDocumentOutput TestGeneratedDocuments
+18.13	1.2.0	Document and certificate generation	Authorized signature blocks.	verified	TestDocumentOutput TestGeneratedDocuments
+18.14	1.2.0	Document and certificate generation	QR codes.	verified	TestPublicProof
+18.15	1.2.0	Document and certificate generation	Barcodes.	verified	TestPublicProof
+18.16	1.2.0	Document and certificate generation	Certificate generation.	verified	TestDocumentOutput TestGeneratedDocuments
+18.17	1.2.0	Document and certificate generation	Licence generation.	verified	TestDocumentOutput TestGeneratedDocuments
+18.18	1.2.0	Document and certificate generation	Invoice generation.	verified	TestDocumentOutput TestGeneratedDocuments
+18.19	1.2.0	Document and certificate generation	Receipt generation.	verified	TestDocumentOutput TestGeneratedDocuments
+18.20	1.2.0	Document and certificate generation	Notification letters.	verified	TestDocumentOutput TestGeneratedDocuments
+18.21	1.2.0	Document and certificate generation	Batch document generation.	verified	TestDocumentOutput TestGeneratedDocuments
+18.22	1.2.0	Document and certificate generation	Template versioning.	verified	TestTemplateHistory
+18.23	1.2.0	Document and certificate generation	Generated document verification.	verified	TestPublicProof TestAuthenticity
+19.01	1.3.0	Notification engine	Email notifications.	verified	TestNotifications TestProviderGateway TestGeneratedDispatcher
+19.02	1.3.0	Notification engine	SMS notifications.	verified	TestNotifications TestProviderGateway TestGeneratedDispatcher
+19.03	1.3.0	Notification engine	Push notifications.	verified	TestNotifications TestProviderGateway TestGeneratedDispatcher
+19.04	1.3.0	Notification engine	In-application notifications.	verified	TestNotifications
+19.05	1.3.0	Notification engine	Webhook notifications.	verified	TestNotifications TestProviderGateway TestGeneratedDispatcher
+19.06	1.3.0	Notification engine	Optional WhatsApp provider integration.	verified	TestNotifications TestProviderGateway TestGeneratedDispatcher
+19.07	1.3.0	Notification engine	Notification templates.	verified	TestNotifications
+19.08	1.3.0	Notification engine	Multilingual templates.	verified	TestNotifications
+19.09	1.3.0	Notification engine	Event-triggered notifications.	verified	TestNotifications
+19.10	1.3.0	Notification engine	Scheduled notifications.	verified	TestNotifications
+19.11	1.3.0	Notification engine	Recipient resolution.	verified	TestNotifications
+19.12	1.3.0	Notification engine	Role-based recipients.	verified	TestNotifications
+19.13	1.3.0	Notification engine	Department-based recipients.	verified	TestNotifications
+19.14	1.3.0	Notification engine	Notification preferences.	verified	TestNotifications
+19.15	1.3.0	Notification engine	Mandatory notices.	verified	TestNotifications
+19.16	1.3.0	Notification engine	Digest notifications.	verified	TestNotifications TestDigests
+19.17	1.3.0	Notification engine	Delivery tracking.	verified	TestNotifications
+19.18	1.3.0	Notification engine	Read receipts.	verified	TestNotifications
+19.19	1.3.0	Notification engine	Retry policies.	verified	TestNotifications
+19.20	1.3.0	Notification engine	Failed notification queues.	verified	TestNotifications
+19.21	1.3.0	Notification engine	Duplicate suppression.	verified	TestNotifications
+19.22	1.3.0	Notification engine	Provider failover.	verified	TestNotifications TestProviderGateway TestGeneratedDispatcher
+19.23	1.3.0	Notification engine	Quiet hours.	verified	TestNotifications
+19.24	1.3.0	Notification engine	Delivery receipts.	verified	TestNotifications TestDigests
+19.25	1.3.0	Notification engine	Notification history.	verified	TestNotifications
+19.26	1.3.0	Notification engine	Sensitive-content redaction.	verified	TestNotifications
+20.01	1.4.0	Reporting engine	Declarative report definitions.	verified	TestReportPolicy TestGeneratedAnalytics
+20.02	1.4.0	Reporting engine	Tabular reports.	verified	TestReportPolicy
+20.03	1.4.0	Reporting engine	Summary reports.	verified	TestReportPolicy
+20.04	1.4.0	Reporting engine	Grouped reports.	verified	TestReportPolicy
+20.05	1.4.0	Reporting engine	Parameterized reports.	verified	TestReportPolicy
+20.06	1.4.0	Reporting engine	Cross-tab reports.	verified	TestReportPolicy
+20.07	1.4.0	Reporting engine	Statistical reports.	verified	TestReportPolicy
+20.08	1.4.0	Reporting engine	Comparative reports.	verified	TestReportPolicy
+20.09	1.4.0	Reporting engine	Scheduled reports.	verified	TestBackgroundReports
+20.10	1.4.0	Reporting engine	Report subscriptions.	verified	TestBackgroundReports
+20.11	1.4.0	Reporting engine	Report templates.	verified	TestReportPolicy
+20.12	1.4.0	Reporting engine	Report previews.	verified	TestReportPolicy
+20.13	1.4.0	Reporting engine	Report versioning.	verified	TestBackgroundReports
+20.14	1.4.0	Reporting engine	PDF exports.	verified	TestReportPolicy
+20.15	1.4.0	Reporting engine	Excel exports.	verified	TestReportPolicy
+20.16	1.4.0	Reporting engine	CSV exports.	verified	TestReportPolicy
+20.17	1.4.0	Reporting engine	Background report generation.	verified	TestBackgroundReports
+20.18	1.4.0	Reporting engine	Large dataset streaming.	verified	TestStreamingReport
+20.19	1.4.0	Reporting engine	Report generation progress.	verified	TestStreamingReport
+20.20	1.4.0	Reporting engine	Saved report parameters.	verified	TestBackgroundReports
+20.21	1.4.0	Reporting engine	Report execution history.	verified	TestBackgroundReports
+20.22	1.4.0	Reporting engine	Report access controls.	verified	TestReportPolicy TestGeneratedAnalytics
+20.23	1.4.0	Reporting engine	Field-level redaction.	verified	TestReportPolicy
+20.24	1.4.0	Reporting engine	Expiring download links.	verified	TestAuthorizedDownload
+20.25	1.4.0	Reporting engine	Audited report downloads.	verified	TestAuthorizedDownload
+21.01	1.4.0	Dashboard and KPI backend	Declarative KPI definitions.	verified	TestIndicators
+21.02	1.4.0	Dashboard and KPI backend	KPI targets.	verified	TestIndicators
+21.03	1.4.0	Dashboard and KPI backend	Performance indicators.	verified	TestIndicators
+21.04	1.4.0	Dashboard and KPI backend	Period comparisons.	verified	TestIndicators
+21.05	1.4.0	Dashboard and KPI backend	Trend calculations.	verified	TestIndicators
+21.06	1.4.0	Dashboard and KPI backend	Dashboard data endpoints.	verified	TestIndicators
+21.07	1.4.0	Dashboard and KPI backend	Chart-ready datasets.	verified	TestIndicators
+21.08	1.4.0	Dashboard and KPI backend	Time-series aggregation.	verified	TestIndicators
+21.09	1.4.0	Dashboard and KPI backend	Configurable dashboard widgets.	verified	TestIndicators
+21.10	1.4.0	Dashboard and KPI backend	Drill-down queries.	verified	TestIndicators
+21.11	1.4.0	Dashboard and KPI backend	Dashboard filters.	verified	TestIndicators
+21.12	1.4.0	Dashboard and KPI backend	Department-specific dashboards.	verified	TestIndicators
+21.13	1.4.0	Dashboard and KPI backend	User-specific dashboards.	verified	TestIndicators
+21.14	1.4.0	Dashboard and KPI backend	Cached summaries.	verified	TestIndicators TestDashboardScope
+21.15	1.4.0	Dashboard and KPI backend	Scheduled KPI snapshots.	verified	TestIndicators TestBackgroundReports
+21.16	1.4.0	Dashboard and KPI backend	Threshold alerts.	verified	TestIndicators TestBackgroundReports
+21.17	1.4.0	Dashboard and KPI backend	Data freshness indicators.	verified	TestIndicators
+21.18	1.4.0	Dashboard and KPI backend	KPI calculation explanations.	verified	TestIndicators
+22.01	1.4.0	Data import and export	CSV import.	verified	TestMappedImports
+22.02	1.4.0	Data import and export	Excel import.	verified	TestMappedImports
+22.03	1.4.0	Data import and export	JSON import.	verified	TestMappedImports
+22.04	1.4.0	Data import and export	XML import.	verified	TestMappedImports
+22.05	1.4.0	Data import and export	Import templates.	verified	TestMappedImports
+22.06	1.4.0	Data import and export	Configurable column mapping.	verified	TestMappedImports
+22.07	1.4.0	Data import and export	Automatic type conversion.	verified	TestMappedImports
+22.08	1.4.0	Data import and export	Import previews.	verified	TestMappedImports
+22.09	1.4.0	Data import and export	Validation before commit.	verified	TestMappedImports TestImportValidatorIsolation
+22.10	1.4.0	Data import and export	Duplicate detection.	verified	TestMappedImports
+22.11	1.4.0	Data import and export	Row-level error reporting.	verified	TestMappedImports
+22.12	1.4.0	Data import and export	Downloadable error files.	verified	TestMappedImports
+22.13	1.4.0	Data import and export	Dry-run imports.	verified	TestMappedImports
+22.14	1.4.0	Data import and export	Atomic imports.	verified	TestImportReconciliation
+22.15	1.4.0	Data import and export	Chunked imports.	verified	TestImportReconciliation
+22.16	1.4.0	Data import and export	Resumable imports.	verified	TestImportReconciliation
+22.17	1.4.0	Data import and export	Background imports.	verified	TestImportWorker
+22.18	1.4.0	Data import and export	Progress tracking.	verified	TestImportReconciliation
+22.19	1.4.0	Data import and export	Import cancellation.	verified	TestImportReconciliation
+22.20	1.4.0	Data import and export	Import reconciliation.	verified	TestImportReconciliation
+22.21	1.4.0	Data import and export	Controlled rollback.	verified	TestImportReconciliation
+22.22	1.4.0	Data import and export	Import history.	verified	TestImportReconciliation
+22.23	1.4.0	Data import and export	Permission-aware exports.	verified	TestScopedExport TestExportRecordPolicyBeforePagination TestStreamingReport TestStreamingReport
+22.24	1.4.0	Data import and export	Selected-record exports.	verified	TestReportPolicy
+22.25	1.4.0	Data import and export	Filtered exports.	verified	TestScopedExport TestExportRecordPolicyBeforePagination TestStreamingReport TestStreamingReport
+22.26	1.4.0	Data import and export	Large asynchronous exports.	verified	TestStreamingReport TestBackgroundReports
+22.27	1.4.0	Data import and export	Spreadsheet formula injection protection.	verified	TestScopedExport TestExportRecordPolicyBeforePagination TestStreamingReport TestStreamingReport
+23.01	0.8.0	Advanced identity integration	OAuth 2.0.	verified	TestDiscoveryAndRotation TestProviderFailures TestKeyProviderConfiguration TestBrokerSignIn
+23.02	0.8.0	Advanced identity integration	OpenID Connect.	verified	TestDiscoveryAndRotation TestProviderFailures TestKeyProviderConfiguration TestBrokerSignIn
+23.03	0.8.0	Advanced identity integration	OIDC discovery.	verified	TestDiscoveryAndRotation TestProviderFailures TestKeyProviderConfiguration
+23.04	0.8.0	Advanced identity integration	JWKS retrieval.	verified	TestDiscoveryAndRotation TestProviderFailures TestKeyProviderConfiguration
+23.05	0.8.0	Advanced identity integration	Automatic signing-key rotation.	verified	TestDiscoveryAndRotation TestProviderFailures TestKeyProviderConfiguration
+23.06	0.8.0	Advanced identity integration	Keycloak integration.	verified	TestWorkloadFederation TestUpgradeFederationEntrypoint
+23.07	0.8.0	Advanced identity integration	Microsoft Entra ID integration.	verified	TestWorkloadFederation TestUpgradeFederationEntrypoint
+23.08	0.8.0	Advanced identity integration	LDAP integration.	verified	TestDirectoryAdapters TestDirectorySync TestUpgradeFederationEntrypoint
+23.09	0.8.0	Advanced identity integration	Active Directory integration.	verified	TestDirectoryAdapters TestDirectorySync TestUpgradeFederationEntrypoint
+23.10	0.8.0	Advanced identity integration	SAML integration.	verified	TestBrokerSignIn
+23.11	0.8.0	Advanced identity integration	Single sign-on.	verified	TestBrokerSignIn
+23.12	0.8.0	Advanced identity integration	Single logout.	verified	TestBrokerSignIn
+23.13	0.8.0	Advanced identity integration	Identity federation.	verified	TestWorkloadFederation TestUpgradeFederationEntrypoint
+23.14	0.8.0	Advanced identity integration	External identity mapping.	verified	TestEnterpriseIdentity TestDiscoveryAndRotation TestDirectoryProvisioning
+23.15	0.8.0	Advanced identity integration	Service accounts.	verified	TestEnterpriseIdentity TestDiscoveryAndRotation
+23.16	0.8.0	Advanced identity integration	Machine-to-machine authentication.	verified	TestEnterpriseIdentity TestDiscoveryAndRotation
+23.17	0.8.0	Advanced identity integration	Client credentials flows.	verified	TestDiscoveryAndRotation TestProviderFailures TestKeyProviderConfiguration
+23.18	0.8.0	Advanced identity integration	Token introspection.	verified	TestDiscoveryAndRotation TestProviderFailures TestKeyProviderConfiguration
+23.19	0.8.0	Advanced identity integration	SCIM provisioning.	verified	TestDirectoryProvisioning
+23.20	0.8.0	Advanced identity integration	User deprovisioning.	verified	TestNodeInactiveAndExpired TestManagedSuspension TestDirectoryProvisioning
+23.21	0.8.0	Advanced identity integration	Identity provider synchronization.	verified	TestDirectoryProvisioning TestDirectoryAdapters TestDirectorySync
+24.01	0.8.0	Enhanced standard IAM	User invitations.	verified	TestAccountDelivery TestAccountPublisher
+24.02	0.8.0	Enhanced standard IAM	Account activation.	verified	TestAccountDelivery TestAccountPublisher
+24.03	0.8.0	Enhanced standard IAM	Email verification.	verified	TestAccountDelivery TestAccountPublisher
+24.04	0.8.0	Enhanced standard IAM	Password reset.	verified	TestAccountDelivery TestAccountPublisher
+24.05	0.8.0	Enhanced standard IAM	Forgotten password recovery.	verified	TestAccountDelivery TestAccountPublisher
+24.06	0.8.0	Enhanced standard IAM	Password history.	verified	TestPasswordHistory
+24.07	0.8.0	Enhanced standard IAM	Configurable password policies.	verified	TestPasswordHistory
+24.08	0.8.0	Enhanced standard IAM	Account lockout and recovery.	verified	TestNodeFailedLogins TestAccountDelivery
+24.09	0.8.0	Enhanced standard IAM	TOTP-based MFA.	verified	TestAccountSessionsHTTP
+24.10	0.8.0	Enhanced standard IAM	WebAuthn and passkeys.	verified	TestPasskeyLifecycle
+24.11	0.8.0	Enhanced standard IAM	Recovery codes.	verified	TestAccountSessionsHTTP
+24.12	0.8.0	Enhanced standard IAM	Device registration.	verified	TestTrustedDevices
+24.13	0.8.0	Enhanced standard IAM	Trusted devices.	verified	TestTrustedDevices
+24.14	0.8.0	Enhanced standard IAM	Active session listing.	verified	TestManagedSessions TestAccountSessionsHTTP
+24.15	0.8.0	Enhanced standard IAM	Individual session revocation.	verified	TestManagedSessions TestAccountSessionsHTTP
+24.16	0.8.0	Enhanced standard IAM	All-device logout.	verified	TestManagedSessions TestAccountSessionsHTTP
+24.17	0.8.0	Enhanced standard IAM	Suspicious login notifications.	verified	TestTrustedDevices
+24.18	0.8.0	Enhanced standard IAM	Login history.	verified	TestManagedSessions TestAccountSessionsHTTP
+24.19	0.8.0	Enhanced standard IAM	Session inactivity timeout.	verified	TestManagedSessions TestAccountSessionsHTTP
+24.20	0.8.0	Enhanced standard IAM	Concurrent session limits.	verified	TestManagedSessions TestAccountSessionsHTTP
+24.21	0.8.0	Enhanced standard IAM	Administrative account suspension.	verified	TestNodeInactiveAndExpired TestManagedSuspension
+25.01	0.8.0	Advanced authorization	Attribute-based access control.	verified	TestScopedPermissions
+25.02	0.8.0	Advanced authorization	Relationship-based access control.	verified	TestScopedPermissions
+25.03	0.8.0	Advanced authorization	Field-level read permissions.	verified	TestScopedPermissions
+25.04	0.8.0	Advanced authorization	Field-level write permissions.	verified	TestScopedPermissions
+25.05	0.8.0	Advanced authorization	Conditional field masking.	verified	TestScopedPermissions
+25.06	0.8.0	Advanced authorization	Department-level access.	verified	TestScopedPermissions
+25.07	0.8.0	Advanced authorization	Geographic access scopes.	verified	TestScopedPermissions
+25.08	0.8.0	Advanced authorization	Branch-level access.	verified	TestScopedPermissions
+25.09	0.8.0	Advanced authorization	Ownership-based access.	verified	TestScopedPermissions
+25.10	0.8.0	Advanced authorization	Team-based access.	verified	TestScopedPermissions
+25.11	0.8.0	Advanced authorization	Assignment-based access.	verified	TestScopedPermissions
+25.12	0.8.0	Advanced authorization	Hierarchical permissions.	verified	TestAssignmentReview
+25.13	0.8.0	Advanced authorization	Temporary permissions.	verified	TestAssignmentReview
+25.14	0.8.0	Advanced authorization	Effective-dated role assignments.	verified	TestAssignmentReview
+25.15	0.8.0	Advanced authorization	Delegated authority.	verified	TestAssignmentReview
+25.16	0.8.0	Advanced authorization	Permission expiration.	verified	TestAssignmentReview
+25.17	0.8.0	Advanced authorization	Permission approval workflows.	verified	TestAssignmentReview
+25.18	0.8.0	Advanced authorization	Explicit deny policies.	verified	TestScopedPermissions
+25.19	0.8.0	Advanced authorization	Conflict-of-interest restrictions.	verified	TestAssignmentReview
+25.20	0.8.0	Advanced authorization	Multi-person authorization.	verified	TestAssignmentReview
+25.21	0.8.0	Advanced authorization	Emergency access with justification.	verified	TestAssignmentReview
+25.22	0.8.0	Advanced authorization	Permission simulation.	verified	TestPermissionInspection TestGrantCatalogue
+25.23	0.8.0	Advanced authorization	Access decision explanations.	verified	TestPermissionInspection TestGrantCatalogue
+25.24	0.8.0	Advanced authorization	Permission matrix generation.	verified	TestPermissionInspection TestGrantCatalogue
+25.25	0.8.0	Advanced authorization	Periodic access reviews.	verified	TestAssignmentReview TestPeriodicReview TestGrantCatalogue
+25.26	0.8.0	Advanced authorization	Optional OPA or Cedar adapters.	verified	TestOPAPolicy
+26.01	0.8.0	Multitenancy	Database-per-tenant.	verified	TestEnterpriseIdentity
+26.02	0.8.0	Multitenancy	Schema-per-tenant.	verified	TestTenantLifecycle
+26.03	0.8.0	Multitenancy	Optional shared database with PostgreSQL row-level security.	verified	TestProvisionTenant
+26.04	0.8.0	Multitenancy	Tenant provisioning.	verified	TestTenantLifecycle TestEnterpriseProcess TestWorkspaceProcess TestProvisionTenant
+26.05	0.8.0	Multitenancy	Tenant suspension.	verified	TestTenantLifecycle
+26.06	0.8.0	Multitenancy	Tenant deactivation.	verified	TestTenantLifecycle
+26.07	0.8.0	Multitenancy	Tenant-specific configuration.	verified	TestTenantLifecycle
+26.08	0.8.0	Multitenancy	Tenant-specific branding.	verified	TestTenantLifecycle TestPreservation
+26.09	0.8.0	Multitenancy	Tenant-specific roles.	verified	TestTenantLifecycle TestEnterpriseIdentity
+26.10	0.8.0	Multitenancy	Tenant quotas.	verified	TestTrafficBudgets TestTenantLifecycle
+26.11	0.8.0	Multitenancy	Tenant usage statistics.	verified	TestTenantLifecycle TestEnterpriseProcess TestWorkspaceProcess
+26.12	0.8.0	Multitenancy	Tenant-specific retention policies.	verified	TestPreservation TestMinimumWithoutFiles
+26.13	0.8.0	Multitenancy	Tenant backup and restoration.	verified	TestColdRestorePostgres TestEnterpriseProcess TestWorkspaceProcess TestTenantTransfer
+26.14	0.8.0	Multitenancy	Tenant data portability.	verified	TestTenantTransfer
+26.15	0.8.0	Multitenancy	Tenant migration.	verified	TestTenantTransfer
+26.16	0.8.0	Multitenancy	Tenant isolation testing.	verified	TestEnterpriseIdentity TestTenantLifecycle
+26.17	0.8.0	Multitenancy	Tenant-aware background jobs.	verified	TestTenantLifecycle
+26.18	0.8.0	Multitenancy	Tenant-aware caching.	verified	TestPrivateRevalidation
+26.19	0.8.0	Multitenancy	Tenant-aware event delivery.	verified	TestTenantLifecycle TestEnterpriseProcess TestWorkspaceProcess
+27.01	0.8.0	Data privacy and protection	Data classification.	verified	TestScopedPermissions
+27.02	0.8.0	Data privacy and protection	Personally identifiable information declarations.	verified	TestScopedPermissions
+27.03	0.8.0	Data privacy and protection	Sensitive field classification.	verified	TestScopedPermissions
+27.04	0.8.0	Data privacy and protection	Field-level encryption.	verified	TestEnvelopeRotation TestEncryptedRepository
+27.05	0.8.0	Data privacy and protection	Envelope encryption.	verified	TestEnvelopeRotation TestEncryptedRepository
+27.06	0.8.0	Data privacy and protection	Key management integrations.	verified	TestEnvelopeRotation TestEncryptedRepository TestArchiveRetention TestArchiveCLI TestVaultTransit TestEnterpriseProcess TestWorkspaceProcess
+27.07	0.8.0	Data privacy and protection	Encryption key rotation.	verified	TestEnvelopeRotation TestEncryptedRepository
+27.08	0.8.0	Data privacy and protection	Searchable exact-match tokens for approved encrypted fields.	verified	TestEnvelopeRotation TestEncryptedRepository
+27.09	0.8.0	Data privacy and protection	Configurable data masking.	verified	TestScopedPermissions
+27.10	0.8.0	Data privacy and protection	Pseudonymization.	verified	TestPrivacyInventory
+27.11	0.8.0	Data privacy and protection	Anonymization.	verified	TestAnonymousCounts TestAnonymousRelease
+27.12	0.8.0	Data privacy and protection	Consent management.	verified	TestRightsRoutes TestRightsWorkflow
+27.13	0.8.0	Data privacy and protection	Purpose-of-use enforcement.	verified	TestEnterpriseIdentity TestScopedPermissions
+27.14	0.8.0	Data privacy and protection	Data access request workflows.	verified	TestRightsRoutes TestRightsWorkflow
+27.15	0.8.0	Data privacy and protection	Data correction requests.	verified	TestRightsRoutes TestRightsWorkflow
+27.16	0.8.0	Data privacy and protection	Controlled erasure requests.	verified	TestRightsRoutes TestRightsWorkflow
+27.17	0.8.0	Data privacy and protection	Retention policies.	verified	TestPreservation TestMinimumWithoutFiles
+27.18	0.8.0	Data privacy and protection	Legal holds.	verified	TestPreservation TestRightsWorkflow
+27.19	0.8.0	Data privacy and protection	Automated retention enforcement.	verified	TestPreservation TestMinimumWithoutFiles TestTimedArchive TestEnterpriseProcess
+27.20	0.8.0	Data privacy and protection	Privacy-aware exports.	verified	TestScopedExport TestExportRecordPolicyBeforePagination TestScopedPermissions
+27.21	0.8.0	Data privacy and protection	Synthetic test data generation.	verified	TestPrivacyInventory
+27.22	0.8.0	Data privacy and protection	Sensitive-data discovery.	verified	TestPrivacyDiscovery TestPrivacyInventory
+27.23	0.8.0	Data privacy and protection	Data processing inventories.	verified	TestProcessingRegister TestPrivacyInventory
+28.01	0.8.0	Audit and compliance enhancements	Authorized audit query APIs.	verified	TestAuditHistory
+28.02	0.8.0	Audit and compliance enhancements	Audit timeline endpoints.	verified	TestAuditHistory
+28.03	0.8.0	Audit and compliance enhancements	Record change comparisons.	verified	TestAuditHistory
+28.04	0.8.0	Audit and compliance enhancements	Before-and-after field differences.	verified	TestAuditHistory
+28.05	0.8.0	Audit and compliance enhancements	Read-access auditing for sensitive records.	verified	TestAuditHistory
+28.06	0.8.0	Audit and compliance enhancements	Download auditing.	verified	TestRecordDocuments
+28.07	0.8.0	Audit and compliance enhancements	Export auditing.	verified	TestScopedExport
+28.08	0.8.0	Audit and compliance enhancements	Permission change auditing.	verified	TestAssignmentReview TestAdministrativeAudit
+28.09	0.8.0	Audit and compliance enhancements	Configuration change auditing.	verified	TestTenantLifecycle
+28.10	0.8.0	Audit and compliance enhancements	Failed authorization auditing.	verified	TestSignedRequests
+28.11	0.8.0	Audit and compliance enhancements	Administrative operation auditing.	verified	TestAssignmentReview TestAdministrativeAudit TestTenantLifecycle TestDirectorySync
+28.12	0.8.0	Audit and compliance enhancements	Tamper-evident audit chains.	verified	TestSignedAudit TestAuditCheckpoint
+28.13	0.8.0	Audit and compliance enhancements	Signed audit checkpoints.	verified	TestSignedAudit TestAuditCheckpoint
+28.14	0.8.0	Audit and compliance enhancements	External immutable audit storage.	verified	TestArchiveRetention TestArchiveCLI
+28.15	0.8.0	Audit and compliance enhancements	Audit retention policies.	verified	TestArchiveRetention TestArchiveCLI
+28.16	0.8.0	Audit and compliance enhancements	Audit search.	verified	TestAuditHistory
+28.17	0.8.0	Audit and compliance enhancements	Audit export.	verified	TestAuditHistory
+28.18	0.8.0	Audit and compliance enhancements	Audit reconciliation.	verified	TestSignedAudit TestAuditCheckpoint
+28.19	0.8.0	Audit and compliance enhancements	Cross-service correlation.	verified	TestEnterpriseProcess TestWorkspaceProcess
+28.20	0.8.0	Audit and compliance enhancements	Compliance evidence packages.	verified	TestComplianceEvidence TestEnterpriseProcess
+28.21	0.8.0	Audit and compliance enhancements	Separation-of-duties reports.	verified	TestComplianceEvidence TestEnterpriseProcess
+28.22	0.8.0	Audit and compliance enhancements	Privileged access reports.	verified	TestComplianceEvidence TestEnterpriseProcess
+29.01	0.8.0	API security and abuse prevention	Per-user rate limits.	verified	TestTrafficBudgets TestTrafficPolicy
+29.02	0.8.0	API security and abuse prevention	Per-service rate limits.	verified	TestTrafficBudgets TestTrafficPolicy
+29.03	0.8.0	API security and abuse prevention	Per-tenant rate limits.	verified	TestTrafficBudgets TestTrafficPolicy
+29.04	0.8.0	API security and abuse prevention	Per-endpoint rate limits.	verified	TestTrafficBudgets TestTrafficPolicy
+29.05	0.8.0	API security and abuse prevention	Distributed rate-limit storage.	verified	TestTrafficBudgets TestTrafficPolicy
+29.06	0.8.0	API security and abuse prevention	Configurable request quotas.	verified	TestTrafficBudgets TestTrafficPolicy
+29.07	0.8.0	API security and abuse prevention	Concurrent request limits.	verified	TestTrafficBudgets TestTrafficPolicy
+29.08	0.8.0	API security and abuse prevention	Payload-specific size limits.	verified	TestTrafficPolicy TestPayloadLimits
+29.09	0.8.0	API security and abuse prevention	Query complexity controls.	verified	TestAdvancedSearch
+29.10	0.8.0	API security and abuse prevention	Request execution budgets.	verified	TestTrafficBudgets TestTrafficPolicy
+29.11	0.8.0	API security and abuse prevention	API key management.	verified	TestSignedRequests TestCredentialExpiry TestKeyAdministration
+29.12	0.8.0	API security and abuse prevention	Scoped API keys.	verified	TestSignedRequests TestCredentialExpiry
+29.13	0.8.0	API security and abuse prevention	API key rotation and expiry.	verified	TestSignedRequests TestCredentialExpiry
+29.14	0.8.0	API security and abuse prevention	Signed webhook verification.	verified	TestDispatchWebhookDelivery
+29.15	0.8.0	API security and abuse prevention	Request replay protection.	verified	TestSignedRequests
+29.16	0.8.0	API security and abuse prevention	Optional request signing.	verified	TestSignedRequests
+29.17	0.8.0	API security and abuse prevention	Administrative IP allowlists.	verified	TestTrafficPolicy
+29.18	0.8.0	API security and abuse prevention	Configurable security policies.	verified	TestTrafficPolicy
+29.19	0.8.0	API security and abuse prevention	Centralized security event reporting.	verified	TestSignedRequests TestEnterpriseProcess TestWorkspaceProcess TestComplianceEvidence
+30.01	0.7.0	Complete HTTP idempotency and conditional requests	Automatic `Idempotency-Key` processing.	verified	TestConditionalRequests TestConcurrentReceipts
+30.02	0.7.0	Complete HTTP idempotency and conditional requests	Persistent idempotency receipts.	verified	TestConditionalRequests TestConcurrentReceipts
+30.03	0.7.0	Complete HTTP idempotency and conditional requests	Request fingerprinting.	verified	TestConditionalRequests TestConcurrentReceipts
+30.04	0.7.0	Complete HTTP idempotency and conditional requests	Atomic receipt persistence.	verified	TestConditionalRequests TestConcurrentReceipts
+30.05	0.7.0	Complete HTTP idempotency and conditional requests	Duplicate request detection.	verified	TestConditionalRequests TestConcurrentReceipts
+30.06	0.7.0	Complete HTTP idempotency and conditional requests	Safe response replay.	verified	TestConditionalRequests TestConcurrentReceipts
+30.07	0.7.0	Complete HTTP idempotency and conditional requests	Conflicting payload rejection.	verified	TestConditionalRequests TestConcurrentReceipts
+30.08	0.7.0	Complete HTTP idempotency and conditional requests	Concurrent duplicate handling.	verified	TestConditionalRequests TestConcurrentReceipts
+30.09	0.7.0	Complete HTTP idempotency and conditional requests	Configurable receipt expiry.	verified	TestConditionalRequests TestConcurrentReceipts
+30.10	0.7.0	Complete HTTP idempotency and conditional requests	Principal and tenant scoping.	verified	TestConditionalRequests TestConcurrentReceipts
+30.11	0.7.0	Complete HTTP idempotency and conditional requests	Standard ETag generation.	verified	TestConditionalRequests
+30.12	0.7.0	Complete HTTP idempotency and conditional requests	`If-Match` enforcement.	verified	TestConditionalRequests
+30.13	0.7.0	Complete HTTP idempotency and conditional requests	`If-None-Match` support.	verified	TestConditionalRequests
+30.14	0.7.0	Complete HTTP idempotency and conditional requests	Conditional GET requests.	verified	TestConditionalRequests
+30.15	0.7.0	Complete HTTP idempotency and conditional requests	Configurable mandatory concurrency checks.	verified	TestConditionalRequests
+30.16	0.7.0	Complete HTTP idempotency and conditional requests	Bulk version preconditions.	verified	TestConditionalRequests
+30.17	0.7.0	Complete HTTP idempotency and conditional requests	Idempotency recovery commands.	verified	TestReceiptRecovery
+31.01	0.7.0	Advanced REST API capabilities	API version management.	verified	TestRESTVersions
+31.02	0.7.0	Advanced REST API capabilities	Multiple supported API versions.	verified	TestRESTVersions
+31.03	0.7.0	Advanced REST API capabilities	Version deprecation notices.	verified	TestRESTVersions
+31.04	0.7.0	Advanced REST API capabilities	Sunset headers.	verified	TestRESTVersions
+31.05	0.7.0	Advanced REST API capabilities	RFC 9457 problem details.	verified	TestRESTVersions
+31.06	0.7.0	Advanced REST API capabilities	Stable machine-readable error codes.	verified	TestRESTVersions
+31.07	0.7.0	Advanced REST API capabilities	Field-specific error paths.	verified	TestRESTVersions
+31.08	0.7.0	Advanced REST API capabilities	Localized errors.	verified	TestReusableValidation
+31.09	0.7.0	Advanced REST API capabilities	Custom response schemas.	verified	TestActionResponseSchema
+31.10	0.7.0	Advanced REST API capabilities	Sparse fieldsets.	verified	TestAdvancedSearch
+31.11	0.7.0	Advanced REST API capabilities	Controlled resource expansion.	verified	TestRelatedRecords
+31.12	0.7.0	Advanced REST API capabilities	JSON Merge Patch.	verified	TestPatchOperations
+31.13	0.7.0	Advanced REST API capabilities	Optional JSON Patch.	verified	TestPatchOperations
+31.14	0.7.0	Advanced REST API capabilities	HEAD and OPTIONS generation.	verified	TestRESTVersions
+31.15	0.7.0	Advanced REST API capabilities	Standardized asynchronous operation responses.	verified	TestActionResponseSchema
+31.16	0.7.0	Advanced REST API capabilities	Download and streaming responses.	verified	TestStreamingExport TestRecordDocuments
+31.17	0.7.0	Advanced REST API capabilities	API compatibility checking.	verified	TestAPICompatibilityReport
+31.18	0.7.0	Advanced REST API capabilities	Breaking-change detection.	verified	TestAPICompatibilityReport
+31.19	0.7.0	Advanced REST API capabilities	Generated API changelogs.	verified	TestAPICompatibilityReport
+32.01	1.3.0	Background jobs and scheduling	Persistent job queues.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.02	1.3.0	Background jobs and scheduling	Scheduled jobs.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.03	1.3.0	Background jobs and scheduling	Cron expressions.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.04	1.3.0	Background jobs and scheduling	One-time scheduled execution.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.05	1.3.0	Background jobs and scheduling	Delayed jobs.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.06	1.3.0	Background jobs and scheduling	Recurring jobs.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.07	1.3.0	Background jobs and scheduling	Job priorities.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.08	1.3.0	Background jobs and scheduling	Job dependencies.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.09	1.3.0	Background jobs and scheduling	Job cancellation.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.10	1.3.0	Background jobs and scheduling	Job progress.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.11	1.3.0	Background jobs and scheduling	Job retries.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.12	1.3.0	Background jobs and scheduling	Exponential backoff.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.13	1.3.0	Background jobs and scheduling	Job timeouts.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.14	1.3.0	Background jobs and scheduling	Failed job quarantine.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.15	1.3.0	Background jobs and scheduling	Manual retry.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.16	1.3.0	Background jobs and scheduling	Worker concurrency limits.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.17	1.3.0	Background jobs and scheduling	Distributed worker leases.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.18	1.3.0	Background jobs and scheduling	Single-instance schedules.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.19	1.3.0	Background jobs and scheduling	Job deduplication.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.20	1.3.0	Background jobs and scheduling	Job execution history.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.21	1.3.0	Background jobs and scheduling	Missed schedule recovery.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+32.22	1.3.0	Background jobs and scheduling	Tenant-aware job processing.	verified	TestPersistentQueue TestJobIsolation TestGeneratedWorker
+33.01	1.5.0	Event broker adapters	Apache Kafka.	verified	TestBrokerPublishers
+33.02	1.5.0	Event broker adapters	RabbitMQ.	verified	TestBrokerPublishers
+33.03	1.5.0	Event broker adapters	NATS JetStream.	verified	TestJetStreamPublish
+33.04	1.5.0	Event broker adapters	Redis Streams.	verified	TestRemoteCache
+33.05	1.5.0	Event broker adapters	Amazon SQS and SNS.	verified	TestBrokerPublishers
+33.06	1.5.0	Event broker adapters	Azure Service Bus.	verified	TestBrokerPublishers
+33.07	1.5.0	Event broker adapters	Google Pub/Sub.	verified	TestBrokerPublishers
+33.08	1.5.0	Event broker adapters	CloudEvents envelope support.	verified	TestEventContracts
+33.09	1.5.0	Event broker adapters	AsyncAPI generation.	verified	TestEventContracts
+33.10	1.5.0	Event broker adapters	Event schema validation.	verified	TestEventContracts
+33.11	1.5.0	Event broker adapters	Event schema versioning.	verified	TestEventContracts
+33.12	1.5.0	Event broker adapters	Event compatibility checks.	verified	TestEventContracts
+33.13	1.5.0	Event broker adapters	Event routing.	verified	TestDeliveryReconciliation
+33.14	1.5.0	Event broker adapters	Consumer groups.	verified	TestRemoteCache
+33.15	1.5.0	Event broker adapters	Partition-key configuration.	verified	TestEventContracts
+33.16	1.5.0	Event broker adapters	Dead-letter queues.	verified	TestDeliveryReconciliation
+33.17	1.5.0	Event broker adapters	Event replay.	verified	TestDeliveryReconciliation
+33.18	1.5.0	Event broker adapters	Delivery monitoring.	verified	TestDeliveryReconciliation
+33.19	1.5.0	Event broker adapters	Consumer lag monitoring.	verified	TestRemoteCache
+33.20	1.5.0	Event broker adapters	Event reconciliation.	verified	TestDeliveryReconciliation
+34.01	1.5.0	Distributed transaction coordination	Saga orchestration.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.02	1.5.0	Distributed transaction coordination	Saga choreography.	verified	TestChoreography
+34.03	1.5.0	Distributed transaction coordination	Persistent process managers.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.04	1.5.0	Distributed transaction coordination	Compensation actions.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.05	1.5.0	Distributed transaction coordination	Durable workflow state.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.06	1.5.0	Distributed transaction coordination	Timeouts.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.07	1.5.0	Distributed transaction coordination	Retry policies.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.08	1.5.0	Distributed transaction coordination	Failed-step recovery.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.09	1.5.0	Distributed transaction coordination	Manual intervention queues.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.10	1.5.0	Distributed transaction coordination	Reservation patterns.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.11	1.5.0	Distributed transaction coordination	Confirmation and cancellation.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.12	1.5.0	Distributed transaction coordination	Cross-service reconciliation.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.13	1.5.0	Distributed transaction coordination	Correlation and causation identifiers.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.14	1.5.0	Distributed transaction coordination	Saga execution histories.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.15	1.5.0	Distributed transaction coordination	Idempotent step handling.	verified	TestSagaRecovery TestGeneratedProcessManager
+34.16	1.5.0	Distributed transaction coordination	Saga testing.	verified	TestSagaRecovery TestGeneratedProcessManager
+35.01	1.5.0	Caching	In-memory caching.	verified	TestIsolatedCache
+35.02	1.5.0	Caching	Redis adapter.	verified	TestRemoteCache
+35.03	1.5.0	Caching	Valkey adapter.	verified	TestRemoteCache
+35.04	1.5.0	Caching	Query caching.	verified	TestIsolatedCache
+35.05	1.5.0	Caching	Record caching.	verified	TestIsolatedCache
+35.06	1.5.0	Caching	Reference data caching.	verified	TestIsolatedCache
+35.07	1.5.0	Caching	Configurable TTL.	verified	TestIsolatedCache
+35.08	1.5.0	Caching	Cache invalidation after commit.	verified	TestIsolatedCache TestConcurrentInvalidation
+35.09	1.5.0	Caching	Event-driven invalidation.	verified	TestIsolatedCache TestConcurrentInvalidation
+35.10	1.5.0	Caching	Cache stampede prevention.	verified	TestIsolatedCache
+35.11	1.5.0	Caching	Negative caching.	verified	TestIsolatedCache
+35.12	1.5.0	Caching	Tenant-scoped cache keys.	verified	TestIsolatedCache
+35.13	1.5.0	Caching	Permission-aware cache isolation.	verified	TestIsolatedCache
+35.14	1.5.0	Caching	Cache metrics.	verified	TestIsolatedCache
+35.15	1.5.0	Caching	Cache warming.	verified	TestIsolatedCache
+35.16	1.5.0	Caching	Cache bypass controls.	verified	TestIsolatedCache
+36.01	1.5.0	Resilience and service communication	Typed HTTP service clients.	verified	TestDependencyPolicy TestDependencyFailClosed
+36.02	1.5.0	Resilience and service communication	Configurable timeouts.	verified	TestDependencyPolicy TestDependencyFailClosed
+36.03	1.5.0	Resilience and service communication	Retry budgets.	verified	TestDependencyPolicy TestDependencyFailClosed
+36.04	1.5.0	Resilience and service communication	Exponential backoff with jitter.	verified	TestDependencyPolicy TestDependencyFailClosed
+36.05	1.5.0	Resilience and service communication	Circuit breakers.	verified	TestDependencyPolicy TestDependencyFailClosed
+36.06	1.5.0	Resilience and service communication	Bulkhead isolation.	verified	TestDependencyCancellation
+36.07	1.5.0	Resilience and service communication	Connection pooling.	verified	TestDependencyPolicy TestDependencyFailClosed
+36.08	1.5.0	Resilience and service communication	Request cancellation propagation.	verified	TestDependencyCancellation
+36.09	1.5.0	Resilience and service communication	Service discovery adapters.	verified	TestDependencyPolicy TestDependencyFailClosed
+36.10	1.5.0	Resilience and service communication	Dependency health monitoring.	verified	TestDependencyPolicy TestDependencyFailClosed
+36.11	1.5.0	Resilience and service communication	Graceful degradation.	verified	TestDependencyPolicy TestDependencyFailClosed
+36.12	1.5.0	Resilience and service communication	Controlled fallback policies.	verified	TestDependencyPolicy TestDependencyFailClosed
+36.13	1.5.0	Resilience and service communication	Distributed leases.	verified	TestFencedLease
+36.14	1.5.0	Resilience and service communication	Fencing tokens.	verified	TestFencedLease
+36.15	1.5.0	Resilience and service communication	External dependency simulation.	verified	TestDependencyPolicy TestDependencyFailClosed
+37.01	1.3.0	Webhook management	Webhook subscriptions.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.02	1.3.0	Webhook management	Event selection.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.03	1.3.0	Webhook management	Subscriber management.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.04	1.3.0	Webhook management	Endpoint verification.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.05	1.3.0	Webhook management	Signed payloads.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.06	1.3.0	Webhook management	Signing-key rotation.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.07	1.3.0	Webhook management	Retry schedules.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.08	1.3.0	Webhook management	Delivery receipts.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.09	1.3.0	Webhook management	Delivery history.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.10	1.3.0	Webhook management	Failed delivery inspection.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.11	1.3.0	Webhook management	Manual replay.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.12	1.3.0	Webhook management	Subscription suspension.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.13	1.3.0	Webhook management	Payload versioning.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.14	1.3.0	Webhook management	Destination allowlists.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.15	1.3.0	Webhook management	Controlled outbound networking.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.16	1.3.0	Webhook management	Webhook testing.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+37.17	1.3.0	Webhook management	Webhook documentation.	verified	TestDispatchWebhookDelivery TestGeneratedDispatcher
+38.01	1.5.0	Real-time communication	Server-sent events.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.02	1.5.0	Real-time communication	WebSockets.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.03	1.5.0	Real-time communication	Real-time notifications.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.04	1.5.0	Real-time communication	Record change subscriptions.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.05	1.5.0	Real-time communication	Workflow progress updates.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.06	1.5.0	Real-time communication	Job progress updates.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.07	1.5.0	Real-time communication	Dashboard updates.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.08	1.5.0	Real-time communication	Subscription authorization.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.09	1.5.0	Real-time communication	Channel permissions.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.10	1.5.0	Real-time communication	Tenant isolation.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.11	1.5.0	Real-time communication	Connection quotas.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.12	1.5.0	Real-time communication	Heartbeats.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.13	1.5.0	Real-time communication	Reconnection support.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.14	1.5.0	Real-time communication	Last-event replay.	verified	TestAuthorizedFeed TestWebSocketFeed
+38.15	1.5.0	Real-time communication	Multi-replica event distribution.	verified	TestRemoteCache
+39.01	1.5.0	Additional API protocols	gRPC generation.	verified	TestGeneratedProtocols
+39.02	1.5.0	Additional API protocols	Protocol Buffers generation.	verified	TestGeneratedProtocols
+39.03	1.5.0	Additional API protocols	gRPC client generation.	verified	TestGeneratedProtocols
+39.04	1.5.0	Additional API protocols	gRPC streaming.	verified	TestGeneratedProtocols
+39.05	1.5.0	Additional API protocols	REST-to-gRPC gateway generation.	verified	TestGeneratedProtocols
+39.06	1.5.0	Additional API protocols	GraphQL schema generation.	verified	TestGeneratedProtocols
+39.07	1.5.0	Additional API protocols	GraphQL resolvers.	verified	TestGeneratedProtocols
+39.08	1.5.0	Additional API protocols	GraphQL subscriptions.	verified	TestGeneratedProtocols
+39.09	1.5.0	Additional API protocols	GraphQL query complexity limits.	verified	TestGeneratedProtocols
+39.10	1.5.0	Additional API protocols	DataLoader-style batching.	verified	TestGeneratedProtocols
+39.11	1.5.0	Additional API protocols	Optional SOAP and XML integration for legacy systems.	verified	TestSOAPExchange
+40.01	0.6.0	Database migration engine	Versioned migrations.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.02	0.6.0	Database migration engine	Migration generation from specification differences.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.03	0.6.0	Database migration engine	Migration previews.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.04	0.6.0	Database migration engine	SQL previews.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.05	0.6.0	Database migration engine	Forward migrations.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.06	0.6.0	Database migration engine	Reversible migrations where safe.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.07	0.6.0	Database migration engine	Migration history.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.08	0.6.0	Database migration engine	Migration checksums.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.09	0.6.0	Database migration engine	Migration locking.	verified	TestMigrationRepositories
+40.10	0.6.0	Database migration engine	Migration drift detection.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.11	0.6.0	Database migration engine	Data backfills.	verified	TestProjectionBackfill TestBatchedDefaults
+40.12	0.6.0	Database migration engine	Resumable backfills.	verified	TestBatchedDefaults
+40.13	0.6.0	Database migration engine	Batched migrations.	verified	TestBatchedDefaults
+40.14	0.6.0	Database migration engine	Expand-and-contract migrations.	verified	TestExpandContract
+40.15	0.6.0	Database migration engine	Destructive change detection.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.16	0.6.0	Database migration engine	Compatibility checks.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.17	0.6.0	Database migration engine	Pre-migration validation.	verified	TestMigrationRepositories
+40.18	0.6.0	Database migration engine	Post-migration verification.	verified	TestProjectionBackfill TestMigrationRepositories
+40.19	0.6.0	Database migration engine	Migration testing against existing data.	verified	TestMigrationRepositories
+40.20	0.6.0	Database migration engine	Rollback plans.	verified	TestVersionedMigrationCommands TestExpandContract
+40.21	0.6.0	Database migration engine	Backup integration.	verified	TestBatchedDefaults
+40.22	0.6.0	Database migration engine	Per-service migrations.	verified	TestVersionedMigrationCommands TestMigrationRepositories
+40.23	0.6.0	Database migration engine	Per-tenant migrations.	verified	TestMigrationRepositories
+41.01	0.6.0	Native relational storage	document — Existing JSONB and JSON model	verified	TestRepositorySQLite TestRepositoryPostgres
+41.02	0.6.0	Native relational storage	relational — Typed tables and native database constraints	verified	TestNativeRecords TestNativeStoragePolicy
+41.03	0.6.0	Native relational storage	hybrid — Selected typed columns alongside flexible JSON data	verified	TestHybridRepository TestColumnPolicy
+41.04	0.6.0	Native relational storage	Table-per-entity generation.	verified	TestHybridRepository TestColumnPolicy
+41.05	0.6.0	Native relational storage	Typed SQL columns.	verified	TestHybridRepository TestColumnPolicy
+41.06	0.6.0	Native relational storage	Native decimal columns.	verified	TestHybridRepository TestColumnPolicy
+41.07	0.6.0	Native relational storage	Foreign keys.	verified	TestHybridRepository TestNativeRecords TestNativeStoragePolicy
+41.08	0.6.0	Native relational storage	Check constraints.	verified	TestHybridRepository TestNativeRecords TestNativeStoragePolicy
+41.09	0.6.0	Native relational storage	Composite keys.	verified	TestNativeRecords TestNativeStoragePolicy
+41.10	0.6.0	Native relational storage	Junction tables.	verified	TestNativeJunction
+41.11	0.6.0	Native relational storage	Database-generated values.	verified	TestNativeJunction
+41.12	0.6.0	Native relational storage	Native timestamps.	verified	TestNativeRecords TestNativeStoragePolicy
+41.13	0.6.0	Native relational storage	Native UUID columns.	verified	TestHybridRepository TestColumnPolicy
+41.14	0.6.0	Native relational storage	Generated columns.	verified	TestNativeJunction
+41.15	0.6.0	Native relational storage	Database views.	verified	TestHybridRepository TestColumnPolicy
+41.16	0.6.0	Native relational storage	Materialized views.	verified	TestDatabaseOperations
+41.17	0.6.0	Native relational storage	Table partitioning.	verified	TestDatabaseOperations
+41.18	0.6.0	Native relational storage	Migration between supported storage strategies.	verified	TestProjectionBackfill TestNativeConversion TestNativeAdoptionRequiresMigration TestNativeRejectsCoercion
+41.19	0.6.0	Native relational storage	SQL query generation.	verified	TestHybridRepository TestColumnPolicy
+41.20	0.6.0	Native relational storage	Repository behavior parity tests.	verified	TestRepositorySQLite TestRepositoryPostgres
+42.01	2.0.0	Additional database adapters	MySQL	verified	TestSQLProfiles TestPortablePlaceholders TestInstallBusinessPackages
+42.02	2.0.0	Additional database adapters	MariaDB	verified	TestSQLProfiles TestPortablePlaceholders TestInstallBusinessPackages
+42.03	2.0.0	Additional database adapters	Microsoft SQL Server	verified	TestSQLProfiles TestPortablePlaceholders TestInstallBusinessPackages
+42.04	2.0.0	Additional database adapters	Oracle Database	verified	TestOracleIsolation TestSQLProfiles TestPortablePlaceholders TestInstallBusinessPackages
+42.05	2.0.0	Additional database adapters	MongoDB	verified	TestMongoTransactions TestInstallBusinessPackages
+42.06	2.0.0	Additional database adapters	CockroachDB	verified	TestSQLProfiles TestPortablePlaceholders TestInstallBusinessPackages
+42.07	2.0.0	Additional database adapters	PostGIS	verified	TestSQLProfiles TestPortablePlaceholders TestSpatialIndex TestInstallBusinessPackages
+43.01	0.6.0	Database performance and management	Connection pool configuration.	verified	TestPoolLimits
+43.02	0.6.0	Database performance and management	Connection pool metrics.	verified	TestPoolMetrics
+43.03	0.6.0	Database performance and management	Slow query reporting.	verified	TestDatabaseSignals
+43.04	0.6.0	Database performance and management	Query execution statistics.	verified	TestDatabaseSignals
+43.05	0.6.0	Database performance and management	Index recommendations.	verified	TestDatabaseOperations
+43.06	0.6.0	Database performance and management	Query plan inspection.	verified	TestDatabaseOperations
+43.07	0.6.0	Database performance and management	N+1 query detection.	verified	TestDatabaseSignals
+43.08	0.6.0	Database performance and management	Statement timeouts.	verified	TestPoolLimits
+43.09	0.6.0	Database performance and management	Lock timeouts.	verified	TestPoolLimits
+43.10	0.6.0	Database performance and management	Read replica support.	verified	TestPhysicalStandby TestReadRouting
+43.11	0.6.0	Database performance and management	Explicit consistency selection.	verified	TestPhysicalStandby TestReadRouting
+43.12	0.6.0	Database performance and management	Read-after-write consistency.	verified	TestHybridRepository
+43.13	0.6.0	Database performance and management	Batch inserts.	verified	TestBatchAndExportCursor TestScopedExport
+43.14	0.6.0	Database performance and management	Batch updates.	verified	TestBatchAndExportCursor TestScopedExport
+43.15	0.6.0	Database performance and management	Efficient large exports.	verified	TestBatchAndExportCursor TestScopedExport
+43.16	0.6.0	Database performance and management	Partition management.	verified	TestDatabaseOperations
+43.17	0.6.0	Database performance and management	Database maintenance commands.	verified	TestDatabaseOperations
+43.18	0.6.0	Database performance and management	Data integrity verification.	verified	TestProjectionBackfill TestNativeRejectsCoercion TestRepairProjection TestDatabaseOperations
+43.19	0.6.0	Database performance and management	Database size reporting.	verified	TestDatabaseOperations
+43.20	0.6.0	Database performance and management	Automated performance benchmarks.	verified	TestLookupBenchmark
+44.01	1.6.0	Structured logging	Structured JSON logs.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.02	1.6.0	Structured logging	Configurable log levels.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.03	1.6.0	Structured logging	Request logging.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.04	1.6.0	Structured logging	Correlation IDs.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.05	1.6.0	Structured logging	Trace IDs.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.06	1.6.0	Structured logging	Service identifiers.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.07	1.6.0	Structured logging	Business operation identifiers.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.08	1.6.0	Structured logging	Structured error context.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.09	1.6.0	Structured logging	Sensitive-field redaction.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.10	1.6.0	Structured logging	Log sampling.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.11	1.6.0	Structured logging	Configurable log destinations.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.12	1.6.0	Structured logging	Centralized logging integrations.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.13	1.6.0	Structured logging	OpenTelemetry log export.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+44.14	1.6.0	Structured logging	Audit and operational log separation.	verified	TestTraceDestinations TestAuditCheckpoint TestTelemetryExport
+45.01	1.6.0	Metrics and monitoring	Prometheus metrics.	verified	TestProtectedMetrics
+45.02	1.6.0	Metrics and monitoring	Request counts.	verified	TestProtectedMetrics
+45.03	1.6.0	Metrics and monitoring	Request latency histograms.	verified	TestProtectedLatency
+45.04	1.6.0	Metrics and monitoring	Error rates.	verified	TestProtectedLatency
+45.05	1.6.0	Metrics and monitoring	Database connection metrics.	verified	TestPoolMetrics
+45.06	1.6.0	Metrics and monitoring	Database query latency.	verified	TestReadLatencyMetric
+45.07	1.6.0	Metrics and monitoring	Worker metrics.	verified	TestWorkloadMetrics
+45.08	1.6.0	Metrics and monitoring	Outbox backlog.	verified	TestWorkloadMetrics
+45.09	1.6.0	Metrics and monitoring	Event delivery failures.	verified	TestWorkloadMetrics
+45.10	1.6.0	Metrics and monitoring	Queue depth.	verified	TestWorkloadMetrics
+45.11	1.6.0	Metrics and monitoring	Job execution metrics.	verified	TestWorkloadMetrics
+45.12	1.6.0	Metrics and monitoring	Cache hit rates.	verified	TestWorkloadMetrics
+45.13	1.6.0	Metrics and monitoring	Authentication failure metrics.	verified	TestProtectedLatency
+45.14	1.6.0	Metrics and monitoring	Rate-limit metrics.	verified	TestProtectedLatency
+45.15	1.6.0	Metrics and monitoring	Business operation metrics.	verified	TestWorkloadMetrics
+45.16	1.6.0	Metrics and monitoring	SLA metrics.	verified	TestWorkloadMetrics
+45.17	1.6.0	Metrics and monitoring	Generated Grafana dashboards.	verified	TestGeneratedMonitoring
+45.18	1.6.0	Metrics and monitoring	Alerting rule templates.	verified	TestGeneratedMonitoring
+46.01	1.6.0	Distributed tracing	OpenTelemetry integration.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.02	1.6.0	Distributed tracing	OTLP exporters.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.03	1.6.0	Distributed tracing	W3C trace context.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.04	1.6.0	Distributed tracing	HTTP tracing.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.05	1.6.0	Distributed tracing	Database tracing.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.06	1.6.0	Distributed tracing	Application use-case tracing.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.07	1.6.0	Distributed tracing	Background job tracing.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.08	1.6.0	Distributed tracing	Event propagation.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.09	1.6.0	Distributed tracing	Cross-service tracing.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.10	1.6.0	Distributed tracing	Custom spans.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.11	1.6.0	Distributed tracing	Sampling configuration.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.12	1.6.0	Distributed tracing	Sensitive-attribute filtering.	verified	TestTelemetryExport TestSamplingPolicy TestGeneratedObservation
+46.13	1.6.0	Distributed tracing	Jaeger integration.	verified	TestTraceDestinations
+46.14	1.6.0	Distributed tracing	Grafana Tempo integration.	verified	TestTraceDestinations
+47.01	1.6.0	Containerization and deployment	Generated multi-stage Dockerfiles.	verified	TestDeliveryOverlays
+47.02	1.6.0	Containerization and deployment	Minimal runtime containers.	verified	TestDeliveryOverlays
+47.03	1.6.0	Containerization and deployment	Non-root containers.	verified	TestDeliveryOverlays
+47.04	1.6.0	Containerization and deployment	`.dockerignore` generation.	verified	TestDeliveryOverlays
+47.05	1.6.0	Containerization and deployment	Complete application Docker Compose setup.	verified	TestDeliveryOverlays TestGatewayBundles TestWorkspaceLaunch
+47.06	1.6.0	Containerization and deployment	Multi-service Compose generation.	verified	TestDeliveryOverlays TestGatewayBundles TestWorkspaceLaunch
+47.07	1.6.0	Containerization and deployment	Kubernetes manifests.	verified	deploy/verify.py
+47.08	1.6.0	Containerization and deployment	Helm charts.	verified	deploy/verify.py
+47.09	1.6.0	Containerization and deployment	Kustomize overlays.	verified	TestDeliveryOverlays
+47.10	1.6.0	Containerization and deployment	Deployment configuration.	verified	deploy/verify.py
+47.11	1.6.0	Containerization and deployment	Stateful configuration where applicable.	verified	TestDeliveryOverlays TestGatewayBundles TestWorkspaceLaunch
+47.12	1.6.0	Containerization and deployment	Horizontal scaling.	verified	deploy/verify.py
+47.13	1.6.0	Containerization and deployment	Resource requests and limits.	verified	deploy/verify.py
+47.14	1.6.0	Containerization and deployment	Startup probes.	verified	deploy/verify.py
+47.15	1.6.0	Containerization and deployment	Liveness probes.	verified	deploy/verify.py
+47.16	1.6.0	Containerization and deployment	Readiness probes.	verified	deploy/verify.py
+47.17	1.6.0	Containerization and deployment	Migration jobs.	verified	deploy/verify.py
+47.18	1.6.0	Containerization and deployment	Worker deployments.	verified	deploy/verify.py
+47.19	1.6.0	Containerization and deployment	Scheduled job deployments.	verified	deploy/verify.py TestRetentionFile
+47.20	1.6.0	Containerization and deployment	Pod disruption budgets.	verified	deploy/verify.py
+47.21	1.6.0	Containerization and deployment	Network policies.	verified	deploy/verify.py
+47.22	1.6.0	Containerization and deployment	Ingress configuration.	verified	deploy/verify.py
+47.23	1.6.0	Containerization and deployment	TLS configuration.	verified	deploy/verify.py
+47.24	1.6.0	Containerization and deployment	Rolling deployments.	verified	deploy/verify.py
+47.25	1.6.0	Containerization and deployment	Blue-green deployment templates.	verified	TestDeliveryOverlays
+47.26	1.6.0	Containerization and deployment	Canary deployment templates.	verified	TestDeliveryOverlays
+47.27	1.6.0	Containerization and deployment	Rollback scripts.	verified	TestDeliveryOverlays
+47.28	1.6.0	Containerization and deployment	Linux systemd service generation.	verified	TestDeliveryOverlays
+48.01	1.6.0	API gateway and service networking	Gateway configuration generation.	verified	TestGatewayBundles
+48.02	1.6.0	API gateway and service networking	Kong integration.	verified	TestGatewayBundles
+48.03	1.6.0	API gateway and service networking	Traefik integration.	verified	TestGatewayBundles
+48.04	1.6.0	API gateway and service networking	Envoy integration.	verified	TestGatewayBundles
+48.05	1.6.0	API gateway and service networking	NGINX configuration.	verified	TestGatewayBundles
+48.06	1.6.0	API gateway and service networking	Kubernetes Gateway API support.	verified	TestGatewayBundles
+48.07	1.6.0	API gateway and service networking	Public and private route separation.	verified	TestGatewayBundles TestWorkspaceProcess
+48.08	1.6.0	API gateway and service networking	Gateway authentication policies.	verified	TestGatewayBundles TestWorkspaceProcess
+48.09	1.6.0	API gateway and service networking	Rate-limit declarations.	verified	TestGatewayBundles
+48.10	1.6.0	API gateway and service networking	Request size limits.	verified	TestGatewayBundles
+48.11	1.6.0	API gateway and service networking	Version routing.	verified	TestGatewayBundles
+48.12	1.6.0	API gateway and service networking	Service discovery configuration.	verified	TestGatewayBundles
+48.13	1.6.0	API gateway and service networking	Gateway route verification.	verified	TestGatewayBundles
+48.14	1.6.0	API gateway and service networking	Route drift detection.	verified	TestGatewayBundles
+48.15	1.6.0	API gateway and service networking	Mutual TLS configuration.	verified	TestGatewayBundles TestWorkspaceProcess
+48.16	1.6.0	API gateway and service networking	Gateway access logging.	verified	TestGatewayBundles
+49.01	1.6.0	Configuration and secrets management	Typed configuration declarations.	verified	TestRolloutSettings TestSettingsExamples
+49.02	1.6.0	Configuration and secrets management	Configuration schema generation.	verified	TestRolloutSettings TestSettingsExamples
+49.03	1.6.0	Configuration and secrets management	Configuration validation.	verified	TestRolloutSettings TestSettingsExamples
+49.04	1.6.0	Configuration and secrets management	Environment-specific configuration.	verified	TestRolloutSettings TestSettingsExamples
+49.05	1.6.0	Configuration and secrets management	Configuration templates.	verified	TestRolloutSettings TestSettingsExamples
+49.06	1.6.0	Configuration and secrets management	Configuration documentation.	verified	TestRolloutSettings TestSettingsExamples
+49.07	1.6.0	Configuration and secrets management	Startup configuration checks.	verified	TestRolloutSettings TestSettingsExamples
+49.08	1.6.0	Configuration and secrets management	Secret file support.	verified	TestMountedSettings
+49.09	1.6.0	Configuration and secrets management	HashiCorp Vault integration.	verified	TestVaultTransit TestMountedSettings
+49.10	1.6.0	Configuration and secrets management	Kubernetes Secrets integration.	verified	TestDeliveryOverlays deploy/verify.py
+49.11	1.6.0	Configuration and secrets management	External secret manager adapters.	verified	TestVaultTransit TestMountedSettings
+49.12	1.6.0	Configuration and secrets management	Secret rotation.	verified	TestEnvelopeRotation TestDiscoveryAndRotation
+49.13	1.6.0	Configuration and secrets management	Certificate renewal.	verified	TestCertificateRenewal TestWorkspaceProcess
+49.14	1.6.0	Configuration and secrets management	Controlled configuration reloads.	verified	TestRolloutSettings TestSettingsExamples
+49.15	1.6.0	Configuration and secrets management	Configuration change history.	verified	TestRolloutSettings TestSettingsExamples
+49.16	1.6.0	Configuration and secrets management	Feature flags.	verified	TestRolloutSettings TestSettingsExamples
+49.17	1.6.0	Configuration and secrets management	Feature rollout controls.	verified	TestRolloutSettings TestSettingsExamples
+50.01	1.6.0	Backup, recovery and disaster recovery	Backup commands.	verified	TestServiceRecoveryExercise TestProtectedPostgresRestore TestProtectedRestore
+50.02	1.6.0	Backup, recovery and disaster recovery	Scheduled backups.	verified	TestServiceRecoveryExercise
+50.03	1.6.0	Backup, recovery and disaster recovery	Encrypted backups.	verified	TestServiceRecoveryExercise
+50.04	1.6.0	Backup, recovery and disaster recovery	Backup verification.	verified	TestServiceRecoveryExercise TestProtectedPostgresRestore TestProtectedRestore
+50.05	1.6.0	Backup, recovery and disaster recovery	Restore commands.	verified	TestServiceRecoveryExercise TestProtectedPostgresRestore TestProtectedRestore
+50.06	1.6.0	Backup, recovery and disaster recovery	Isolated restoration drills.	verified	TestServiceRecoveryExercise TestProtectedPostgresRestore TestProtectedRestore
+50.07	1.6.0	Backup, recovery and disaster recovery	Point-in-time recovery integration.	verified	TestServiceRecoveryExercise
+50.08	1.6.0	Backup, recovery and disaster recovery	Attachment backup coordination.	verified	TestServiceRecoveryExercise TestAttachmentRecovery TestTenantTransfer TestFileTransactions
+50.09	1.6.0	Backup, recovery and disaster recovery	Database and file consistency checks.	verified	TestServiceRecoveryExercise TestAttachmentRecovery TestTenantTransfer TestFileTransactions
+50.10	1.6.0	Backup, recovery and disaster recovery	Audit checkpoint verification.	verified	TestAuditCheckpoint TestTenantTransfer
+50.11	1.6.0	Backup, recovery and disaster recovery	Event delivery reconciliation.	verified	TestServiceRecoveryExercise TestColdRestorePostgres
+50.12	1.6.0	Backup, recovery and disaster recovery	Recovery manifests.	verified	TestServiceRecoveryExercise
+50.13	1.6.0	Backup, recovery and disaster recovery	Recovery time measurements.	verified	TestServiceRecoveryExercise TestColdRestorePostgres
+50.14	1.6.0	Backup, recovery and disaster recovery	Recovery point reporting.	verified	TestServiceRecoveryExercise
+50.15	1.6.0	Backup, recovery and disaster recovery	Disaster recovery runbooks.	verified	TestServiceRecoveryExercise
+50.16	1.6.0	Backup, recovery and disaster recovery	Service-specific recovery tests.	verified	TestServiceRecoveryExercise TestColdRestorePostgres
+50.17	1.6.0	Backup, recovery and disaster recovery	Multi-service recovery exercises.	verified	TestServiceRecoveryExercise
+51.01	1.0.0	Release management	Semantic release versions.	verified	TestReleaseEvidence
+51.02	1.0.0	Release management	Reproducible builds.	verified	TestReleaseEvidence
+51.03	1.0.0	Release management	Release manifests.	verified	TestReleaseEvidence
+51.04	1.0.0	Release management	Source tree checksums.	verified	TestReleaseEvidence
+51.05	1.0.0	Release management	Binary checksums.	verified	TestReleaseEvidence
+51.06	1.0.0	Release management	Software bills of materials.	verified	TestReleaseEvidence
+51.07	1.0.0	Release management	Dependency inventories.	verified	TestReleaseEvidence
+51.08	1.0.0	Release management	Build provenance.	verified	TestReleaseEvidence
+51.09	1.0.0	Release management	Artifact signing.	verified	TestReleaseEvidence
+51.10	1.0.0	Release management	Configuration compatibility checks.	verified	TestReleaseEvidence TestVersionedMigrationCommands TestSpecMigration
+51.11	1.0.0	Release management	Migration readiness checks.	verified	TestReleaseEvidence TestVersionedMigrationCommands TestSpecMigration
+51.12	1.0.0	Release management	Deployment preflight checks.	verified	TestReleaseEvidence
+51.13	1.0.0	Release management	Approval records.	verified	TestReleaseEvidence TestReleaseCommands
+51.14	1.0.0	Release management	Release evidence generation.	verified	TestReleaseEvidence
+51.15	1.0.0	Release management	Local verification gates.	verified	TestReleaseEvidence TestGeneratedTestKit TestLiveGeneratedKit
+51.16	1.0.0	Release management	Self-hosted CI templates.	verified	TestReleaseEvidence TestGeneratedTestKit TestLiveGeneratedKit
+51.17	1.0.0	Release management	Smoke tests.	verified	TestReleaseEvidence TestReleaseCommands TestEnterpriseReleaseProbe
+51.18	1.0.0	Release management	Post-deployment verification.	verified	TestReleaseEvidence TestReleaseCommands TestEnterpriseReleaseProbe
+51.19	1.0.0	Release management	Rollback verification.	verified	TestReleaseEvidence TestReleaseCommands TestEnterpriseReleaseProbe
+52.01	0.9.0	Specification language enhancements	YAML specifications.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.02	0.9.0	Specification language enhancements	JSON specifications.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.03	0.9.0	Specification language enhancements	JSON Schema definitions for specifications.	verified	TestProjectMetadata
+52.04	0.9.0	Specification language enhancements	Editor autocomplete.	verified	TestProjectMetadata
+52.05	0.9.0	Specification language enhancements	Inline specification diagnostics.	verified	TestSpecOrderAndDiagnostics
+52.06	0.9.0	Specification language enhancements	Reusable field definitions.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.07	0.9.0	Specification language enhancements	Reusable module fragments.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.08	0.9.0	Specification language enhancements	Reusable validation definitions.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.09	0.9.0	Specification language enhancements	Reusable workflow definitions.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.10	0.9.0	Specification language enhancements	Reusable policy definitions.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.11	0.9.0	Specification language enhancements	Specification imports.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.12	0.9.0	Specification language enhancements	Specification composition.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.13	0.9.0	Specification language enhancements	Specification inheritance with explicit override rules.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.14	0.9.0	Specification language enhancements	Specification versioning.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+52.15	0.9.0	Specification language enhancements	Specification formatting.	verified	TestSpecTools TestSpecOrderAndDiagnostics
+52.16	0.9.0	Specification language enhancements	Specification linting.	verified	TestSpecTools TestSpecOrderAndDiagnostics
+52.17	0.9.0	Specification language enhancements	Specification comparison.	verified	TestSpecificationDiff TestAPICompatibilityReport
+52.18	0.9.0	Specification language enhancements	Compatibility checking.	verified	TestSpecificationDiff TestAPICompatibilityReport
+52.19	0.9.0	Specification language enhancements	Specification migration.	verified	TestSpecMigration
+52.20	0.9.0	Specification language enhancements	Dependency visualization.	verified	TestGraphDOT
+52.21	0.9.0	Specification language enhancements	Deterministic specification compilation.	verified	TestSpecSources TestSpecOrderAndDiagnostics
+53.01	0.9.0	Plugin and extension system	Extension registration.	verified	TestSignedExtensions TestExtensionSafety
+53.02	0.9.0	Plugin and extension system	Extension manifests.	verified	TestSignedExtensions TestExtensionSafety
+53.03	0.9.0	Plugin and extension system	Version compatibility declarations.	verified	TestSignedExtensions TestExtensionSafety
+53.04	0.9.0	Plugin and extension system	Custom field types.	verified	TestExtensionFieldTypes TestReusableValidation
+53.05	0.9.0	Plugin and extension system	Custom validators.	verified	TestExtensionFieldTypes TestReusableValidation
+53.06	0.9.0	Plugin and extension system	Custom generators.	verified	TestSignedExtensions TestExtensionSafety
+53.07	0.9.0	Plugin and extension system	Custom templates.	verified	TestSignedExtensions TestExtensionSafety
+53.08	0.9.0	Plugin and extension system	Custom storage adapters.	verified	TestExtensionProviders
+53.09	0.9.0	Plugin and extension system	Authentication adapters.	verified	TestExtensionProviders
+53.10	0.9.0	Plugin and extension system	Authorization adapters.	verified	TestExtensionProviders
+53.11	0.9.0	Plugin and extension system	Notification providers.	verified	TestExtensionProviders
+53.12	0.9.0	Plugin and extension system	Payment providers.	verified	TestExtensionProviders
+53.13	0.9.0	Plugin and extension system	Event publishers.	verified	TestExtensionProviders
+53.14	0.9.0	Plugin and extension system	Custom CLI commands.	verified	TestSignedExtensions TestExtensionSafety
+53.15	0.9.0	Plugin and extension system	Extension dependency management.	verified	TestSignedExtensions TestExtensionSafety
+53.16	0.9.0	Plugin and extension system	Extension testing.	verified	TestSignedExtensions TestExtensionSafety
+53.17	0.9.0	Plugin and extension system	Extension documentation generation.	verified	TestSignedExtensions TestExtensionSafety
+53.18	0.9.0	Plugin and extension system	Trusted extension verification.	verified	TestSignedExtensions TestExtensionSafety
+53.19	0.9.0	Plugin and extension system	Extension lockfiles.	verified	TestSignedExtensions TestExtensionSafety
+53.20	0.9.0	Plugin and extension system	Offline extension installation.	verified	TestSignedExtensions TestExtensionSafety
+54.01	0.9.0	Expanded CLI	kimepop-go init — Initialize an existing directory	verified	TestInitializeDirectory
+54.02	0.9.0	Expanded CLI	kimepop-go validate — Validate specifications	verified	TestSpecTools TestSpecOrderAndDiagnostics
+54.03	0.9.0	Expanded CLI	kimepop-go lint — Identify specification and architecture issues	verified	TestSpecTools TestSpecOrderAndDiagnostics
+54.04	0.9.0	Expanded CLI	kimepop-go fmt — Format specifications	verified	TestSpecTools TestSpecOrderAndDiagnostics
+54.05	0.9.0	Expanded CLI	kimepop-go diff — Compare generated changes	verified	TestSpecTools TestSpecOrderAndDiagnostics
+54.06	0.9.0	Expanded CLI	kimepop-go plan — Produce an implementation plan	verified	TestSpecTools TestSpecOrderAndDiagnostics
+54.07	0.9.0	Expanded CLI	kimepop-go inspect — Inspect project capabilities	verified	TestSpecTools TestSpecOrderAndDiagnostics
+54.08	0.9.0	Expanded CLI	kimepop-go graph — Generate dependency diagrams	verified	TestSpecTools TestSpecOrderAndDiagnostics
+54.09	0.9.0	Expanded CLI	kimepop-go routes — List registered routes	verified	TestSpecTools TestSpecOrderAndDiagnostics
+54.10	0.9.0	Expanded CLI	kimepop-go permissions — Inspect permissions	verified	TestProjectMetadata TestPermissionInspection
+54.11	0.9.0	Expanded CLI	kimepop-go workflow — Manage workflows	verified	TestWorkflowCLI
+54.12	0.9.0	Expanded CLI	kimepop-go migrate — Manage database migrations	verified	TestVersionedMigrationCommands
+54.13	0.9.0	Expanded CLI	kimepop-go seed — Seed application data	verified	TestDevelopmentCommands
+54.14	0.9.0	Expanded CLI	kimepop-go fixtures — Generate synthetic data	verified	TestProjectMetadata
+54.15	0.9.0	Expanded CLI	kimepop-go test — Run generated test suites	verified	TestLocalToolchain
+54.16	0.9.0	Expanded CLI	kimepop-go verify — Run comprehensive verification	verified	TestLocalToolchain
+54.17	0.9.0	Expanded CLI	kimepop-go benchmark — Run performance tests	verified	TestLocalToolchain
+54.18	0.9.0	Expanded CLI	kimepop-go serve — Start development services	verified	TestDevelopmentCommands
+54.19	0.9.0	Expanded CLI	kimepop-go dev — Run development mode with reload	verified	TestDevelopmentCommands
+54.20	0.9.0	Expanded CLI	kimepop-go build — Build release binaries	verified	TestLocalToolchain
+54.21	0.9.0	Expanded CLI	kimepop-go package — Package release artifacts	verified	TestLocalToolchain
+54.22	0.9.0	Expanded CLI	kimepop-go deploy — Execute configured deployment workflows	verified	TestReleaseCommands
+54.23	0.9.0	Expanded CLI	kimepop-go rollback — Execute approved rollback procedures	verified	TestReleaseCommands
+54.24	0.9.0	Expanded CLI	kimepop-go backup — Create backups	verified	TestProtectedRestore TestBatchedDefaults
+54.25	0.9.0	Expanded CLI	kimepop-go restore — Restore backups	verified	TestProtectedRestore TestProtectedPostgresRestore
+54.26	0.9.0	Expanded CLI	kimepop-go sdk — Generate client SDKs	verified	TestGoSDK
+54.27	0.9.0	Expanded CLI	kimepop-go docs — Generate documentation	verified	TestLocalToolchain
+54.28	0.9.0	Expanded CLI	kimepop-go add — Install optional extensions	verified	TestSignedExtensions TestExtensionSafety TestExtensionProviders
+54.29	0.9.0	Expanded CLI	kimepop-go remove — Remove supported extensions safely	verified	TestSignedExtensions TestExtensionSafety TestExtensionProviders
+54.30	0.9.0	Expanded CLI	kimepop-go completion — Generate shell completion	verified	TestProjectMetadata
+54.31	0.9.0	Expanded CLI	kimepop-go version — Display detailed version information	verified	TestProjectMetadata
+54.32	0.9.0	Expanded CLI	Interactive project creation.	verified	TestAutomationCLI
+54.33	0.9.0	Expanded CLI	Interactive module generation.	verified	TestAutomationCLI
+54.34	0.9.0	Expanded CLI	Machine-readable JSON output.	verified	TestSpecTools TestSpecOrderAndDiagnostics
+54.35	0.9.0	Expanded CLI	Non-interactive automation mode.	verified	TestSpecTools TestSpecOrderAndDiagnostics
+54.36	0.9.0	Expanded CLI	Shell autocomplete.	verified	TestProjectMetadata
+54.37	0.9.0	Expanded CLI	Consistent exit codes.	verified	TestAutomationCLI
+54.38	0.9.0	Expanded CLI	Structured diagnostics.	verified	TestSpecOrderAndDiagnostics
+54.39	0.9.0	Expanded CLI	File and line references.	verified	TestSpecOrderAndDiagnostics
+54.40	0.9.0	Expanded CLI	Upgrade compatibility reports.	verified	TestConventionsAndUpgradeReport
+54.41	0.9.0	Expanded CLI	Offline operation.	verified	TestAutomationCLI
+54.42	0.9.0	Expanded CLI	Configurable project conventions.	verified	TestConventionsAndUpgradeReport
+55.01	0.9.0	Workspace management improvements	In-place workspace upgrades.	verified	TestWorkspaceSync TestWorkspaceSafeSync
+55.02	0.9.0	Workspace management improvements	Workspace synchronization.	verified	TestWorkspaceSync TestWorkspaceSafeSync
+55.03	0.9.0	Workspace management improvements	Workspace change previews.	verified	TestWorkspaceSync TestWorkspaceSafeSync
+55.04	0.9.0	Workspace management improvements	Add service to existing workspace.	verified	TestWorkspaceSync TestWorkspaceSafeSync
+55.05	0.9.0	Workspace management improvements	Rename service.	verified	TestWorkspaceRelocation
+55.06	0.9.0	Workspace management improvements	Controlled service removal.	verified	TestWorkspaceSync TestWorkspaceSafeSync
+55.07	0.9.0	Workspace management improvements	Move module between services.	verified	TestWorkspaceRelocation
+55.08	0.9.0	Workspace management improvements	Service dependency graphs.	verified	TestWorkspaceRegistry
+55.09	0.9.0	Workspace management improvements	Contract dependency graphs.	verified	TestWorkspaceRegistry
+55.10	0.9.0	Workspace management improvements	Circular service dependency detection.	verified	TestWorkspaceRegistry
+55.11	0.9.0	Workspace management improvements	Workspace-wide permission inventory.	verified	TestWorkspaceRegistry
+55.12	0.9.0	Workspace management improvements	Shared contract registry.	verified	TestWorkspaceRegistry
+55.13	0.9.0	Workspace management improvements	Contract version management.	verified	TestWorkspaceRegistry
+55.14	0.9.0	Workspace management improvements	Breaking-change detection.	verified	TestWorkspaceSync TestWorkspaceSafeSync
+55.15	0.9.0	Workspace management improvements	Generated service clients.	verified	TestGoSDK
+55.16	0.9.0	Workspace management improvements	Cross-service integration tests.	verified	TestWorkspaceLaunch
+55.17	0.9.0	Workspace management improvements	Workspace-wide builds.	verified	TestWorkspaceSync TestWorkspaceSafeSync
+55.18	0.9.0	Workspace management improvements	Workspace-wide verification.	verified	TestWorkspaceSync TestWorkspaceSafeSync
+55.19	0.9.0	Workspace management improvements	Workspace-wide local startup.	verified	TestWorkspaceLaunch
+55.20	0.9.0	Workspace management improvements	Selective service startup.	verified	TestWorkspaceLaunch
+55.21	0.9.0	Workspace management improvements	Workspace infrastructure generation.	verified	TestWorkspaceLaunch
+55.22	0.9.0	Workspace management improvements	Workspace release manifests.	verified	TestWorkspaceRegistry
+55.23	0.9.0	Workspace management improvements	Authored handler preservation.	verified	TestWorkspaceSync TestWorkspaceSafeSync
+55.24	0.9.0	Workspace management improvements	Atomic rollback of unsuccessful generation.	verified	TestWorkspaceSync TestWorkspaceSafeSync
+56.01	0.9.0	OpenAPI and AsyncAPI improvements	OpenAPI 3.1 support.	verified	TestContractTools TestContractFailures
+56.02	0.9.0	OpenAPI and AsyncAPI improvements	Complete supported-schema parsing.	verified	TestContractTools TestContractFailures TestContractSchemaRules
+56.03	0.9.0	OpenAPI and AsyncAPI improvements	Local multi-file `$ref` resolution.	verified	TestContractTools TestContractFailures
+56.04	0.9.0	OpenAPI and AsyncAPI improvements	Request DTO generation.	verified	TestContractTools TestContractFailures
+56.05	0.9.0	OpenAPI and AsyncAPI improvements	Response DTO generation.	verified	TestContractTools TestContractFailures
+56.06	0.9.0	OpenAPI and AsyncAPI improvements	Request validators.	verified	TestContractTools TestContractFailures TestContractSchemaRules
+56.07	0.9.0	OpenAPI and AsyncAPI improvements	Response validators.	verified	TestContractTools TestContractFailures TestContractSchemaRules
+56.08	0.9.0	OpenAPI and AsyncAPI improvements	Parameter validation.	verified	TestContractTools TestContractFailures TestContractParameters
+56.09	0.9.0	OpenAPI and AsyncAPI improvements	Typed handler interfaces.	verified	TestContractTools TestContractFailures
+56.10	0.9.0	OpenAPI and AsyncAPI improvements	Typed application ports.	verified	TestContractTools TestContractFailures
+56.11	0.9.0	OpenAPI and AsyncAPI improvements	Error schema generation.	verified	TestContractTools TestContractFailures
+56.12	0.9.0	OpenAPI and AsyncAPI improvements	Authentication scheme mapping.	verified	TestContractTools TestContractFailures
+56.13	0.9.0	OpenAPI and AsyncAPI improvements	Permission extension mapping.	verified	TestWorkspaceRegistry TestWorkspaceAnonymousContracts
+56.14	0.9.0	OpenAPI and AsyncAPI improvements	Examples and fixtures.	verified	TestContractTools TestContractFailures
+56.15	0.9.0	OpenAPI and AsyncAPI improvements	Contract mocks.	verified	TestContractTools TestContractFailures
+56.16	0.9.0	OpenAPI and AsyncAPI improvements	Contract testing.	verified	TestContractTools TestContractFailures
+56.17	0.9.0	OpenAPI and AsyncAPI improvements	Contract compatibility analysis.	verified	TestContractTools TestContractFailures
+56.18	0.9.0	OpenAPI and AsyncAPI improvements	OpenAPI specification merging.	verified	TestContractTools TestContractFailures
+56.19	0.9.0	OpenAPI and AsyncAPI improvements	AsyncAPI parsing.	verified	TestContractTools TestContractFailures
+56.20	0.9.0	OpenAPI and AsyncAPI improvements	Event DTO generation.	verified	TestContractTools TestContractFailures TestContractSchemaRules
+56.21	0.9.0	OpenAPI and AsyncAPI improvements	Producer interfaces.	verified	TestContractTools TestContractFailures
+56.22	0.9.0	OpenAPI and AsyncAPI improvements	Consumer interfaces.	verified	TestContractTools TestContractFailures
+56.23	0.9.0	OpenAPI and AsyncAPI improvements	Event compatibility testing.	verified	TestContractTools TestContractFailures
+57.01	1.7.0	Client SDK generation	Go SDK.	verified	TestGoSDK
+57.02	1.7.0	Client SDK generation	TypeScript SDK.	verified	TestPortableSDK
+57.03	1.7.0	Client SDK generation	JavaScript SDK.	verified	TestPortableSDK
+57.04	1.7.0	Client SDK generation	Dart SDK.	verified	TestPortableSDK
+57.05	1.7.0	Client SDK generation	Kotlin SDK.	verified	TestPortableSDK
+57.06	1.7.0	Client SDK generation	Swift SDK.	verified	TestPortableSDK
+57.07	1.7.0	Client SDK generation	Java SDK.	verified	TestPortableSDK
+57.08	1.7.0	Client SDK generation	C# SDK.	verified	TestPortableSDK
+57.09	1.7.0	Client SDK generation	Python SDK.	verified	TestPortableSDK
+57.10	1.7.0	Client SDK generation	Typed request and response models.	verified	TestPortableSDK
+57.11	1.7.0	Client SDK generation	Authentication interceptors.	verified	TestPortableSDK
+57.12	1.7.0	Client SDK generation	Token refresh handling.	verified	TestPortableSDK
+57.13	1.7.0	Client SDK generation	Pagination helpers.	verified	TestBrowserTransfer
+57.14	1.7.0	Client SDK generation	File upload helpers.	verified	TestBrowserTransfer
+57.15	1.7.0	Client SDK generation	Error handling.	verified	TestPortableSDK
+57.16	1.7.0	Client SDK generation	Idempotency support.	verified	TestPortableSDK
+57.17	1.7.0	Client SDK generation	Retry configuration.	verified	TestPortableSDK
+57.18	1.7.0	Client SDK generation	Generated SDK tests.	verified	TestPortableSDK
+57.19	1.7.0	Client SDK generation	SDK versioning.	verified	TestSDKRevisionHistory
+57.20	1.7.0	Client SDK generation	SDK usage examples.	verified	TestPortableSDK
+58.01	1.7.0	Frontend integration support	Form schemas.	verified	TestClientMetadata
+58.02	1.7.0	Frontend integration support	Table column metadata.	verified	TestClientMetadata
+58.03	1.7.0	Frontend integration support	Field labels.	verified	TestClientMetadata
+58.04	1.7.0	Frontend integration support	Field descriptions.	verified	TestClientMetadata
+58.05	1.7.0	Frontend integration support	Validation metadata.	verified	TestClientMetadata
+58.06	1.7.0	Frontend integration support	Lookup definitions.	verified	TestClientMetadata
+58.07	1.7.0	Frontend integration support	Select option metadata.	verified	TestClientMetadata
+58.08	1.7.0	Frontend integration support	Search configurations.	verified	TestClientMetadata
+58.09	1.7.0	Frontend integration support	Filter configurations.	verified	TestClientMetadata
+58.10	1.7.0	Frontend integration support	Sort configurations.	verified	TestClientMetadata
+58.11	1.7.0	Frontend integration support	Lifecycle action metadata.	verified	TestClientMetadata
+58.12	1.7.0	Frontend integration support	Available-action endpoints.	verified	TestRecordActionsEndpoint
+58.13	1.7.0	Frontend integration support	Permission-aware navigation metadata.	verified	TestClientMetadata
+58.14	1.7.0	Frontend integration support	Dashboard definitions.	verified	TestClientMetadata
+58.15	1.7.0	Frontend integration support	API client generation.	verified	TestPortableSDK
+58.16	1.7.0	Frontend integration support	React Query integration.	verified	TestClientMetadata
+58.17	1.7.0	Frontend integration support	Generated TypeScript types.	verified	TestPortableSDK
+58.18	1.7.0	Frontend integration support	Optional administration application scaffolding.	verified	TestClientMetadata
+59.01	1.0.0	Enhanced testing	Property-based testing.	verified	TestGeneratedTestKit TestIAMTestKit TestLiveGeneratedKit
+59.02	1.0.0	Enhanced testing	Go fuzz testing.	verified	TestGeneratedTestKit TestIAMTestKit TestLiveGeneratedKit
+59.03	1.0.0	Enhanced testing	Mutation testing.	verified	TestGeneratedTestKit TestIAMTestKit TestLiveGeneratedKit
+59.04	1.0.0	Enhanced testing	Generated negative test cases.	verified	TestGeneratedTestKit TestIAMTestKit
+59.05	1.0.0	Enhanced testing	Generated permission matrix tests.	verified	TestGeneratedTestKit TestIAMTestKit
+59.06	1.0.0	Enhanced testing	Generated field-level access tests.	verified	TestGeneratedTestKit TestIAMTestKit
+59.07	1.0.0	Enhanced testing	Generated workflow path tests.	verified	TestGeneratedTestKit TestIAMTestKit
+59.08	1.0.0	Enhanced testing	Generated state-machine tests.	verified	TestGeneratedTestKit TestIAMTestKit
+59.09	1.0.0	Enhanced testing	Generated concurrency tests.	verified	TestGeneratedTestKit TestIAMTestKit
+59.10	1.0.0	Enhanced testing	Generated idempotency tests.	verified	TestGeneratedTestKit TestIAMTestKit
+59.11	1.0.0	Enhanced testing	Generated tenant isolation tests.	verified	TestGeneratedTestKit TestIAMTestKit
+59.12	1.0.0	Enhanced testing	Database migration tests.	verified	TestVersionedMigrationCommands TestProtectedPostgresRestore
+59.13	1.0.0	Enhanced testing	Upgrade compatibility tests.	verified	TestUpgradeChecksumIntegrity TestUpgradeSecurityEntrypoint
+59.14	1.0.0	Enhanced testing	API compatibility tests.	verified	TestAPICompatibilityReport TestGoSDK
+59.15	1.0.0	Enhanced testing	Consumer-driven contract testing.	verified	TestConsumerContract
+59.16	1.0.0	Enhanced testing	End-to-end workspace testing.	verified	TestWorkspaceProcess TestWorkspaceLaunch TestWorkspaceSync
+59.17	1.0.0	Enhanced testing	Fault injection.	verified	TestNodeHookEvents TestFileTransactions
+59.18	1.0.0	Enhanced testing	Load testing.	verified	TestLiveGeneratedKit
+59.19	1.0.0	Enhanced testing	Stress testing.	verified	TestLiveGeneratedKit
+59.20	1.0.0	Enhanced testing	Soak testing.	verified	TestLiveGeneratedKit
+59.21	1.0.0	Enhanced testing	Performance regression detection.	verified	TestLiveGeneratedKit
+59.22	1.0.0	Enhanced testing	Synthetic data factories.	verified	TestProjectMetadata
+59.23	1.0.0	Enhanced testing	Deterministic clocks.	verified	TestRecordSources
+59.24	1.0.0	Enhanced testing	Deterministic identifier generation for tests.	verified	TestRecordSources
+59.25	1.0.0	Enhanced testing	Testcontainers integration.	verified	TestContainerKit TestTestKitDependencyLock TestLiveGeneratedKit
+59.26	1.0.0	Enhanced testing	Generated Postman collections.	verified	TestGeneratedTestKit
+59.27	1.0.0	Enhanced testing	Bruno collections.	verified	TestGeneratedTestKit
+59.28	1.0.0	Enhanced testing	k6 performance scripts.	verified	TestGeneratedTestKit TestLiveGeneratedKit
+59.29	1.0.0	Enhanced testing	Test evidence reports.	verified	TestReleaseEvidence TestLiveGeneratedKit
+60.01	1.7.0	Documentation generation	Entity relationship diagrams.	verified	TestOfflineManual
+60.02	1.7.0	Documentation generation	Architecture diagrams.	verified	TestOfflineManual
+60.03	1.7.0	Documentation generation	Service dependency diagrams.	verified	TestOfflineManual TestWorkspaceRegistry
+60.04	1.7.0	Documentation generation	Sequence diagrams.	verified	TestOfflineManual
+60.05	1.7.0	Documentation generation	Workflow diagrams.	verified	TestOfflineManual
+60.06	1.7.0	Documentation generation	State transition diagrams.	verified	TestOfflineManual
+60.07	1.7.0	Documentation generation	Permission matrices.	verified	TestOfflineManual
+60.08	1.7.0	Documentation generation	Data dictionaries.	verified	TestOfflineManual
+60.09	1.7.0	Documentation generation	Database schema documentation.	verified	TestOfflineManual
+60.10	1.7.0	Documentation generation	Business rules documentation.	verified	TestOfflineManual
+60.11	1.7.0	Documentation generation	Event catalogues.	verified	TestOfflineManual
+60.12	1.7.0	Documentation generation	Integration guides.	verified	TestOfflineManual
+60.13	1.7.0	Documentation generation	Configuration references.	verified	TestOfflineManual
+60.14	1.7.0	Documentation generation	Operational runbooks.	verified	TestOfflineManual
+60.15	1.7.0	Documentation generation	Deployment guides.	verified	TestOfflineManual
+60.16	1.7.0	Documentation generation	Recovery guides.	verified	TestOfflineManual
+60.17	1.7.0	Documentation generation	Upgrade guides.	verified	TestOfflineManual
+60.18	1.7.0	Documentation generation	Architecture decision record templates.	verified	TestOfflineManual
+60.19	1.7.0	Documentation generation	Threat model templates.	verified	TestOfflineManual
+60.20	1.7.0	Documentation generation	Changelogs.	verified	TestSDKRevisionHistory
+60.21	1.7.0	Documentation generation	Versioned documentation.	verified	TestOfflineManual TestSDKRevisionHistory
+60.22	1.7.0	Documentation generation	Offline documentation bundles.	verified	TestOfflineManual
+60.23	1.7.0	Documentation generation	Mermaid diagram generation.	verified	TestOfflineManual
+61.01	2.0.0	Payments and billing	Payment requests.	verified	TestBilling TestInstallBusinessPackages
+61.02	2.0.0	Payments and billing	Payment orders.	verified	TestBilling TestInstallBusinessPackages
+61.03	2.0.0	Payments and billing	Invoices.	verified	TestBilling TestInstallBusinessPackages
+61.04	2.0.0	Payments and billing	Receipts.	verified	TestBilling TestInstallBusinessPackages
+61.05	2.0.0	Payments and billing	Payment references.	verified	TestBilling TestInstallBusinessPackages
+61.06	2.0.0	Payments and billing	Payment provider interfaces.	verified	TestBilling TestInstallBusinessPackages
+61.07	2.0.0	Payments and billing	Mobile money adapters.	verified	TestBilling TestInstallBusinessPackages
+61.08	2.0.0	Payments and billing	Bank integration adapters.	verified	TestBilling TestInstallBusinessPackages
+61.09	2.0.0	Payments and billing	Government payment gateway adapters.	verified	TestBilling TestInstallBusinessPackages
+61.10	2.0.0	Payments and billing	Payment callbacks.	verified	TestBilling TestInstallBusinessPackages
+61.11	2.0.0	Payments and billing	Payment status verification.	verified	TestBilling TestInstallBusinessPackages
+61.12	2.0.0	Payments and billing	Duplicate payment prevention.	verified	TestBilling TestInstallBusinessPackages
+61.13	2.0.0	Payments and billing	Partial payments.	verified	TestBilling TestInstallBusinessPackages
+61.14	2.0.0	Payments and billing	Overpayments.	verified	TestBilling TestInstallBusinessPackages
+61.15	2.0.0	Payments and billing	Refunds.	verified	TestBilling TestInstallBusinessPackages
+61.16	2.0.0	Payments and billing	Reversals.	verified	TestBilling TestInstallBusinessPackages
+61.17	2.0.0	Payments and billing	Payment reconciliation.	verified	TestBilling TestInstallBusinessPackages
+61.18	2.0.0	Payments and billing	Settlement reporting.	verified	TestBilling TestInstallBusinessPackages
+61.19	2.0.0	Payments and billing	Outstanding balances.	verified	TestBilling TestInstallBusinessPackages
+61.20	2.0.0	Payments and billing	Payment audit trails.	verified	TestBilling TestInstallBusinessPackages
+61.21	2.0.0	Payments and billing	Fee schedules.	verified	TestBilling TestInstallBusinessPackages
+61.22	2.0.0	Payments and billing	Effective-dated fee calculations.	verified	TestBilling TestInstallBusinessPackages
+61.23	2.0.0	Payments and billing	Tax calculations.	verified	TestBilling TestInstallBusinessPackages
+62.01	2.0.0	Financial accounting foundations	Chart of accounts.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.02	2.0.0	Financial accounting foundations	Double-entry journal generation.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.03	2.0.0	Financial accounting foundations	Balanced transaction enforcement.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.04	2.0.0	Financial accounting foundations	General ledger.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.05	2.0.0	Financial accounting foundations	Accounting periods.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.06	2.0.0	Financial accounting foundations	Financial years.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.07	2.0.0	Financial accounting foundations	Period closing.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.08	2.0.0	Financial accounting foundations	Controlled journal reversals.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.09	2.0.0	Financial accounting foundations	Cost centres.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.10	2.0.0	Financial accounting foundations	Budget allocations.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.11	2.0.0	Financial accounting foundations	Commitments.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.12	2.0.0	Financial accounting foundations	Expenditure tracking.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.13	2.0.0	Financial accounting foundations	Multi-currency support.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.14	2.0.0	Financial accounting foundations	Exchange rate histories.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.15	2.0.0	Financial accounting foundations	Trial balances.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.16	2.0.0	Financial accounting foundations	Financial reconciliation.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.17	2.0.0	Financial accounting foundations	Financial reporting.	verified	TestIndependentLedger TestInstallBusinessPackages
+62.18	2.0.0	Financial accounting foundations	Independent financial approvals.	verified	TestIndependentLedger TestInstallBusinessPackages
+63.01	2.0.0	Geographic information systems	PostGIS integration.	verified	TestSpatialRegister TestSpatialIndex TestInstallBusinessPackages
+63.02	2.0.0	Geographic information systems	Geographic coordinates.	verified	TestSpatialRegister TestSpatialIndex TestInstallBusinessPackages
+63.03	2.0.0	Geographic information systems	Points, lines and polygons.	verified	TestSpatialRegister TestSpatialIndex TestInstallBusinessPackages
+63.04	2.0.0	Geographic information systems	Administrative boundaries.	verified	TestSpatialRegister TestInstallBusinessPackages
+63.05	2.0.0	Geographic information systems	Spatial indexes.	verified	TestSpatialRegister TestSpatialIndex TestInstallBusinessPackages
+63.06	2.0.0	Geographic information systems	Distance calculations.	verified	TestSpatialRegister TestInstallBusinessPackages
+63.07	2.0.0	Geographic information systems	Proximity searches.	verified	TestSpatialRegister TestSpatialIndex TestInstallBusinessPackages
+63.08	2.0.0	Geographic information systems	Containment queries.	verified	TestSpatialRegister TestInstallBusinessPackages
+63.09	2.0.0	Geographic information systems	Geofencing.	verified	TestSpatialRegister TestInstallBusinessPackages
+63.10	2.0.0	Geographic information systems	Geographic hierarchies.	verified	TestSpatialRegister TestInstallBusinessPackages
+63.11	2.0.0	Geographic information systems	GeoJSON import and export.	verified	TestSpatialRegister TestInstallBusinessPackages
+63.12	2.0.0	Geographic information systems	Map-ready API responses.	verified	TestSpatialRegister TestInstallBusinessPackages
+63.13	2.0.0	Geographic information systems	Location-based assignment.	verified	TestSpatialRegister TestInstallBusinessPackages
+63.14	2.0.0	Geographic information systems	Inspection location recording.	verified	TestSpatialRegister TestInstallBusinessPackages
+63.15	2.0.0	Geographic information systems	Geographic aggregation.	verified	TestSpatialRegister TestInstallBusinessPackages
+64.01	2.0.0	Case management	Case registration.	verified	TestCaseRegister TestInstallBusinessPackages
+64.02	2.0.0	Case management	Case numbering.	verified	TestCaseRegister TestInstallBusinessPackages
+64.03	2.0.0	Case management	Case classification.	verified	TestCaseRegister TestInstallBusinessPackages
+64.04	2.0.0	Case management	Case assignments.	verified	TestCaseRegister TestInstallBusinessPackages
+64.05	2.0.0	Case management	Case participants.	verified	TestCaseRegister TestInstallBusinessPackages
+64.06	2.0.0	Case management	Related cases.	verified	TestCaseRegister TestInstallBusinessPackages
+64.07	2.0.0	Case management	Case chronology.	verified	TestCaseRegister TestInstallBusinessPackages
+64.08	2.0.0	Case management	Evidence registers.	verified	TestCaseRegister TestInstallBusinessPackages
+64.09	2.0.0	Case management	Evidence custody history.	verified	TestCaseRegister TestInstallBusinessPackages
+64.10	2.0.0	Case management	Investigation tasks.	verified	TestCaseRegister TestInstallBusinessPackages
+64.11	2.0.0	Case management	Case notes.	verified	TestCaseRegister TestInstallBusinessPackages
+64.12	2.0.0	Case management	Hearings and appointments.	verified	TestCaseRegister TestInstallBusinessPackages
+64.13	2.0.0	Case management	Decisions.	verified	TestCaseRegister TestInstallBusinessPackages
+64.14	2.0.0	Case management	Appeals.	verified	TestCaseRegister TestInstallBusinessPackages
+64.15	2.0.0	Case management	Corrective actions.	verified	TestCaseRegister TestInstallBusinessPackages
+64.16	2.0.0	Case management	Case closure.	verified	TestCaseRegister TestInstallBusinessPackages
+64.17	2.0.0	Case management	Case reopening.	verified	TestCaseRegister TestInstallBusinessPackages
+64.18	2.0.0	Case management	Confidential case access.	verified	TestCaseRegister TestInstallBusinessPackages
+64.19	2.0.0	Case management	Case reporting.	verified	TestCaseRegister TestInstallBusinessPackages
+65.01	2.0.0	Licensing and certification	Application submission.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.02	2.0.0	Licensing and certification	Application review.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.03	2.0.0	Licensing and certification	Eligibility verification.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.04	2.0.0	Licensing and certification	Licence categories.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.05	2.0.0	Licensing and certification	Licence issuance.	verified	TestLicenceLifecycle TestLicenceDocument TestInstallBusinessPackages
+65.06	2.0.0	Licensing and certification	Certificate generation.	verified	TestLicenceLifecycle TestLicenceDocument TestInstallBusinessPackages
+65.07	2.0.0	Licensing and certification	Licence conditions.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.08	2.0.0	Licensing and certification	Renewal.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.09	2.0.0	Licensing and certification	Suspension.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.10	2.0.0	Licensing and certification	Revocation.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.11	2.0.0	Licensing and certification	Reinstatement.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.12	2.0.0	Licensing and certification	Licence amendments.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.13	2.0.0	Licensing and certification	Licence transfers.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.14	2.0.0	Licensing and certification	Expiry monitoring.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+65.15	2.0.0	Licensing and certification	Renewal reminders.	verified	TestLicenceLifecycle TestLicenceDocument TestInstallBusinessPackages
+65.16	2.0.0	Licensing and certification	Public licence verification.	verified	TestLicenceLifecycle TestLicenceDocument TestInstallBusinessPackages
+65.17	2.0.0	Licensing and certification	QR-code validation.	verified	TestLicenceLifecycle TestLicenceDocument TestInstallBusinessPackages
+65.18	2.0.0	Licensing and certification	Licence registers.	verified	TestLicenceLifecycle TestInstallBusinessPackages
+66.01	2.0.0	Inspection and compliance management	Inspection planning.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.02	2.0.0	Inspection and compliance management	Inspection schedules.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.03	2.0.0	Inspection and compliance management	Inspector assignment.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.04	2.0.0	Inspection and compliance management	Inspection checklists.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.05	2.0.0	Inspection and compliance management	Field data capture.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.06	2.0.0	Inspection and compliance management	Inspection evidence.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.07	2.0.0	Inspection and compliance management	Findings.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.08	2.0.0	Inspection and compliance management	Compliance scoring.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.09	2.0.0	Inspection and compliance management	Non-compliance classification.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.10	2.0.0	Inspection and compliance management	Corrective action plans.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.11	2.0.0	Inspection and compliance management	Follow-up inspections.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.12	2.0.0	Inspection and compliance management	Compliance deadlines.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.13	2.0.0	Inspection and compliance management	Escalations.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.14	2.0.0	Inspection and compliance management	Inspection reports.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.15	2.0.0	Inspection and compliance management	Compliance histories.	verified	TestInspectionHistory TestInstallBusinessPackages
+66.16	2.0.0	Inspection and compliance management	Offline inspection synchronization.	verified	TestInspectionHistory TestInstallBusinessPackages
+67.01	2.0.0	Offline and mobile synchronization	Change feeds.	verified	TestScopedFeed TestInstallBusinessPackages
+67.02	2.0.0	Offline and mobile synchronization	Incremental synchronization.	verified	TestScopedFeed TestInstallBusinessPackages
+67.03	2.0.0	Offline and mobile synchronization	Synchronization cursors.	verified	TestScopedFeed TestInstallBusinessPackages
+67.04	2.0.0	Offline and mobile synchronization	Device registration.	verified	TestScopedFeed TestInstallBusinessPackages
+67.05	2.0.0	Offline and mobile synchronization	Offline submission identifiers.	verified	TestScopedFeed TestInstallBusinessPackages
+67.06	2.0.0	Offline and mobile synchronization	Conflict detection.	verified	TestScopedFeed TestInstallBusinessPackages
+67.07	2.0.0	Offline and mobile synchronization	Conflict resolution policies.	verified	TestScopedFeed TestInstallBusinessPackages
+67.08	2.0.0	Offline and mobile synchronization	Tombstones for deleted records.	verified	TestScopedFeed TestInstallBusinessPackages
+67.09	2.0.0	Offline and mobile synchronization	Resumable synchronization.	verified	TestScopedFeed TestInstallBusinessPackages
+67.10	2.0.0	Offline and mobile synchronization	Attachment synchronization.	verified	TestScopedFeed TestInstallBusinessPackages
+67.11	2.0.0	Offline and mobile synchronization	Selective synchronization.	verified	TestScopedFeed TestInstallBusinessPackages
+67.12	2.0.0	Offline and mobile synchronization	Permission revalidation.	verified	TestScopedFeed TestInstallBusinessPackages
+67.13	2.0.0	Offline and mobile synchronization	Device revocation.	verified	TestScopedFeed TestInstallBusinessPackages
+67.14	2.0.0	Offline and mobile synchronization	Synchronization audit trails.	verified	TestScopedFeed TestInstallBusinessPackages
+68.01	2.0.0	Localization and internationalization	Multiple languages.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.02	2.0.0	Localization and internationalization	English and Kiswahili language packs.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.03	2.0.0	Localization and internationalization	Translatable field labels.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.04	2.0.0	Localization and internationalization	Translatable validation errors.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.05	2.0.0	Localization and internationalization	Localized notifications.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.06	2.0.0	Localization and internationalization	Localized document templates.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.07	2.0.0	Localization and internationalization	Localized reference values.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.08	2.0.0	Localization and internationalization	Time-zone support.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.09	2.0.0	Localization and internationalization	Country-specific date formats.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.10	2.0.0	Localization and internationalization	Currency formatting.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.11	2.0.0	Localization and internationalization	Number formatting.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.12	2.0.0	Localization and internationalization	Configurable financial years.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.13	2.0.0	Localization and internationalization	Translation files.	verified	TestLanguagePacks TestInstallBusinessPackages
+68.14	2.0.0	Localization and internationalization	Translation completeness verification.	verified	TestLanguagePacks TestInstallBusinessPackages
+69.01	2.0.0	External integration framework	REST connectors.	verified	TestRegistryExchange TestInstallBusinessPackages
+69.02	2.0.0	External integration framework	SOAP connectors.	verified	TestRegistryExchange TestInstallBusinessPackages
+69.03	2.0.0	External integration framework	XML processing.	verified	TestRegistryExchange TestInstallBusinessPackages
+69.04	2.0.0	External integration framework	SFTP integration.	verified	TestSFTPTransfer TestInstallBusinessPackages
+69.05	2.0.0	External integration framework	Scheduled data exchange.	verified	TestRegistryExchange TestExchangeRecovery TestInstallBusinessPackages
+69.06	2.0.0	External integration framework	External registry lookups.	verified	TestRegistryExchange TestInstallBusinessPackages
+69.07	2.0.0	External integration framework	Integration mapping definitions.	verified	TestRegistryExchange TestInstallBusinessPackages
+69.08	2.0.0	External integration framework	Data transformation.	verified	TestRegistryExchange TestInstallBusinessPackages
+69.09	2.0.0	External integration framework	Reconciliation.	verified	TestRegistryExchange TestInstallBusinessPackages
+69.10	2.0.0	External integration framework	Integration credential management.	verified	TestRegistryExchange TestInstallBusinessPackages
+69.11	2.0.0	External integration framework	Connection verification.	verified	TestRegistryExchange TestInstallBusinessPackages
+69.12	2.0.0	External integration framework	Provider simulation.	verified	TestRegistryExchange TestExchangeRecovery TestInstallBusinessPackages
+69.13	2.0.0	External integration framework	Integration audit history.	verified	TestRegistryExchange TestInstallBusinessPackages
+69.14	2.0.0	External integration framework	Controlled retries.	verified	TestRegistryExchange TestExchangeRecovery TestInstallBusinessPackages
+69.15	2.0.0	External integration framework	Failed integration recovery.	verified	TestRegistryExchange TestExchangeRecovery TestInstallBusinessPackages
+69.16	2.0.0	External integration framework	Optional jurisdiction-specific government service adapters.	verified	TestRegistryExchange TestInstallBusinessPackages
+70.01	2.0.0	Controlled AI integration	AI provider abstraction.	verified	TestReviewedAssistance TestLocalInference TestInstallBusinessPackages
+70.02	2.0.0	Controlled AI integration	Local model integration.	verified	TestReviewedAssistance TestLocalInference TestInstallBusinessPackages
+70.03	2.0.0	Controlled AI integration	Document summarization.	verified	TestReviewedAssistance TestInstallBusinessPackages
+70.04	2.0.0	Controlled AI integration	Document classification.	verified	TestReviewedAssistance TestInstallBusinessPackages
+70.05	2.0.0	Controlled AI integration	Structured information extraction.	verified	TestReviewedAssistance TestInstallBusinessPackages
+70.06	2.0.0	Controlled AI integration	Suggested correspondence.	verified	TestReviewedAssistance TestInstallBusinessPackages
+70.07	2.0.0	Controlled AI integration	Semantic search.	verified	TestReviewedAssistance TestGuardedQuestion TestInstallBusinessPackages
+70.08	2.0.0	Controlled AI integration	Retrieval-augmented generation.	verified	TestReviewedAssistance TestGuardedQuestion TestInstallBusinessPackages
+70.09	2.0.0	Controlled AI integration	Vector storage adapters.	verified	TestReviewedAssistance TestGuardedQuestion TestInstallBusinessPackages
+70.10	2.0.0	Controlled AI integration	Natural-language search assistance.	verified	TestReviewedAssistance TestGuardedQuestion TestInstallBusinessPackages
+70.11	2.0.0	Controlled AI integration	Source citations.	verified	TestReviewedAssistance TestLocalInference TestInstallBusinessPackages
+70.12	2.0.0	Controlled AI integration	Prompt versioning.	verified	TestReviewedAssistance TestInstallBusinessPackages
+70.13	2.0.0	Controlled AI integration	Sensitive data controls.	verified	TestReviewedAssistance TestGuardedQuestion TestInstallBusinessPackages
+70.14	2.0.0	Controlled AI integration	AI activity auditing.	verified	TestReviewedAssistance TestInstallBusinessPackages
+70.15	2.0.0	Controlled AI integration	Model usage reporting.	verified	TestReviewedAssistance TestInstallBusinessPackages
+70.16	2.0.0	Controlled AI integration	Human review queues.	verified	TestReviewedAssistance TestGuardedQuestion TestInstallBusinessPackages
+70.17	2.0.0	Controlled AI integration	Explicit approval before applying proposed changes.	verified	TestReviewedAssistance TestGuardedQuestion TestInstallBusinessPackages

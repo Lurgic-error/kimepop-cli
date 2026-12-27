@@ -1,0 +1,30 @@
+package ports
+
+import "context"
+
+// Providers are explicitly selected at the composition root. Consumers
+// must authenticate, authorize and obtain a trusted tenant before use.
+type Principal struct{ Tenant, Subject, Purpose string }
+type Access struct{ Tenant, Action, Resource string }
+type Authentication interface{ Authenticate(context.Context,string)(Principal,error) }
+type Authorization interface{ Authorize(context.Context,Principal,Access)error }
+
+type FileKey struct{ Tenant, ID, Revision string }
+type File struct{ Key FileKey; Content []byte; ContentType, SHA256 string }
+type Storage interface{
+ Put(context.Context,File)error
+ Get(context.Context,FileKey)(File,error)
+ Delete(context.Context,FileKey)error
+}
+
+// Delivery IDs are stable across retries. Adapters must enforce
+// idempotency and run from an outbox worker after a transaction commits.
+type Charge struct{
+ ID,Tenant,Currency,AccountRef string
+ MinorUnits int64
+}
+type Payment interface{ Charge(context.Context,Charge)(string,error) }
+type NotificationRequest struct{ ID,Tenant,RecipientRef,Template,Locale string; Data []byte }
+type Notification interface{ Send(context.Context,NotificationRequest)error }
+type Event struct{ ID,Tenant,Topic,Version string; Data []byte }
+type Publisher interface{ Publish(context.Context,Event)error }

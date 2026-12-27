@@ -1,0 +1,6 @@
+{
+  "defaultLanguage": "en",
+  "en": { "locale": "en-US", "timeZone": "UTC" },
+  "sw": { "locale": "sw-TZ", "timeZone": "Africa/Dar_es_Salaam" },
+  "currencies": {}
+}

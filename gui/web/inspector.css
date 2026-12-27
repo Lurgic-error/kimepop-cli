@@ -1,0 +1,341 @@
+/* Context belongs beside the canvas. Keep the selected card in view
+   and let a short or enlarged screen scroll through every action. */
+dialog.source-inspector[open] {
+  --si-gap: clamp(12px, 2vw, 20px);
+  width: min(46rem, 100%);
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  border-radius: 0;
+  container: inspector / inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.source-inspector > header {
+  flex: none;
+}
+.source-inspector > .body {
+  padding: var(--si-gap);
+  gap: 14px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.source-inspector > .body > * {
+  flex: none;
+  min-width: 0;
+}
+.source-inspector button {
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+  padding: 7px 10px;
+  min-height: 40px;
+  overflow-wrap: anywhere;
+}
+.source-inspector > header button {
+  flex: none;
+}
+.source-inspector button span {
+  min-width: 0;
+}
+.si-identity,
+.si-excerpt-title {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.si-identity > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.si-identity small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.si-identity strong {
+  font-size: 1.25rem;
+  letter-spacing: -0.025em;
+}
+.si-badge {
+  background: var(--lavender);
+  color: var(--purple);
+  font-weight: 600;
+  border-radius: 99px;
+  padding: 5px 10px;
+  font-size: 0.84rem;
+}
+.si-tabs {
+  --choice-count: 3;
+}
+.si-links {
+  --choice-count: 4;
+}
+.si-pane,
+.si-list {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.si-pane p {
+  margin: 0;
+}
+.si-pane h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.si-actions {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.si-actions button {
+  flex: 1 1 11rem;
+}
+.si-list {
+  gap: 12px;
+}
+.si-list > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.si-endpoints,
+.si-endpoints li > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.si-endpoints ul {
+  display: grid;
+  gap: 1px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  background: var(--line);
+  overflow: clip;
+}
+.si-endpoints li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.si-endpoints li > div {
+  flex: 1 1 16rem;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.si-endpoints strong {
+  font: 600 0.875rem/1.45 var(--mono);
+}
+.si-endpoints small {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.si-endpoints button {
+  font-size: 0.875rem;
+}
+@container inspector (max-width: 32rem) {
+  .si-endpoints li > div,
+  .si-endpoints li > button {
+    flex-basis: 100%;
+  }
+}
+.si-facts,
+.si-excerpt {
+  display: grid;
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--line);
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  overflow: clip;
+  gap: 1px;
+}
+.si-facts > div,
+.si-excerpt-title {
+  background: var(--surface);
+  padding: 12px 14px;
+  min-width: 0;
+}
+.si-facts > div {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px;
+}
+.si-facts dd,
+.si-facts dt {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.925rem;
+  line-height: 1.42;
+  font-variant-numeric: tabular-nums;
+}
+.si-facts dt {
+  color: var(--muted);
+}
+.si-facts dd {
+  font-weight: 550;
+  white-space: pre-wrap;
+}
+.si-unchanged {
+  min-width: 0;
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.si-unchanged summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+.si-unchanged summary::-webkit-details-marker {
+  display: none;
+}
+.si-unchanged summary svg {
+  flex: none;
+  pointer-events: none;
+}
+.si-unchanged[open] summary svg {
+  transform: rotate(180deg);
+}
+.si-unchanged ul {
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  list-style: none;
+  margin: 0;
+  padding: 1px 0 0;
+  border-radius: 0 0 11px 11px;
+  overflow: clip;
+}
+.si-unchanged li {
+  background: var(--surface);
+  padding: 10px 14px;
+}
+.si-excerpt pre {
+  margin: 0;
+  padding: 14px;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--bg);
+  font: 0.875rem/1.6 var(--mono);
+  tab-size: 2;
+}
+.si-excerpt pre:focus-visible {
+  outline-offset: -3px;
+}
+.si-excerpt-title button {
+  font-size: 0.8125rem;
+  min-height: 36px;
+}
+.si-spec,
+.si-spec-details,
+.si-spec-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.si-spec > .si-excerpt-title {
+  padding: 0;
+}
+.si-spec-details {
+  background: var(--surface);
+  padding: 12px 14px;
+}
+.si-spec p,
+.si-spec-file small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.si-spec p[role="alert"] {
+  color: var(--error);
+}
+.si-spec-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.si-spec-file > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.source-inspector .body .si-spec-file button {
+  width: 40px;
+  flex: none;
+}
+.si-spec-file:empty,
+.si-spec-result:empty,
+.si-spec [aria-live]:empty {
+  display: none;
+}
+.si-spec-result > strong {
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.si-spec-result code {
+  white-space: normal;
+}
+@container inspector (max-width: 25rem) {
+  .si-excerpt-title button {
+    flex-basis: 100%;
+  }
+  .si-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .source-inspector .body button {
+    width: 100%;
+    font-size: 0.875rem;
+  }
+  .si-actions button {
+    flex-basis: 100%;
+  }
+  .source-inspector header {
+    padding: 12px 16px;
+  }
+  .source-inspector header h2 {
+    font-size: 1rem;
+  }
+}
+@media (forced-colors: active) {
+  .si-endpoints ul {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+  .si-endpoints li {
+    forced-color-adjust: auto;
+    background: Canvas;
+  }
+  .si-badge {
+    border: 1px solid CanvasText;
+  }
+}

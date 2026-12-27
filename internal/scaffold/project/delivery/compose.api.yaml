@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      HOST: 0.0.0.0
+      DB_DRIVER: postgres
+      DATABASE_URL: "host=postgres user=app dbname=app sslmode=disable"
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set a local database password}
+      JWT_SECRET: ${JWT_SECRET:?Set at least 32 random bytes}

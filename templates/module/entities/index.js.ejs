@@ -1,0 +1,5 @@
+const { ID, clock } = require("<%= corePath %>");
+
+const make<%= Singular %> = require("./<%= camelSingular %>")({ ID, clock });
+
+module.exports = { make<%= Singular %> };

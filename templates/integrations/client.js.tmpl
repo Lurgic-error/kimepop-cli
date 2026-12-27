@@ -1,0 +1,10 @@
+// Generated from the workspace integration contract.
+const { contracts } = require("../src/core/service-links/contract");
+const { invoke } = require("../src/core/service-links/transport");
+const cfg = contracts(require("./contracts.json"));
+const api = {};
+for (const link of cfg.integrations) {
+  if (link.source !== cfg.service) continue;
+  api["send_" + link.id.replaceAll("-", "_")] = (deliveryId, payload) => invoke(link, deliveryId, payload){{mapReceipt}};
+}
+module.exports = Object.freeze(api);

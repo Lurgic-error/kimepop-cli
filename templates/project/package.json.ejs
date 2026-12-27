@@ -1,0 +1,45 @@
+{
+  "name": "<%= projectName %>",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=20.19.0" },
+<% if (locals.sql) { %>  "kimepop": { "database": "<%= database %>" },
+<% } %>  "scripts": {
+<% if (locals.sql) { %>    "migrate": "node src/db.js migrate",
+<% } -%>
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch",
+    "doctor": "kimepop doctor"
+  },
+  "dependencies": {
+<% if (locals.sql) { %>    "knex": "^3.3.0",
+    "mingo": "^7.2.8",
+    <%- ({ postgres: '"pg": "^8.23.1"', mysql: '"mysql2": "^3.27.0"', sqlite: '"better-sqlite3": "^12.4.1"' })[database] %>,
+<% } %>    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-mongo-sanitize": "^2.2.0",
+    "helmet": "^7.1.0",
+    "jose": "6.2.19",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.6",
+    "oauth4webapi": "3.8.6",
+    "openid-client": "6.8.4",
+    "pino": "^9.0.0",
+    "swagger-jsdoc": "6.3.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "overrides": {
+    "openid-client": { "jose": "$jose", "oauth4webapi": "$oauth4webapi" },
+    "swagger-jsdoc": { "glob": "15.0.10" }
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.3",
+    "pino-pretty": "^11.0.0",
+    "supertest": "^7.0.0"
+  }
+}

@@ -1,0 +1,1124 @@
+source	goTest	platformReason	case
+tests/actorSnapshotGenerator.test.js:13	TestNodeActorSchemas		the checked-in default byte-matches the zero-declaration generator output
+tests/actorSnapshotGenerator.test.js:32	TestNodeActorSchemas		with no declarations only the core fields are emitted
+tests/actorSnapshotGenerator.test.js:38	TestNodeActorSchemas		declared fields are appended after the core fields
+tests/actorSnapshotGenerator.test.js:57	TestGeneratedAPI		the generated data module has no mongoose dependency
+tests/actorSnapshotGenerator.test.js:63	TestNodeActorSchemas		generation is deterministic
+tests/actorSnapshotGenerator.test.js:72	TestNodeActorSchemas		the OpenAPI schema documents every field with an example
+tests/actorSnapshotGenerator.test.js:85	TestNodeActorSchemas		a declared field's description reaches the OpenAPI property, not just the reducer
+tests/actorSnapshotGenerator.test.js:97	TestNodeActorSchemas		a field with no description omits the description key rather than emitting null
+tests/actorSnapshotGenerator.test.js:104	TestGeneratedAPI		both generated files parse as JavaScript
+tests/actorSnapshotGenerator.test.js:110	TestNodeActorSchemas		an example containing */ cannot break out of the JSDoc comment
+tests/actorSnapshotGenerator.test.js:136	TestNodeActorSchemas		a plain / in an example is left unescaped
+tests/addIam.test.js:58	TestNodePresetBoundaries		add-iam creates the three modules
+tests/addIam.test.js:68	TestNodePresetBoundaries		create-project alone installs no IAM
+tests/addIam.test.js:80	TestGeneratedParity		every generated IAM file is syntactically valid
+tests/addIam.test.js:121	TestGeneratedParity		passwordHash is never settable through a request
+tests/addIam.test.js:173	TestGeneratedParity		a password with surrounding whitespace survives create validation, and create/login agree on the exact string they hash and verify
+tests/addIam.test.js:233	TestNodeListSortContract		the extraSortable escape hatch accepts an internal field with a sensitive-looking name
+tests/addIam.test.js:250	TestNodePresetBoundaries		the user repository hides passwordHash by projection
+tests/addIam.test.js:259	TestNodePresetBoundaries		users cannot be hard-deleted
+tests/addIam.test.js:265	TestNodePresetBoundaries		running add-iam twice is refused with guidance
+tests/addIam.test.js:273	TestNodePresetBoundaries		add-iam outside a project fails with an actionable message
+tests/addIam.test.js:284	TestNodePresetBoundaries		add-iam is refused (and touches nothing) on a plain re-run over an installed project
+tests/addIam.test.js:294	TestNodePresetBoundaries		add-iam --force overwrites the spec AND the authored overrides consistently
+tests/addIam.test.js:346	TestGeneratedParity		the generated user schema normalises email casing on every write path
+tests/addIam.test.js:369	TestNodeAuthSchema		the auth module is installed and exposes basePath auth
+tests/addIam.test.js:377	TestNodePresetBoundaries		the auth module has no spec, so doctor does not treat it as generated
+tests/addIam.test.js:407	TestGeneratedParity		an IAM project can suspend a user through PATCH /users/:userId/status
+tests/addIam.test.js:439	TestNodePresetBoundaries		the roles use-case barrel injects the role access policy like the generator now does
+tests/codemods.test.js:20		JS snippet matching, brace analysis or patch verification. The importer never rewrites JavaScript.	replaceSnippet matches across whitespace differences
+tests/codemods.test.js:115	TestNodeLegacyDeclarations		submodule-parent-field: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	submodule-parent-field: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115	TestNodeLegacyConversions		change-status-action: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	change-status-action: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115	TestNodeLegacyConversions		objectid-to-ref: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	objectid-to-ref: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	submodule-mount-order: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	submodule-mount-order: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	routes-entity-name: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	routes-entity-name: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	routes-actions: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	routes-actions: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	register-change-status: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	register-change-status: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	controllers-pass-actor: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	controllers-pass-actor: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	submodule-parent-exists: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	submodule-parent-exists: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-resolve-references: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-resolve-references: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-assert-not-referenced: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-assert-not-referenced: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	handlers-copy-sync: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	handlers-copy-sync: reports a manual edit when the snippet is gone
+tests/codemods.test.js:115		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-partial-writes: applies to its fixture and is idempotent
+tests/codemods.test.js:115		The upgrade patch finds, edits or refuses a CommonJS startup snippet. Go upgrades replace a verified generated starter instead.	verify-schema-revision: applies to its fixture and is idempotent
+tests/codemods.test.js:128		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-partial-writes: reports a manual edit when the snippet is gone
+tests/codemods.test.js:128		The upgrade patch finds, edits or refuses a CommonJS startup snippet. Go upgrades replace a verified generated starter instead.	verify-schema-revision: reports a manual edit when the snippet is gone
+tests/codemods.test.js:140	TestNodeLegacyImports		dry run changes nothing and returns before/after
+tests/codemods.test.js:156		JS snippet matching, brace analysis or patch verification. The importer never rewrites JavaScript.	replaceSnippet refuses an ambiguous match
+tests/codemods.test.js:160	TestNodeLegacyConversions		a narrowed actions list is left alone and its barrels are not touched
+tests/codemods.test.js:175	TestNodeLegacyDeclarations		all codemods plus generate turn the 3.0.0 fixture into what the generator writes today
+tests/codemods.test.js:247		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	register-change-status does not register a use case generate did not write (unquoted actions key, reordered)
+tests/codemods.test.js:265	TestNodeLegacyConversions		change-status-action extends the 3.0.0 list with an unquoted key and single quotes
+tests/codemods.test.js:279		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	register-change-status reports manual when the spec declares changeStatus but generate has not run
+tests/codemods.test.js:291		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy leaves every use case alone when the barrel needs a manual edit
+tests/codemods.test.js:310		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	submodule-parent-exists leaves the create use cases alone when the barrel needs a manual edit
+tests/codemods.test.js:322		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	register-change-status leaves the controllers barrel alone when the use-cases barrel needs a manual edit
+tests/codemods.test.js:334	TestNodeLegacyConversions		change-status-action: a field named changeStatusReason does not count as the action
+tests/codemods.test.js:341		JS snippet matching, brace analysis or patch verification. The importer never rewrites JavaScript.	change-status-action follows the file's indentation
+tests/codemods.test.js:349		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	controllers-pass-actor: a stray mention of actor: httpRequest.user does not count
+tests/codemods.test.js:358		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	register-change-status: a mention without the require and the entry does not count
+tests/codemods.test.js:371		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	register-change-status: a barrel with only the require line gains the entry, not a second require
+tests/codemods.test.js:383		JS snippet matching, brace analysis or patch verification. The importer never rewrites JavaScript.	submodule-parent-field refuses a stale basePath that appears more than once
+tests/codemods.test.js:393		JS snippet matching, brace analysis or patch verification. The importer never rewrites JavaScript.	engine: output a codemod does not recognise as applied is reported manual and not written
+tests/codemods.test.js:422		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	register-change-status holds back the status route when the use-cases barrel cannot inject the policy
+tests/codemods.test.js:441		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	register-change-status agrees in a dry run that use-cases-call-policy will inject the policy
+tests/codemods.test.js:450		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy: a barrel that imports the policy but does not inject it is not applied
+tests/codemods.test.js:466		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy leaves find alone while its controller does not pass the actor
+tests/codemods.test.js:487	TestActionPolicy		use-cases-call-policy enforces the policy through enforcePolicy, and a 3.0.0 stub returning true still lets the call through
+tests/codemods.test.js:526		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy: a bare policy call whose result is discarded is not applied, and is replaced by the enforced call
+tests/codemods.test.js:540		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy: a barrel that injects the policy but not enforcePolicy is not applied
+tests/codemods.test.js:559		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	routes-entity-name then routes-actions make a 3.0.0 routes file what the module template writes today
+tests/codemods.test.js:587		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	routes-entity-name adds entityPlural to a routes file that already passes entityName
+tests/codemods.test.js:602	TestNodeLegacyDeclarations		submodule-parent-field adds a missing parent field as required: false with a backfill follow-up
+tests/codemods.test.js:618	TestNodeLegacyDeclarations		submodule-parent-field leaves an existing parent field's required flag as it is, with no follow-up
+tests/codemods.test.js:630	TestNodeLegacyDeclarations		submodule-parent-field retypes an objectId parent field and drops its target
+tests/codemods.test.js:653	TestNodeLegacyDeclarations		submodule-parent-field refuses a same-named field that points somewhere else
+tests/codemods.test.js:666		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy injects enforcePolicy into a core import that carries more names (the 3.0.0 IAM roles barrel)
+tests/codemods.test.js:677		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy upgrades a module that already injected and called the policy by hand, bare
+tests/codemods.test.js:701		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy does not shadow a policy the use case imports itself
+tests/codemods.test.js:739		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	use-cases-call-policy imports the policy after an events require that renames what it takes (the 3.0.0 IAM users barrel)
+tests/codemods.test.js:753		JS snippet matching, brace analysis or patch verification. The importer never rewrites JavaScript.	engine: an edit whose output does not compile is reported manual and never written
+tests/codemods.test.js:772		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	(A) a barrel importing the policy from ../policies/project.policy gets no second import
+tests/codemods.test.js:783		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	(B) a barrel importing enforcePolicy from core/utils/policy does not also get it from core
+tests/codemods.test.js:797		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	(C) a use case importing enforcePolicy at module scope does not also destructure it
+tests/codemods.test.js:810		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	(D) a member call policies.assertCanAccessProject(...) is left for a manual edit
+tests/codemods.test.js:820		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a bare policy call inside a sync callback is left for a manual edit
+tests/codemods.test.js:842		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	routes-actions makes a 3.1.0 routes file what the 3.2.0 module template writes
+tests/codemods.test.js:861		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	routes-actions: names mentioned only in comments do not count as wired
+tests/codemods.test.js:873		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	routes-actions is all-or-nothing: a hand-changed controllers line leaves the file untouched
+tests/codemods.test.js:889		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	routes-actions: a file with only one of the two names is not applied
+tests/codemods.test.js:909		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a create use case that cannot be converted keeps the parent wiring the barrel supplies
+tests/codemods.test.js:935	TestNodeGuardOrder		the referenced-by guard is called after the policy, before anything is written
+tests/codemods.test.js:956	TestNodeLegacyDeclarations		objectid-to-ref reads unquoted keys, any key order and the field shorthand
+tests/codemods.test.js:981		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	handlers-copy-sync leaves a module whose refs only snapshot alone
+tests/codemods.test.js:987		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	handlers-copy-sync leaves the handlers file exactly as the module template writes it
+tests/codemods.test.js:1005		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a dependency is never injected into a nested literal in baseDeps
+tests/codemods.test.js:1025		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a dependency is never injected into a factory's nested default value
+tests/codemods.test.js:1039		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a parent check the developer wrapped in a condition is a manual edit, not a scoped-out declaration
+tests/codemods.test.js:1062		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a bulk parent loop inside a condition is a manual edit too
+tests/codemods.test.js:1084		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	the referenced-by guard is never made conditional by a wrapped policy call
+tests/codemods.test.js:1100		JS snippet matching, brace analysis or patch verification. The importer never rewrites JavaScript.	a block is read and written by counting braces, not by the first } or the indentation
+tests/codemods.test.js:1122		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a parent check and the entity build in sibling blocks is a manual edit, not a declaration in the wrong one
+tests/codemods.test.js:1142		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a bulk parent loop and the entities build in sibling blocks is a manual edit too
+tests/codemods.test.js:1178		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	the referenced-by guard is never put in a sibling block of the write it must precede
+tests/codemods.test.js:1202		JS snippet matching, brace analysis or patch verification. The importer never rewrites JavaScript.	sibling blocks are not the same level, and an inner block between two statements still is
+tests/codemods.test.js:1210	TestNodeLegacyDeclarations		a customActions input reusing a field name does not make the conversion ambiguous
+tests/codemods.test.js:1238		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a parent check moved below the entity build is a manual edit, not a declaration after its reader
+tests/codemods.test.js:1258		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a bulk parent loop moved below items.map is a manual edit too
+tests/codemods.test.js:1278		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	the referenced-by guard is never inserted after the write it must refuse
+tests/codemods.test.js:1293		JS snippet matching, brace analysis or patch verification. The importer never rewrites JavaScript.	a statement below its reader is not 'before' it, however same-block they are
+tests/codemods.test.js:1302		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	the barrel keeps the parent wiring when the create edit is one the engine would refuse
+tests/codemods.test.js:1353		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	create: an outer `copies` is not shadowed — the file is a manual edit
+tests/codemods.test.js:1353		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	bulk create: an outer `index` is not shadowed — the file is a manual edit
+tests/codemods.test.js:1369		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	update: an outer `applied` is not shadowed — the file is a manual edit
+tests/codemods.test.js:1382		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	a freshly generated 3.3.0 project has nothing for any code codemod to do
+tests/codemods.test.js:1419		Tests patching or declining edits to JavaScript imports, factories and statements. These files are never generated or edited in Go.	copy-sync persistence upgrade covers record writes and declines hand-edited calls
+tests/codemods.test.js:1482	TestNodeLegacyDeclarations		the context's spec is the loader's: a custom action's `uses` is resolved
+tests/codemods.test.js:1499	TestNodeLegacyDeclarations		a spec the loader refuses still resolves tolerantly, so a pre-upgrade project yields targets
+tests/codemods.test.js:1527	TestNodeLegacyConversions		change-status-action leaves a project recorded at 3.1.0 or later alone
+tests/codemods.test.js:1537	TestNodeLegacyConversions		change-status-action still extends the same spec when no upgrade to 3.1.0 is recorded
+tests/codemods.test.js:1556	TestNodeLegacyConversions		versionAtLeast compares release numbers, not strings
+tests/core.test.js:72	TestActorDateRoundTrip		makeActorSnapshot exposes exactly the declared fields
+tests/core.test.js:90	TestScalarActor		makeActorSnapshot handles null and scalar users
+tests/core.test.js:96	TestNodeAuthClaims		core declares no organisational fields
+tests/core.test.js:107	TestNodeAuthClaims		makeActorSnapshot leaves a Date-valued field unchanged
+tests/core.test.js:121	TestNodeProjection		driver fields never reach a write
+tests/core.test.js:132	TestNodeProjection		createdAt and createdBy are create-only, not driver-owned
+tests/core.test.js:145	TestNodePagination		pagination is capped and floored (§8.5)
+tests/core.test.js:156	TestNodeListSortContract		sort strings parse into a mongo sort object
+tests/core.test.js:162	TestNodeListSortContract		filters drop operator injection (§8.4)
+tests/core.test.js:173	TestNodeExpandPermissions		permission matching honours exact, resource and global wildcards
+tests/core.test.js:184	TestNodeProjection		entity discards persistence bookkeeping
+tests/core.test.js:192	TestNodeProjection		update bumps the version and refuses to move immutable fields
+tests/core.test.js:204	TestNoAnonymousWrite		update requires an actor
+tests/core.test.js:208	TestLiveNodeHTTP		status transitions follow the declared table (§6.4)
+tests/core.test.js:219	TestLiveNodeHTTP		an undeclared status is rejected outright
+tests/core.test.js:223	TestLiveNodeHTTP		archive requires a reason and is not repeatable
+tests/core.test.js:237	TestLiveNodeHTTP		restore clears the archive fields and only works on archived records
+tests/core.test.js:249	TestNodeProjection		an entity without a lifecycle carries no status
+tests/core.test.js:258	TestNodeRouteMatrix		event names follow <DOMAIN>_<ENTITY>_<ACTION> and never repeat the domain
+tests/core.test.js:270	TestNodeEventHandlers		handlers subscribe to the module's own event names
+tests/core.test.js:291	TestNodeEventHandlers		middleware runs even when no subscriber is registered (§16.1)
+tests/core.test.js:320	TestSubscriberFailuresDoNotUndoCommit		a failing handler never escapes into the caller (§12.4)
+tests/core.test.js:339	TestNodeEventHandlers		a misspelled subscriber key is rejected instead of silently ignored
+tests/core.test.js:351	TestNodeBaseIndexes		base indexes reference no organisational field
+tests/core.test.js:374	TestGeneratedParity		the actor snapshot sub-schema indexes only fields marked index:true
+tests/core.test.js:414	TestNodeRouteBoundaries		a custom controller that only prefix-matches a CRUD action is not routed
+tests/core.test.js:423	TestNodeRouteMatrix		changeStatus routes to PATCH /:id/status
+tests/core.test.js:432	TestNodeRouteMatrix		changeStatus is authorized with its own permission
+tests/core.test.js:444	TestNodeRouteMatrix		bulk and single keys are told apart by exact name
+tests/core.test.js:449	TestNodeControllers		buildMakeHandlers audits STATUS_CHANGED like any lifecycle event
+tests/core.test.js:463	TestActionPolicy		enforcePolicy lets true and undefined through and denies false with AuthorizationError
+tests/core.test.js:474	TestActionPolicy		enforcePolicy awaits an async policy and propagates what it throws
+tests/core.test.js:482		CommonJS barrel export assertion. Go has direct typed imports.	core/index.js exports enforcePolicy
+tests/core.test.js:497	TestNodeRouteMatrix		a custom plural routes all five controllers without entityName (a 3.0.0 route file)
+tests/core.test.js:502	TestNodeRouteMatrix		a custom plural routes all five controllers with entityName given as the singular
+tests/core.test.js:509	TestLiveNodeHTTP		changeStatus refuses an archived record with BusinessRuleError
+tests/core.test.js:522	TestNodeUnregisteredRoutes		with authorize given, a controller whose action has no permission is not routed
+tests/core.test.js:530	TestNodeRouteBoundaries		with authorize given, hand-written find/delete in a create-only module are not routed
+tests/core.test.js:538	TestNodeUnregisteredRoutes		with authorize given but no policies at all, nothing is routed
+tests/core.test.js:542		Optional unguarded Express router. Go always checks route permissions.	without authorize, routing is unchanged
+tests/core.test.js:547	TestNodeRouteBoundaries		a hand-written listOverdueInvoices does not become the plural
+tests/core.test.js:555	TestNodeRouteMatrix		an explicit entityPlural routes an irregular plural
+tests/core.test.js:564	TestNodeRecordAction		applyActionSet resolves now, actor, input and literals
+tests/core.test.js:578		CommonJS barrel export assertion. Go has direct typed imports.	core index exports applyActionSet
+tests/core.test.js:584	TestNodeActionMiddleware		action routes register before CRUD routes and are guarded
+tests/core.test.js:604	TestNodeActionMiddleware		action route middleware is keyed by action name and runs after authorize
+tests/core.test.js:624	TestNodeUnregisteredRoutes		an action without a permission is not routed when authorize is given
+tests/core.test.js:637	TestNodeEventHandlers		buildMakeHandlers audits every module event once, including custom subscriptions
+tests/core.test.js:658	TestCrossModuleSubscription		buildMakeHandlers runs middleware once then every handler in order; a failing handler does not stop the rest
+tests/core.test.js:686	TestNodeActionEvents		buildMakeHandlers audits a custom-action event that nothing subscribes to
+tests/core.test.js:742	TestEmptyReferenceBatch		findByIds dedupes, drops empty and non-string ids, and excludes archived by default
+tests/core.test.js:758	TestEmptyReferenceBatch		findByIds with no usable ids returns [] without querying
+tests/core.test.js:766	TestNodeGuardCounts		countWhere sanitises the filter and applies the archive filter
+tests/core.test.js:776	TestNodeRelations		syncCopies sends $set without $inc on non-archived records and returns the modified count
+tests/core.test.js:787	TestCopyDestinations		syncCopies refuses to write lifecycle or identity fields
+tests/core.test.js:795	TestRepositorySQLite		searchPrefix escapes the query, anchors it, sorts by the field and caps the limit at 20
+tests/core.test.js:811	TestNodeRelations		buildMakeHandlers registers sync subscriptions on the module's dispatcher: middleware once, handle once
+tests/core.test.js:827	TestNodeRelations		buildMakeHandlers does not audit a foreign target event registered only by sync
+tests/core.test.js:854	TestCrossModuleSubscription		buildMakeHandlers adds a sync handle to a dispatcher custom() created, without a second listener
+tests/core.test.js:907	TestLookupBatch		buildMakeLookup ids mode returns records in requested order, deduped, missing skipped, archived included
+tests/core.test.js:923	TestLookupStream		buildMakeLookup q mode searches the first display field and omits status when the module has none
+tests/core.test.js:937	TestNodeLookupValidation		buildMakeLookup rejects bad input with exact messages
+tests/core.test.js:957	TestLookupStream		buildMakeLookup omits records the policy denies and rethrows other policy failures
+tests/core.test.js:975		CommonJS barrel export assertion. Go has direct typed imports.	core builders index exports buildMakeLookup
+tests/core.test.js:980	TestLookupStream		lookup closes a candidate stream after 20 allowed rows and on policy errors
+tests/core.test.js:1006	TestNodeReferenceActions		versioned copy sync accepts the same underscore field names as a module spec
+tests/customActions.test.js:14	TestNodeSerialisation		a record action normalises with defaults
+tests/customActions.test.js:23	TestNodeSerialisation		collection and query defaults
+tests/customActions.test.js:35	TestNodeSerialisation		action permissions join spec.permissions; to statuses become managed with an owner
+tests/customActions.test.js:46	TestNodeDeclarations		set cannot write a field a ref copies — that value belongs to the target
+tests/customActions.test.js:90	TestNodeDeclarations		load-time validation
+tests/customActions.test.js:116	TestNodeSerialisation		serializeSpec round-trips customActions
+tests/customActions.test.js:124	TestNodeSerialisation		set literals: numbers, booleans and null bare; strings through { literal }
+tests/customActions.test.js:145	TestNodeSerialisation		serializeSpec round-trips a full action set
+tests/customActions.test.js:168	TestNodeSerialisation		a spec without customActions gains empty defaults and serialises without the key
+tests/customActions.test.js:175	TestNodeSerialisation		serializeSpec writes only declared managedStatuses; action-owned ones come back from the action
+tests/customActions.test.js:187	TestNodeSerialisation		input accepts the --fields shorthand, and spec fields do too
+tests/customActions.test.js:198	TestNodeDeclarations		a field or action input named like an Object.prototype member is refused
+tests/customActions.test.js:206	TestNodeDeclarations		a record action input field named like the module's id field is refused
+tests/customActions.test.js:213	TestNodeSerialisation		an action records whether its permission was declared, and serializeSpec writes only declared ones
+tests/customActions.test.js:231	TestNodeDeclarations		archived cannot be an action's to or from when the module has the archive endpoint
+tests/customActions.test.js:239	TestNodeDeclarations		set refuses an immutable field and any collection action
+tests/customActions.test.js:248	TestNodeSerialisation		a query's default permission is listed when the module has no find or list
+tests/customActions.test.js:258	TestNodeDeclarations		action names starting with bulk are reserved
+tests/customActions.test.js:264	TestNodeDeclarations		a field shorthand string that declares more than one field is refused
+tests/customActions.test.js:276	TestNodeSerialisation		one derivation: every custom action route path comes from core's actionRoutePath
+tests/doctor.test.js:79	TestNodeProjectChecks		a freshly generated project passes every check
+tests/doctor.test.js:88	TestDoctorProjectDiagnostics		doctor walks sub-modules as well as modules (§4.2)
+tests/doctor.test.js:97	TestNodeProjectChecks		a hand-edited generated file is reported, not silently overwritten
+tests/doctor.test.js:109	TestNodeProjectChecks		a spec that drifted from its generated files is reported
+tests/doctor.test.js:124	TestNodeWiringDrift		removing the audit middleware fails the §16.3 check
+tests/doctor.test.js:140	TestNodeWiringDrift		an inputOnly field added after the use case was authored is reported (§13)
+tests/doctor.test.js:168	TestNodeWiringDrift		an unwired use case is reported rather than producing a missing route
+tests/doctor.test.js:180	TestNodeWiringDrift		an unwired use case exported as a bare async function is reported
+tests/doctor.test.js:196	TestInvalidSpecCombinations		an invalid spec is reported without crashing the run
+tests/doctor.test.js:209	TestNodeProjectChecks		a module missing its README fails the §22 check
+tests/doctor.test.js:217	TestNodeProjectChecks		a stale generated actor snapshot is reported
+tests/doctor.test.js:232	TestNodeProjectChecks		a project with no kimepop.config.js still passes
+tests/doctor.test.js:242	TestNodeProjectChecks		a deleted actor OpenAPI schema fails §7.2 even though the reducer is current
+tests/doctor.test.js:256	TestNodeProjectChecks		a hand-edited actor OpenAPI schema is reported, not silently accepted
+tests/doctor.test.js:271	TestNodeDoctorDrift		a role granting an unknown permission is reported
+tests/doctor.test.js:287	TestNodeProjectChecks		a project without IAM is not asked for a permission registry
+tests/doctor.test.js:294	TestDoctorProjectDiagnostics		a role granting only real, concrete permissions passes — not just wildcards
+tests/doctor.test.js:315	TestNodeRegistry		add-iam ships a default administrator role file
+tests/doctor.test.js:328	TestNodeRegistry		a permission registry that has drifted from the specs is reported, and generate fixes it
+tests/doctor.test.js:356	TestDoctorProjectDiagnostics		add-module keeps the permission registry current without a separate `generate`
+tests/doctor.test.js:371	TestNodeRegistry		add-sub-module keeps the permission registry current without a separate `generate`
+tests/doctor.test.js:388	TestNodeProjectChecks		add-module on a project without IAM does not create a roles module
+tests/doctor.test.js:395		Generated comment banner in a JavaScript registry. JSON cannot contain comments.	the permission registry carries the generated-file banner like every other derived file
+tests/doctor.test.js:411	TestDoctorProjectDiagnostics		a malformed seed/roles.json (an object, not an array) is a failed check, not a crash
+tests/doctor.test.js:427	TestDoctorProjectDiagnostics		a null entry in seed/roles.json is reported, not thrown
+tests/doctor.test.js:440	TestDoctorProjectDiagnostics		a role's permissions field that is a string rather than an array is reported, not iterated character by character
+tests/doctor.test.js:458	TestDoctorProjectDiagnostics		a project-level check that throws does not abort the rest of the report
+tests/doctor.test.js:477	TestNodeDoctorDrift		granting "*" is not reported as unknown when the registry has no permissions defined yet
+tests/doctor.test.js:514	TestNodeRegistry		PERMISSIONS_BY_MODULE merges permissions on a module-name collision instead of one overwriting the other
+tests/doctor.test.js:541	TestNodeWiringDrift		auth routes missing authenticate on a protected route are reported
+tests/doctor.test.js:561	TestNodeWiringDrift		an extra auth route is reported
+tests/doctor.test.js:581	TestNodeWiringDrift		an anonymous auth route that also carries authenticate is reported
+tests/doctor.test.js:604	TestNodeWiringDrift		a renamed auth route is reported as missing rather than silently going unchecked
+tests/doctor.test.js:621		Console warnings or hand-routed Express controllers. Neither exists in Go output.	console.* in the spec-less auth module is reported as a warning, not a failure
+tests/doctor.test.js:637	TestNodeRegistry		regenerating a single module does not shrink the permission registry
+tests/doctor.test.js:667	TestNodeProjectChecks		doctor expects a sub-module's swagger at its parent-prefixed route, including /status
+tests/doctor.test.js:693	TestNodeProjectChecks		doctor's swagger check expects a custom action's path and fails when its block goes missing
+tests/doctor.test.js:761	TestNodeDoctorDrift		a fresh module reports unfinished work but still passes without --strict
+tests/doctor.test.js:772	TestNodeDoctorDrift		--strict fails on unfinished authored work
+tests/doctor.test.js:778	TestNodeDoctorDrift		--strict explains why the run failed when only unfinished work caused it
+tests/doctor.test.js:789	TestNodeDoctorDrift		the --strict explanation line is absent without --strict
+tests/doctor.test.js:797	TestNodeDoctorDrift		--no-exit-code as Commander passes it never throws
+tests/doctor.test.js:806	TestNodeDoctorDrift		the programmatic noExitCode option is still honoured
+tests/doctor.test.js:813	TestNodeProjectChecks		a helper file beside use cases is not an unwired use case
+tests/doctor.test.js:820	TestNodeProjectChecks		filled-in authored work is no longer reported as unfinished
+tests/doctor.test.js:865	TestNodeDoctorDrift		doctor detects a stale generated entity fixture
+tests/doctor.test.js:873	TestNodeWiringDrift		sub-modules mounted after the parent's own routes are reported
+tests/doctor.test.js:883	TestNodeProjectChecks		a sub-module spec without a parent field points at kimepop upgrade
+tests/doctor.test.js:892	TestNodeOperationCollision		a duplicated operationId across modules is reported
+tests/doctor.test.js:903	TestNodeWiringDrift		a commented-out sub-module mount does not satisfy the mount-order check
+tests/doctor.test.js:918	TestNodeProjectChecks		the missing-parent hint allows for a manual edit upgrade listed
+tests/doctor.test.js:961	TestNodeProjectChecks		a custom action missing an authored file fails actions.files
+tests/doctor.test.js:972	TestNodeWiringDrift		a routes file that does not pass custom actions fails actions.routes
+tests/doctor.test.js:987	TestNodeProjectChecks		an untouched query hook is TODO, and fails only under --strict
+tests/doctor.test.js:997	TestNodeProjectChecks		a record action with set and a single to is not reported as unfinished
+tests/doctor.test.js:1003		Console warnings or hand-routed Express controllers. Neither exists in Go output.	a hand-routed controller key is reported as INFO without failing
+tests/doctor.test.js:1020	TestNodeProjectChecks		doctor's swagger check requires the lookup path and fails when its block goes missing
+tests/doctor.test.js:1040	TestNodeProjectChecks		doctor reports a stale or deleted references test and API.md, including a sibling's refresh
+tests/doctor.test.js:1161	TestNodeProjectChecks		references.sync warns when a mode: sync ref's target publishes nothing it can follow
+tests/doctor.test.js:1195	TestBoundedCompilation		doctor compiles each spec once, however many modules the project has
+tests/doctor.test.js:1250	TestNodeProjectChecks		the fresh-project quickstart (add-module client, then add-module project --fields client:ref(client)!) leaves client wired and doctor at exit 0
+tests/doctor.test.js:1280	TestNodeProjectChecks		a project with reference checks and referenced-by guards passes cleanly
+tests/doctor.test.js:1292	TestNodeWiringDrift		doctor reports a missing resolveReferences call in create<S>
+tests/doctor.test.js:1304	TestNodeWiringDrift		doctor reports a missing resolveReferences call in update<S>
+tests/doctor.test.js:1316	TestNodeWiringDrift		doctor reports a missing resolveReferencesMany call in bulk create<P>
+tests/doctor.test.js:1328	TestNodeWiringDrift		doctor reports a missing reference-checking use-case file
+tests/doctor.test.js:1337	TestNodeWiringDrift		doctor reports a missing assertNotReferenced call in a referenced-by target's archive/delete
+tests/doctor.test.js:1352	TestNodeProjectChecks		editing the use-cases barrel before a sibling declares a ref leaves the whole group untouched
+tests/doctor.test.js:1394	TestNodeProjectChecks		editing one use case in the wiring group leaves the barrel and its siblings untouched too
+tests/doctor.test.js:1429	TestNodeProjectChecks		when the whole wiring group is untouched, the barrel and every use case re-render together
+tests/doctor.test.js:1456	TestNodeProjectChecks		refreshing a sibling's reference wiring never resurrects one of its deleted authored scaffold files
+tests/doctor.test.js:1490	TestNodeWiringDrift		references.wired covers a record action's own use case
+tests/doctor.test.js:1563	TestNodeDoctorAuthored		wiring.dependencies reports a use case that destructures a name its barrel never supplies
+tests/doctor.test.js:1579	TestNodeProjectChecks		wiring.dependencies is clean on an untouched, unedited project
+tests/doctor.test.js:1586	TestNodeProjectChecks		a module with no refs and no referencedBy entries needs no wiring
+tests/doctor.test.js:1593	TestNodeProjectChecks		references.wired only demands the create/update files the spec's own actions generate
+tests/doctor.test.js:1648	TestNodeWiringDrift		doctor reports handlers that no longer pass sync for a copy-sync ref
+tests/doctor.test.js:1664	TestNodeProjectChecks		handlers.sync is a no-op for a module with no mode: sync ref
+tests/doctor.test.js:1678	TestNodeProjectChecks		doctor suggests a ref for a plain string field named after another module
+tests/doctor.test.js:1697	TestNodeWiringDrift		doctor reports snapshot writes that can overwrite concurrent copy sync
+tests/doctor.test.js:1710	TestNodeIndexes		doctor fails a spec whose declared index takes the name of a field's own index
+tests/doctor.test.js:1769	TestStaleModuleAndAction		doctor names the files left over when a spec stops declaring actions, and passes once they are gone
+tests/doctor.test.js:1816	TestNodeProjectChecks		a spec written into an empty module folder scaffolds only the actions it declares
+tests/e2e.test.js:77	TestCLI		a generated project and module are syntactically valid throughout
+tests/e2e.test.js:133	TestAuthoredModuleGuideAndTests		regenerating rewrites derived files and preserves authored ones
+tests/e2e.test.js:184	TestCLI		a module name that escapes src/modules is refused
+tests/e2e.test.js:200	TestCLI		adding a module that already exists is refused with guidance
+tests/e2e.test.js:214	TestCLI		commands outside a project fail with an actionable message
+tests/e2e.test.js:224	TestCLI		--dry-run writes nothing
+tests/e2e.test.js:232	TestNodeActorSchemas		declared actor fields reach core, the schema and the OpenAPI document
+tests/e2e.test.js:273	TestNodeActorSchemas		the auth scaffold carries no hardcoded organisational fields
+tests/e2e.test.js:334	TestGeneratedParity		devUser actually populates a declared actor field under AUTH_MODE=dev
+tests/e2e.test.js:389	TestNodeActorSchemas		a bad kimepop.config.js fails with a message naming the problem
+tests/e2e.test.js:407	TestNodeActorSchemas		generate applies kimepop.config.js even when no modules exist yet
+tests/e2e.test.js:433	TestNodeRefreshProject		create-project --force refreshes core but never blanks kimepop.config.js
+tests/e2e.test.js:476	TestNodeActorSchemas		add-sub-module picks up a kimepop.config.js edit like add-module does
+tests/e2e.test.js:505	TestNodeProjectChecks		a sub-module spec without a parent field is refused before anything is written
+tests/e2e.test.js:527	TestNodeProjectChecks		parent: true in a top-level module spec is refused
+tests/e2e.test.js:547	TestCLI		add-sub-module writes the parent field and a plural route path; generate works per sub-module and for the tree
+tests/e2e.test.js:584	TestGeneratedAPI		sub-module routes are reachable under the parent and not swallowed by /:id
+tests/e2e.test.js:626	TestCLI		generate accepts a nested module path
+tests/e2e.test.js:639	TestNodeReferenceGuide		a project carries an agent guide and a current spec reference
+tests/e2e.test.js:652	TestAuthoredModuleGuideAndTests		an untouched README follows the spec; an edited one is left alone
+tests/e2e.test.js:676	TestNodeState		project state records authored files and is not gitignored
+tests/e2e.test.js:695	TestNodeState		a dry run records no state
+tests/e2e.test.js:705	TestNodeReferenceGuide		the swagger schemas template parses as YAML-safe
+tests/e2e.test.js:710	TestNodeRouteBoundaries		customActions uses: generate resolves the used module and writes the registry, or refuses a missing one
+tests/e2e.test.js:753	TestNodeRouteBoundaries		customActions uses: two used modules that inject the same names are refused
+tests/e2e.test.js:780	TestNodeRouteBoundaries		custom actions: authored files are written once, routed, and the record use case runs
+tests/e2e.test.js:973	TestNodeRecordAction		custom actions: a hook cannot move status or archive fields through changes
+tests/e2e.test.js:1002	TestNodeHookEvents		custom actions: a hook event without a name is refused before anything is written
+tests/e2e.test.js:1011	TestNodeHookEvents		custom actions: a transactional record action runs in the session and publishes after commit
+tests/e2e.test.js:1039	TestNodeHookEvents		custom actions: collection use cases return the hook result and publish after, plain and transactional
+tests/e2e.test.js:1072	TestNodeHookEvents		custom actions: called with a caller's session, record and collection actions write in it and queue their events
+tests/e2e.test.js:1107	TestNodeHookEvents		custom actions: a transactional action publishes the events of actions it called only after commit, and none when it fails
+tests/e2e.test.js:1139	TestNodeActionDependencies		custom actions: actionServices validates input before running; controllers run the validated use case directly
+tests/e2e.test.js:1204	TestNodeRecordAction		custom actions: an action with a reason input publishes its event with that reason
+tests/e2e.test.js:1222		A foreign MongoDB session cannot be supplied to the Go action API.	custom actions: a session not opened by a kimepop action is refused before any read or write
+tests/e2e.test.js:1252	TestNodeHookEvents		custom actions: a queued action puts its own events before those of the actions it called
+tests/e2e.test.js:1269	TestGeneratedParity		ref fields resolve against the project: targets, copy types and referenced-by
+tests/e2e.test.js:1377	TestBoundedCompilation		resolving every module normalises each spec a bounded number of times
+tests/e2e.test.js:1418	TestNodeProjectChecks		a spec written into an existing spec-less folder is never hidden by the spec cache
+tests/e2e.test.js:1450	TestNodeProjectChecks		re-adding a module into its leftover folder keeps the permission registry and doctor current
+tests/e2e.test.js:1481	TestNodeProjectChecks		the derived reference files are written for every module and follow other modules' specs
+tests/e2e.test.js:1560	TestGeneratedParity		the generated use cases run the reference checks, and refuse before writing
+tests/e2e.test.js:1750	TestNodeProjectChecks		a sibling's new ref refreshes the target's reference test and API.md, not just its guard
+tests/e2e.test.js:1806	TestNodeRouteBoundaries		--plural rescues a name whose singular equals its plural, and the whole module follows it
+tests/e2e.test.js:1836	TestNodeRouteBoundaries		--singular and --plural rename the entity, and every generated file uses the new name
+tests/generatedReferencesRun.test.js:366	TestGeneratedContracts		every module's emitted references test passes against its own derived files
+tests/generators.test.js:78	TestNodeRouteMatrix		every generator is deterministic
+tests/generators.test.js:84	TestNodeRouteMatrix		every generated JavaScript file is syntactically valid
+tests/generators.test.js:99	TestNodeFieldRules		generated field rules enforce the spec
+tests/generators.test.js:122	TestNodeListSortContract		generated validators cap pagination and whitelist sorting
+tests/generators.test.js:148	TestNodeBulkEventDeclarations		event names follow <DOMAIN>_<ENTITY>_<ACTION>
+tests/generators.test.js:157	TestNodeBulkEventDeclarations		the domain segment is not repeated when it equals the entity
+tests/generators.test.js:163	TestNodeApiReference		the OpenAPI document covers every route and has no dangling refs
+tests/generators.test.js:202	TestNodeApiReference		the request schema matches the validator's required fields (§22.5)
+tests/generators.test.js:214	TestNodeApiReference		the single-record delete documents the reason its validator requires
+tests/generators.test.js:233	TestNodeApiReference		a spec without the delete action defines no delete request schema
+tests/generators.test.js:246	TestNodeApiReference		the API reference says the single-record delete needs a reason
+tests/generators.test.js:254	TestNodeRouteMatrix		core paths follow the module's nesting depth
+tests/generators.test.js:261	TestNodeRouteMatrix		only the declared actions are generated
+tests/generators.test.js:281	TestNodeApiReference		the API reference lists the transition table
+tests/generators.test.js:288	TestLiveNodeHTTP		internal fields are not settable through a request
+tests/generators.test.js:321	TestNodeDocumentationSchemas		internal fields are absent from request schemas but present on the read model
+tests/generators.test.js:347	TestNodeListSortContract		internal fields are not sortable and not in the exported field list
+tests/generators.test.js:386	TestNodeApiReference		internal fields are not documented as list query filters (§22.5)
+tests/generators.test.js:413	TestNodeListSortContract		validateList<Plural> supports an extraSortable escape hatch for internal fields
+tests/generators.test.js:452	TestNodeListSortContract		the extraSortable escape hatch is not blocked by a sensitive-looking field name
+tests/generators.test.js:486	TestGeneratedContracts		the derived validator test's own fixture only carries settable fields
+tests/generators.test.js:541	TestGeneratedContracts		the derived entity test's fixture still carries every field, internal included
+tests/generators.test.js:585		Conditional JavaScript helper emission. Go uses a shared field projection loop.	pickCreateFields is emitted only when the spec declares an inputOnly field
+tests/generators.test.js:606	TestNodeProjection		an inputOnly field is absent from the mongoose schema
+tests/generators.test.js:613	TestNodeProjection		an inputOnly field has no field rule — the entity never carries it
+tests/generators.test.js:622	TestLiveNodeHTTP		the create validator accepts and requires an inputOnly field, honouring minLength
+tests/generators.test.js:650	TestLiveNodeHTTP		a string field is trimmed by default, on create and on update alike
+tests/generators.test.js:678	TestNodeProjection		trim: false suppresses trimming on create, for a persisted field and an inputOnly field alike
+tests/generators.test.js:707	TestNodeProjection		a required inputOnly field rejects null, not just undefined and an empty string
+tests/generators.test.js:727	TestLiveNodeHTTP		number, integer, boolean and date array fields are coerced element by element
+tests/generators.test.js:777	TestNodeFieldRules		an optional array field given one value is refused by its field rule, not by a TypeError
+tests/generators.test.js:813	TestNodeFieldRules		a required array-typed inputOnly field rejects an empty array and a non-array value
+tests/generators.test.js:851	TestLiveNodeHTTP		the update validator drops an inputOnly field like an unknown key
+tests/generators.test.js:869	TestNodeListSortContract		an inputOnly field is never sortable or filterable
+tests/generators.test.js:897	TestNodeDocumentationSchemas		an inputOnly field is in the Create request schema, never the Update or read schema
+tests/generators.test.js:925	TestNodeDocumentationSchemas		the API reference marks an inputOnly field as request-only, not a stored field
+tests/generators.test.js:938	TestGeneratedContracts		the derived test fixtures put an inputOnly field in the validator fixture, not the entity fixture
+tests/generators.test.js:960	TestDefaultFieldExamples		a short field name with a minLength gets a fixture padded up to that length
+tests/generators.test.js:997	TestNodeDerivedExamples		a date field's example is the value its derived fixtures use
+tests/generators.test.js:1030	TestNodeDerivedExamples		an array field's list example reaches its fixture for date, enum and boolean fields too
+tests/generators.test.js:1049	TestNodeDerivedExamples		a date example that is a Date is used as its ISO string; one that is no date is ignored
+tests/generators.test.js:1065	TestNodeDerivedExamples		an internal field derived from others takes its fixture from its example, whatever its type
+tests/generators.test.js:1097	TestLiveNodeHTTP		the generated create use case never lets an inputOnly field reach the entity
+tests/generators.test.js:1180	TestLiveNodeHTTP		generic update rejects status and points at /status
+tests/generators.test.js:1188	TestLiveNodeHTTP		generic update rejects an updatable:false field by name
+tests/generators.test.js:1196	TestLiveNodeHTTP		create still accepts an updatable:false field
+tests/generators.test.js:1201	TestLiveNodeHTTP		validateChangeInvoiceStatus accepts an unmanaged status with a reason
+tests/generators.test.js:1209	TestNodeLifecycleDiagnostics		validateChangeInvoiceStatus refuses managed statuses with 422
+tests/generators.test.js:1217	TestLiveNodeHTTP		validateChangeInvoiceStatus refuses archived when archive is an action
+tests/generators.test.js:1225	TestLiveNodeHTTP		validateChangeInvoiceStatus rejects an unknown status with 400
+tests/generators.test.js:1246	TestNodeRouteMatrix		changeStatus yields a use case, controller and STATUS_CHANGED event
+tests/generators.test.js:1253	TestNodeGuardOrder		changeInvoiceStatus checks the policy, uses changeStatus and the expected version
+tests/generators.test.js:1261	TestNodeGuardOrder		single-record use cases call the policy right after loading
+tests/generators.test.js:1274	TestNodeGuardOrder		find and list controllers pass the actor
+tests/generators.test.js:1280	TestNodeGuardOrder		the use-case index injects the policy
+tests/generators.test.js:1288	TestGeneratedAPI		a sub-module create and bulk create leave the parent check to the reference checks
+tests/generators.test.js:1311	TestNodeDeclarations		a parent field without the parent spec refuses to generate use cases
+tests/generators.test.js:1325	TestGeneratedContracts		derived bulk use cases are wired to their single-record case by action
+tests/generators.test.js:1333	TestNodeRouteMatrix		the derived events test expects STATUS_CHANGED when changeStatus is an action
+tests/generators.test.js:1339	TestNodeRouteMatrix		the derived routes test orders /status after restore, compares bulk to the bare id path and names the entity
+tests/generators.test.js:1348	TestNodeRouteMatrix		the derived exact-routes test builds the router the way runtime does: with permissions, authorize and the plural
+tests/generators.test.js:1358	TestNodeRouteMatrix		the routes template passes entityPlural
+tests/generators.test.js:1367	TestNodeRouteMatrix		sub-module docs and swagger use the parent-prefixed route path
+tests/generators.test.js:1384	TestNodeRouteMatrix		every documented operation carries its controller key as operationId
+tests/generators.test.js:1409	TestNodeApiReference		the project template provides the BusinessRuleError response
+tests/generators.test.js:1419	TestNodeApiReference		the API reference documents /status, locked fields, the parent field and managed statuses
+tests/generators.test.js:1439	TestLiveNodeHTTP		validator messages use the resolved route path
+tests/generators.test.js:1459	TestNodeDeclarations		normalizeSpec derives queryableFields: persisted and not internal, updatable or not
+tests/generators.test.js:1464	TestNodeListSortContract		a sub-module list validator filters and sorts by its parent and by updatable:false fields
+tests/generators.test.js:1474	TestNodeApiReference		swagger documents the parent and updatable:false filters on list
+tests/generators.test.js:1482	TestGeneratedContracts		the derived validator test asserts the parent filter
+tests/generators.test.js:1490	TestNodeApiReference		API.md lists the list filters and sort keys
+tests/generators.test.js:1500	TestLiveNodeHTTP		generated controllers let the URL id win over a body id
+tests/generators.test.js:1510	TestNodeRouteMatrix		routePathFor derives the mounted path once, for project.js and the codemod context
+tests/generators.test.js:1525	TestGeneratedContracts		the derived parent-filter test is emitted only when the parent field is filterable
+tests/generators.test.js:1556	TestNodeRouteMatrix		swagger documents each action with operationId and permission
+tests/generators.test.js:1567	TestNodeApiReference		API.md lists actions
+tests/generators.test.js:1574	TestNodeRouteMatrix		action events are derived
+tests/generators.test.js:1580	TestNodeRouteMatrix		the registry wires actions lazily and lists routes
+tests/generators.test.js:1589	TestNodeRouteMatrix		a module without custom actions still gets a registry — with the built-in lookup
+tests/generators.test.js:1596	TestNodeActionArray		action validators coerce input and reject missing required fields
+tests/generators.test.js:1605	TestNodeLifecycleDiagnostics		/status names the action that owns a status
+tests/generators.test.js:1613	TestNodeRouteMatrix		corePaths derives core, modules and db paths by depth
+tests/generators.test.js:1619	TestNodeRouteMatrix		the registry reads modulesPath and dbPath from the resolved spec
+tests/generators.test.js:1626	TestNodeLifecycleDiagnostics		/status names the owner of an owned status and stays generic for an unowned managed one
+tests/generators.test.js:1640	TestNodeRouteMatrix		each action gets hook, use case and controller files that compile
+tests/generators.test.js:1664	TestNodeRouteMatrix		action use case, hook and controller factories take exactly what the registry passes
+tests/generators.test.js:1682	TestNodeRouteMatrix		a module without custom actions has no action files
+tests/generators.test.js:1686	TestNodeReferenceGuide		record use cases keep reserved keys in one const; collection hooks say they must scope themselves
+tests/generators.test.js:1703	TestGeneratedContracts		the derived validator test covers each action's required input and expects the owner message for owned statuses
+tests/generators.test.js:1719	TestGeneratedContracts		the derived validator test keeps the generic message for a managed status no action owns
+tests/generators.test.js:1732	TestNodeRouteMatrix		the derived routes test expects action routes first, in buildMakeRoutes order, and builds with them
+tests/generators.test.js:1749	TestNodeRouteMatrix		the derived events test expects each action event
+tests/generators.test.js:1756	TestGeneratedContracts		the derived actions test drives each record action's authored use case
+tests/generators.test.js:1779	TestGeneratedContracts		the derived actions test is a single passing case when there are no record actions
+tests/generators.test.js:1789	TestGeneratedContracts		applySpec writes the derived actions test
+tests/generators.test.js:1818	TestGeneratedContracts		the derived permission test expects the default formula for an action without an override
+tests/generators.test.js:1824	TestGeneratedContracts		the derived permission test expects an overridden action to equal its override
+tests/generators.test.js:1830	TestGeneratedContracts		the derived permission test does not read a wrong default back from the normalised spec
+tests/generators.test.js:1842		Suppression of a logger in a generated Jest expectation.	the derived actions test silences the logger around the hook-status rejection only
+tests/generators.test.js:1860	TestNodeActionArray		action validators coerce a single value into an array field and refuse an array for a scalar field
+tests/generators.test.js:1884	TestNodeApiReference		swagger and API.md describe an action that declares only to, or only from, without an empty side
+tests/generators.test.js:1910	TestNodeReferenceGuide		a transactional hook that uses other modules is told to pass session and correlationId
+tests/generators.test.js:1997	TestNodeReferenceRefusals		references.js compiles, requires targets lazily and carries the three refusal messages
+tests/generators.test.js:2040	TestNodeReferenceRefusals		resolveReferences checks existence, status and within, and returns copies
+tests/generators.test.js:2082	TestNodeReferenceRefusals		resolveReferences only checks what a write changes, and empties copies with the ref
+tests/generators.test.js:2101	TestNodeRelations		resolveReferencesMany batches every item into one query per target and names the failing item
+tests/generators.test.js:2116	TestNodeReferenceRefusals		a module without refs exports no-op reference functions and requires nothing
+tests/generators.test.js:2125	TestNodeGuardCounts		referencedBy counts referrers lazily and refuses delete and restricted archive
+tests/generators.test.js:2160	TestNodeGuardCounts		a module nothing references gets a no-op assertNotReferenced
+tests/generators.test.js:2168	TestNodeRelations		copySync subscribes to the target's changing events and rewrites the copies once
+tests/generators.test.js:2227	TestNodeReferenceRefusals		an array ref keeps the ids it already held, whatever has become of their targets
+tests/generators.test.js:2260	TestNodeReferenceActions		copySync never follows an event that cannot have changed a copy, its target's COPIES_SYNCED included
+tests/generators.test.js:2292	TestNodeReferenceActions		a sync ref pointing back at its own module asserts the loop it could make
+tests/generators.test.js:2317	TestNodeFieldRules		a ref is shape-checked by the entity's field rules, not only by required
+tests/generators.test.js:2339	TestMalformedReferenceBeforeRead		resolveReferences refuses a ref value that is present but is not an id
+tests/generators.test.js:2374	TestNodeCopyEventDeclarations		a module without a sync ref subscribes to nothing
+tests/generators.test.js:2380	TestNodeCopyEventDeclarations		COPIES_SYNCED is an event of a module with a sync ref only
+tests/generators.test.js:2385	TestNodeIndexes		the schema stores refs as indexed strings and indexes the display field
+tests/generators.test.js:2394	TestNodeFieldCoercion		validators coerce ref ids and refuse anything that is not one
+tests/generators.test.js:2413		Conditional dependency injection and source comparisons in per-module JavaScript output. Go shares a typed runtime.	a module without refs generates the same validators as before
+tests/generators.test.js:2418	TestNodeRouteMatrix		every module gets a /lookup route with its read permission
+tests/generators.test.js:2430	TestNodeRouteMatrix		a module without a read permission gets no lookup route
+tests/generators.test.js:2437	TestNodeRouteMatrix		lookup is reserved as a custom action path
+tests/generators.test.js:2446	TestNodeRouteMatrix		the derived routes test expects the lookup route
+tests/generators.test.js:2450	TestLiveNodeHTTP		the lookup controller passes ids and q through and answers the standard envelope
+tests/generators.test.js:2515	TestNodeReferenceRefusals		moving the within partner re-checks every id an array ref already holds
+tests/generators.test.js:2559	TestNodeReferenceRefusals		a ref left unset on create contributes no copies and no query
+tests/generators.test.js:2587	TestNodeDeclarations		copy on an array ref is refused at load
+tests/generators.test.js:2608	TestGeneratedParity		create resolves references before the entity is built and merges the copies
+tests/generators.test.js:2618	TestGeneratedParity		bulk create resolves every item's references in one batch
+tests/generators.test.js:2626	TestGeneratedParity		update checks the record as it will be and applies the copies with the changes
+tests/generators.test.js:2640	TestGeneratedParity		archive and delete refuse a record other modules still reference
+tests/generators.test.js:2662		Conditional dependency injection and source comparisons in per-module JavaScript output. Go shares a typed runtime.	the barrel requires the derived reference files and injects them
+tests/generators.test.js:2671		Conditional dependency injection and source comparisons in per-module JavaScript output. Go shares a typed runtime.	a module with no relations emits none of the calls and no requires
+tests/generators.test.js:2681	TestNodeGuardCounts		a module referenced only with onDelete: allow and onArchive: allow gets no guard
+tests/generators.test.js:2692	TestGeneratedAPI		a sub-module create checks its parent through the reference checks, not a hand-rolled helper
+tests/generators.test.js:2751	TestNodeReferenceActions		a record action re-checks a reference its hook changed
+tests/generators.test.js:2766		Conditional dependency injection and source comparisons in per-module JavaScript output. Go shares a typed runtime.	a record action on a module with no refs is unchanged
+tests/generators.test.js:2776		Conditional dependency injection and source comparisons in per-module JavaScript output. Go shares a typed runtime.	the action registry injects the reference functions only when they do something
+tests/generators.test.js:2794	TestGeneratedAPI		a sub-module create refuses a missing parent through the derived reference checks
+tests/generators.test.js:2840	TestNodeDeclarations		inputOnly is refused on a ref, however the ref is declared
+tests/generators.test.js:2856	TestGeneratedParity		create checks the whole validated input, not what is left after inputOnly is stripped
+tests/generators.test.js:2960	TestReferenceOpenAPI		a ref is documented as a string carrying x-kimepop-ref, with no misleading example
+tests/generators.test.js:2986	TestNodeDocumentationSchemas		a copy field is readOnly in the record schema and absent from request schemas
+tests/generators.test.js:2996	TestNodeApiReference		every module with a read permission documents GET /lookup and its item schema
+tests/generators.test.js:3020	TestNodeDocumentationSchemas		an array copy field is documented read-only as a whole, not per item
+tests/generators.test.js:3057	TestNodeApiReference		a module with no read permission documents no lookup
+tests/generators.test.js:3063	TestNodeApiReference		API.md carries the References and Referenced by tables and the lookup route
+tests/generators.test.js:3082	TestNodeApiReference		both reference tables are omitted when the spec declares no relations
+tests/generators.test.js:3090	TestNodeApiReference		a check: false ref documents that nothing is checked
+tests/generators.test.js:3107	TestNodeApiReference		a referenced-by section that restricts nothing says the references dangle
+tests/generators.test.js:3121	TestGeneratedContracts		the derived reference test drives the module's own generated files
+tests/generators.test.js:3149	TestGeneratedContracts		the derived reference test covers guards and copy sync where the spec has them
+tests/generators.test.js:3175	TestGeneratedContracts		a module with no relations still gets a passing reference test
+tests/generators.test.js:3187	TestGeneratedContracts		a ref whose status list covers every target status gets no wrong-status case
+tests/generators.test.js:3215	TestGeneratedContracts		the no-op block's UNTOUCHABLE proxy refuses a guard that does have entries
+tests/iamActorSnapshotTokenRoundTrip.test.js:129	TestActorDateRoundTrip		an actor snapshot round-trips through sign -> verify -> toUser -> makeActorSnapshot unchanged, including a date-typed declared field
+tests/iamAuthAuditTrail.test.js:111	TestNodeFailedLogins		makeAuditHandler resolves entityId from entity[idField] when idField is passed explicitly
+tests/iamAuthAuditTrail.test.js:146	TestNodeFailedLogins		makeAuditHandler resolves entityId from the unknown-email stand-in value the same way
+tests/iamAuthAuditTrail.test.js:172		Fallback to a JavaScript handler context. Go sets the audit event ID explicitly.	makeAuditHandler falls back to context.idField (proving why the explicit auth wiring matters)
+tests/iamAuthAuditTrail.test.js:195	TestNodeAuditCoverage		the real events/index.js's AuthEvents has exactly the key set every use case and test in this suite assumes, with the real makeEventName values
+tests/iamAuthAuditTrail.test.js:253	TestNodeAuditCoverage		authHandlers.js wires makeAuditHandler with entityType: Auth and idField: userId
+tests/iamAuthAuditTrail.test.js:273	TestNodeFailedLogins		authHandlers.js's audit middleware, wired end to end with the real buildMakeHandlers, produces a real entityId for a LOGIN_FAILED event
+tests/iamAuthChangePassword.test.js:61	TestNodeChangePassword		changes the password, then revokes sessions, in that order
+tests/iamAuthChangePassword.test.js:74	TestNodeChangePassword		a failure changing the password propagates untouched, and sessions are never revoked
+tests/iamAuthChangePassword.test.js:95	TestNodeChangePassword		a revocation failure after a successful password change does not throw, is logged, publishes SESSION_REVOCATION_FAILED, and reports sessionsRevoked: false
+tests/iamAuthChangePassword.test.js:141	TestNodeChangePassword		no password material or hash ever reaches the published revocation-failure event
+tests/iamAuthChangePassword.test.js:182	TestNodeAuthHTTP		controller calls exactly one use case and never touches a repository directly
+tests/iamAuthChangePassword.test.js:224	TestNodeAuthHTTP		controller forwards ipAddress/userAgent to authServices.changePassword, the same way login/refresh do
+tests/iamAuthChangePassword.test.js:257	TestNodeAuthHTTP		controller reports a revocation failure plainly instead of a bare 500
+tests/iamAuthChangePassword.test.js:275	TestNodeAuthHTTP		controller maps a use-case failure through handleControllerError, unchanged
+tests/iamAuthControllersMisc.test.js:22	TestNodeAuthHTTP		logout controller no longer reports a clearedCookie — nothing in this stack ever sets one
+tests/iamAuthControllersMisc.test.js:43	TestNodeAuthHTTP		logout controller forwards ipAddress/userAgent to authServices.logout, the same way login/refresh/change-password do
+tests/iamAuthControllersMisc.test.js:67	TestNodeAuthHTTP		logout controller still maps use-case failures through handleControllerError
+tests/iamAuthControllersMisc.test.js:103	TestNodeAuthHTTP		login controller calls the injected recordSuccess, with httpRequest, once authServices.login actually succeeds
+tests/iamAuthControllersMisc.test.js:127	TestNodeAuthHTTP		login controller does not call recordSuccess when authServices.login throws
+tests/iamAuthControllersMisc.test.js:159	TestNodeAuthHTTP		login controller tolerates a missing recordSuccess dependency (e.g. exercised directly, with no rate limiter wired up)
+tests/iamAuthControllersMisc.test.js:177	TestNodeAuthHTTP		me controller returns the caller's actor snapshot and permissions with no use case and nothing that can throw
+tests/iamAuthRoutes.test.js:66	TestNodeAuthHTTP		POST /api/v1/auth/login
+tests/iamAuthRoutes.test.js:66	TestNodeAuthHTTP		POST /api/v1/auth/refresh
+tests/iamAuthRoutes.test.js:78	TestNodeAuthHTTP		POST /api/v1/auth/logout
+tests/iamAuthRoutes.test.js:78	TestNodeAuthHTTP		GET /api/v1/auth/me
+tests/iamAuthRoutes.test.js:78	TestNodeAuthHTTP		POST /api/v1/auth/change-password
+tests/iamAuthRoutes.test.js:96	TestNodeAuthHTTP		no route other than the five is registered
+tests/iamAuthRoutes.test.js:117	TestNodeAuthHTTP		a credential never reaches the controller's actor snapshot
+tests/iamAuthRoutes.test.js:134	TestNodeAuthHTTP		Important 4 — firing past the ceiling at the real router returns 429 with the standard envelope
+tests/iamAuthRoutes.test.js:153	TestNodeAuthHTTP		Important 4 (Critical 1 regression guard) — a successful login through the real controller credits the caller's own rate-limit counters
+tests/iamAuthSwagger.test.js:48	TestNodeAuthSchema		auth.swagger.js documents all five routes
+tests/iamAuthSwagger.test.js:60	TestNodeAuthSchema		auth.swagger.js uses a domain-specific tag, per §22.2 — never a vague one
+tests/iamAuthSwagger.test.js:65	TestNodeAuthSchema		auth.swagger.js never documents a password hash or refresh-token hash as a schema property
+tests/iamAuthSwagger.test.js:94	TestNodeAuthSchema		no auth path's $ref targets the generated User schema — only the hand-written AuthenticatedUser
+tests/iamAuthSwagger.test.js:113	TestNodeAuthSchema		auth.swagger.js documents the rate limiter's 429 and change-password's partial-success shape
+tests/iamAuthSwagger.test.js:123	TestNodeAuthSchema		change-password's description documents that the caller's own access token is NOT revoked and names its residual TTL
+tests/iamAuthSwagger.test.js:136	TestNodeAuthSchema		login and refresh are documented as anonymous (security: []); logout, me and change-password require bearerAuth
+tests/iamAuthSwagger.test.js:156	TestNodeAuthSchema		no template tag reaches this authored preset file (renderDirectory runs it through EJS with empty data)
+tests/iamAuthSwagger.test.js:160		EJS rendering and JavaScript re-export. The Go OpenAPI document is JSON.	docs/index.js re-exports the swagger file, completing §22.1's docs/<entity>.swagger.js + docs/index.js shape
+tests/iamAuthUseCases.test.js:303	TestNodeLoginAndRotation		a correct password returns tokens and the user
+tests/iamAuthUseCases.test.js:321	TestNodeLoginAndRotation		no return value or event carries the password hash
+tests/iamAuthUseCases.test.js:336	TestNodeFailedLogins		an unknown email and a wrong password fail identically
+tests/iamAuthUseCases.test.js:352	TestNodeAccountChanges		an unknown email and a wrong password take comparable time to fail, so neither leaks which accounts exist
+tests/iamAuthUseCases.test.js:412	TestNodeFailedLogins		a wrong-password LOGIN_FAILED identifies the targeted account by userId
+tests/iamAuthUseCases.test.js:434	TestNodeFailedLogins		an unknown-email LOGIN_FAILED identifies the targeted (nonexistent) account by the submitted email, not a fabricated userId
+tests/iamAuthUseCases.test.js:452	TestNodeFailedLogins		a locked-account LOGIN_FAILED identifies the targeted account by userId
+tests/iamAuthUseCases.test.js:464	TestNodeAccountChanges		a suspended user cannot log in
+tests/iamAuthUseCases.test.js:473	TestNodeAccountChanges		an archived user cannot log in, and looks exactly like an unknown email (finding 3)
+tests/iamAuthUseCases.test.js:487	TestNodeFailedLogins		a locked account is refused until the lock expires
+tests/iamAuthUseCases.test.js:507	TestNodeFailedLogins		repeated failures lock the account
+tests/iamAuthUseCases.test.js:521	TestNodeFailedLogins		a successful login clears the failure counter
+tests/iamAuthUseCases.test.js:529	TestNodeLoginAndRotation		the access token carries the user's resolved permissions
+tests/iamAuthUseCases.test.js:549	TestNodeLoginAndRotation		login signs the full actor snapshot into the access token, not just userId
+tests/iamAuthUseCases.test.js:567	TestNodeLoginAndRotation		refreshing rotates the token and retires the old one
+tests/iamAuthUseCases.test.js:583	TestNodeLoginAndRotation		refreshing also signs the full actor snapshot into the new access token
+tests/iamAuthUseCases.test.js:599	TestNodeLoginAndRotation		replaying a retired refresh token revokes the whole family
+tests/iamAuthUseCases.test.js:626	TestNodeLoginAndRotation		a successful refresh identifies the account by userId, not entity: null
+tests/iamAuthUseCases.test.js:643	TestNodeLoginAndRotation		a successful refresh's metadata carries both ipAddress and userAgent, not just ipAddress
+tests/iamAuthUseCases.test.js:661	TestNodeLoginAndRotation		SESSION_REUSE_DETECTED's metadata also carries userAgent, not just ipAddress
+tests/iamAuthUseCases.test.js:684	TestNodeLoginAndRotation		login's returned user strips _id and __v, not just passwordHash
+tests/iamAuthUseCases.test.js:695	TestNodeLoginAndRotation		refresh's returned user strips _id and __v, not just passwordHash
+tests/iamAuthUseCases.test.js:707	TestNodeInactiveAndExpired		an unknown or expired refresh token is refused
+tests/iamAuthUseCases.test.js:726	TestNodeLogout		logout revokes the session
+tests/iamAuthUseCases.test.js:746	TestNodeLogout		logout identifies the account by userId, not entity: null
+tests/iamAuthUseCases.test.js:762	TestNodeLogout		logout's metadata carries ipAddress and userAgent, the same as every other auth event
+tests/iamAuthUseCases.test.js:781	TestNodeLogout		logging out with an unknown token succeeds quietly
+tests/iamAuthUseCases.test.js:795	TestNodeLogout		logout refuses to revoke a session that does not belong to the acting user
+tests/iamAuthUseCases.test.js:828	TestNodeLogout		logout with no actor still revokes the session, unaffected by the ownership check
+tests/iamAuthUseCases.test.js:845	TestNodeFailedLogins		a locked account never discloses the lock, whether or not the password is correct (finding 5)
+tests/iamAuthUseCases.test.js:899	TestNodeRotationConflict		two concurrent refreshes of the same token produce exactly one success and one AuthenticationError (resolution 3)
+tests/iamAuthUseCases.test.js:927	TestNodeInactiveAndExpired		refreshing against a suspended or archived account revokes the family and fails generically
+tests/iamAuthUseCases.test.js:956	TestNodeRefreshAfterRevocation		a completed logout stops an in-flight refresh that read the session first (important 1)
+tests/iamAuthUseCases.test.js:1001	TestNodeRefreshAfterRevocation		revokeFamily's version bump stops a refresh racing behind it (important 2)
+tests/iamAuthUseCases.test.js:1042	TestNodeAccountChanges		roleCatalogue.js: a role change is visible again once the cache TTL lapses
+tests/iamLoginRateLimit.test.js:49	TestLoginBudgetPostgres		exports a shared, module-level default limiter instance
+tests/iamLoginRateLimit.test.js:58	TestNodeLoginLimiter		admits requests up to the ceiling, then refuses with a 429 envelope
+tests/iamLoginRateLimit.test.js:80	TestNodeLoginLimiter		admits again once the window has elapsed
+tests/iamLoginRateLimit.test.js:105	TestNodeLoginLimiter		the fine (ip, email) counter tracks each pair independently — a different email from the same IP has its own fine-grained budget
+tests/iamLoginRateLimit.test.js:134	TestNodeLoginLimiter		the fine (ip, email) counter tracks each pair independently — a different IP guessing the same email has its own fine-grained budget
+tests/iamLoginRateLimit.test.js:166	TestNodeLoginLimiter		a coarse per-IP counter caps a flood that varies the email to dodge the fine (ip, email) counter
+tests/iamLoginRateLimit.test.js:197	TestNodeLoginLimiter		reproduces the reported bypass end to end: a key-varying flood from the victim's own IP does not reset the victim's block
+tests/iamLoginRateLimit.test.js:235	TestLimiterSaturation		the tracked-key map evicts a non-throttled entry under capacity pressure, rather than growing without bound
+tests/iamLoginRateLimit.test.js:268	TestLimiterSaturation		eviction under capacity pressure never discards an already-throttled, still-live entry
+tests/iamLoginRateLimit.test.js:320	TestLimiterSaturation		an expired-but-throttled entry IS evicted to free room — and the new key that takes its place is genuinely tracked, not admitted untracked
+tests/iamLoginRateLimit.test.js:363	TestLimiterSaturation		a request the coarse counter already refuses does not create or charge a fine-grained entry
+tests/iamLoginRateLimit.test.js:404	TestLimiterSaturation		Critical 2 — a saturated FINE map falls through and admits, bounded only by the coarse counter, instead of denying service to unrelated callers
+tests/iamLoginRateLimit.test.js:458	TestLimiterSaturation		Critical 2 — a saturated COARSE map fails closed, refusing a fresh IP rather than admitting an unbounded flood untracked
+tests/iamLoginRateLimit.test.js:515	TestNodeLoginLimiter		recordSuccess credits back exactly one request per successful login (not a full reset)
+tests/iamLoginRateLimit.test.js:548	TestNodeLoginLimiter		Important 1 — one valid login no longer buys unlimited guesses against OTHER accounts from the same IP
+tests/iamLoginRateLimit.test.js:592	TestNodeLoginLimiter		Important 2 — two IPv6 addresses in the same /64 share one coarse budget
+tests/iamLoginRateLimit.test.js:621	TestNodeLoginLimiter		Important 2 — a different /64 gets its own coarse budget
+tests/iamLoginRateLimit.test.js:642	TestNodeLoginLimiter		Important 2 — an IPv4-mapped IPv6 address normalizes to the same key as the plain IPv4 form
+tests/iamLoginRateLimit.test.js:661	TestNodeLoginLimiter		Important 3 — an attacker-chosen oversized email is clamped in the key, not stored raw
+tests/iamLoginRateLimit.test.js:691	TestLoginCreditIsRequestLocal		the limiter no longer attaches anything to req — recordSuccess is called directly by the caller (see login.js)
+tests/iamPasswords.test.js:14	TestPasswords		a hash verifies against its own password
+tests/iamPasswords.test.js:19	TestPasswords		a wrong password does not verify
+tests/iamPasswords.test.js:25	TestPasswords		the same password hashes differently every time
+tests/iamPasswords.test.js:33	TestPasswords		the stored form names its algorithm and parameters
+tests/iamPasswords.test.js:41	TestPasswords		a password shorter than the minimum is refused
+tests/iamPasswords.test.js:46	TestNodePresetBoundaries		a non-string password is refused
+tests/iamPasswords.test.js:52	TestPasswords		verify returns false rather than throwing on a malformed stored hash
+tests/iamPasswords.test.js:58	TestPasswords		unicode passwords are normalised so equivalent forms match
+tests/iamPasswords.test.js:67	TestNodePasswordFormats		a stored hash with an absurd cost fails fast instead of exhausting memory
+tests/iamPasswords.test.js:83	TestNodePasswordFormats		the minimum length is enforced on the canonicalised password, not the raw input
+tests/iamPasswords.test.js:94	TestNodePasswordFormats		a hash made under the old N=2^15,r=8,p=1 parameters still verifies under the current cost
+tests/iamPasswords.test.js:124	TestNodePasswordFormats		a fresh hash embeds the current, OWASP-listed cost parameters
+tests/iamPasswords.test.js:135	TestNodePasswordFormats		a stored hash with an implausibly long key is rejected without invoking scrypt
+tests/iamPasswords.test.js:158	TestNodePasswordFormats		a stored hash with an implausibly long salt is rejected without invoking scrypt
+tests/iamPasswords.test.js:177	TestNodePasswordFormats		decoded salt/key lengths outside the plausible band are rejected even at modest sizes
+tests/iamPasswords.test.js:203	TestNodePasswordFormats		a cost triple within every individual bound but with excessive total work is rejected promptly
+tests/iamPasswords.test.js:227	TestNodePasswordFormats		a cost triple within the old 1 GiB memory cap but over the tightened 256 MiB cap is rejected promptly
+tests/iamPasswords.test.js:251	TestNodePasswordFormats		isPowerOfTwo is correct beyond the 32-bit range the bitwise trick silently breaks on
+tests/iamPasswords.test.js:266	TestNodePresetBoundaries		users.spec.js's password minLength cannot drift from MIN_PASSWORD_LENGTH
+tests/iamPermissions.test.js:17	TestNodePermissionResolution		a user's roles are unioned
+tests/iamPermissions.test.js:24	TestNodePermissionResolution		direct grants are merged with role grants and de-duplicated
+tests/iamPermissions.test.js:35	TestNodePermissionResolution		an unknown role contributes nothing and does not throw
+tests/iamPermissions.test.js:42	TestNodePermissionResolution		a user with no roles and no grants resolves to nothing
+tests/iamPermissions.test.js:47	TestNodePermissionResolution		the result is stable so it can be compared and cached
+tests/iamPermissions.test.js:53	TestNodeExpandPermissions		resolution feeds authorize's matcher rather than reimplementing it
+tests/iamPermissions.test.js:60	TestNodePermissionResolution		malformed catalogue entries are ignored, not trusted
+tests/iamPermissions.test.js:69	TestNodeExpandPermissions		expandPermissions resolves a resource wildcard against a catalogue
+tests/iamPermissions.test.js:76	TestMissingRoleCatalogue		a null roleCatalogue is treated as empty and does not throw
+tests/iamPermissions.test.js:83	TestOriginalPermissionAssertions		a non-object roleCatalogue (string, number, array) is treated as empty
+tests/iamPermissions.test.js:98	TestNodePermissionResolution		a null roles list is treated as empty
+tests/iamPermissions.test.js:105	TestNodePermissionResolution		a non-array roles list is treated as empty
+tests/iamPermissions.test.js:116	TestNodePermissionResolution		a null directPermissions is treated as empty
+tests/iamPermissions.test.js:127	TestNodePermissionResolution		a non-array directPermissions is treated as empty
+tests/iamPermissions.test.js:138		CommonJS export list. The Go identity package has no barrel.	the iam barrel exports exactly the intended public surface
+tests/iamPresetOverrides.test.js:144	TestNodeProjection		the shipped userRepository hides passwordHash on updateById, not just on reads
+tests/iamPresetOverrides.test.js:156	TestNodeProjection		the shipped userRepository hides passwordHash on archiveById and restoreById
+tests/iamPresetOverrides.test.js:171	TestNodeLoginAndRotation		findForAuthentication is still the one path that sees passwordHash
+tests/iamPresetOverrides.test.js:191	TestNodeLoginAndRotation		findForAuthenticationById returns passwordHash keyed by userId and honors the isArchived guard
+tests/iamPresetOverrides.test.js:229	TestNodeProjection		the shipped sessionRepository excludes refreshTokenHash by default, like userRepository excludes passwordHash
+tests/iamPresetOverrides.test.js:253	TestNodeLoginAndRotation		findByRefreshTokenHash is the one path that sees refreshTokenHash
+tests/iamPresetOverrides.test.js:277	TestNodeRoleDelete		deleteRole refuses to delete a role marked isSystem
+tests/iamPresetOverrides.test.js:313	TestNodeRoleDelete		deleteRole still deletes a non-system role
+tests/iamPresetOverrides.test.js:348	TestNodeRoleDelete		deleteRole refuses when the role policy returns false, before the isSystem check and the delete
+tests/iamPresetOverrides.test.js:377	TestNodePresetBoundaries		the IAM use-case barrels inject enforcePolicy wherever they inject the policy
+tests/iamTokens.test.js:18	TestNodeAccessTokens		an access token round-trips its claims
+tests/iamTokens.test.js:24	TestNodeAccessTokens		a tampered token is rejected
+tests/iamTokens.test.js:34	TestNodeAccessTokens		a token signed with another secret is rejected
+tests/iamTokens.test.js:39	TestNodeAccessTokens		an expired token is rejected
+tests/iamTokens.test.js:44	TestNodeAccessTokens		a token from another issuer is rejected
+tests/iamTokens.test.js:49	TestNodeAccessTokens		the algorithm is pinned so 'none' cannot be forced
+tests/iamTokens.test.js:59	TestNodeAccessTokens		access tokens are short-lived by default
+tests/iamTokens.test.js:63	TestNodeRefreshTokens		a minted refresh token is high entropy and its hash is stored, not the token
+tests/iamTokens.test.js:74	TestNodeRefreshTokens		two minted refresh tokens never collide
+tests/iamTokens.test.js:80	TestNodeRefreshTokens		a refresh token matches its own hash and nothing else
+tests/iamTokens.test.js:88	TestNodeRefreshTokens		refresh token matching never throws on junk input
+tests/iamTokens.test.js:96	TestNodeLoginAndRotation		refresh tokens expire far enough out to be useful
+tests/iamTokens.test.js:100	TestNodeAuthHTTP		the auth middleware verifies through the pinned core helper
+tests/iamTokens.test.js:113	TestNodeAccessTokens		reserved JWT claims (iat, exp, nbf, iss, aud, sub, jti) are rejected
+tests/iamTokens.test.js:124	TestNodeAccessTokens		a token with injected far-future iat is rejected
+tests/iamTokens.test.js:133	TestNodeAccessTokens		a normally-minted token expires about 15 minutes from now
+tests/iamTokens.test.js:145	TestNodeAccessTokens		tokens longer than 8192 characters are rejected promptly
+tests/iamTokens.test.js:160	TestNodeOversizedClaimDiagnostic		signAccessToken itself rejects a claim set that would sign into an oversized token, naming the largest claim
+tests/iamTokens.test.js:179	TestNodeAccessTokens		other extra claims (not reserved) are allowed
+tests/iamUsersChangePassword.test.js:64	TestNodeChangePassword		looks the account up by actor.userId, not actor.email
+tests/iamUsersChangePassword.test.js:76	TestNodeChangePassword		a correct current password updates the hash and publishes PASSWORD_CHANGED
+tests/iamUsersChangePassword.test.js:101	TestNodeChangePassword		a wrong current password is refused and nothing is written
+tests/iamUsersChangePassword.test.js:114	TestNodeStaleActor		a stale actor.userId that no longer resolves to an account is refused generically, not with a database error
+tests/iamUsersChangePassword.test.js:128	TestNodeChangePassword		no password material — plaintext or hash — reaches the return value or the event payload
+tests/inflection.test.js:10	TestNodeInflection		regular nouns round-trip
+tests/inflection.test.js:23	TestNodeInflection		irregular enterprise nouns are not mangled
+tests/inflection.test.js:42	TestNodeInflection		uncountable nouns stay put
+tests/inflection.test.js:49	TestNodeInflection		multi-word names split on case, underscore and dash
+tests/inflection.test.js:61	TestNodeInflection		overrides win over the derived forms
+tests/inflection.test.js:71	TestNodeInflection		an empty name is rejected rather than silently accepted
+tests/integration/indexes.test.js:42	TestNodeIndexes		MongoDB refuses two different indexes under one default name
+tests/integration/indexes.test.js:53	TestNodeIndexes		a unique partial index on the display field is created beside the lookup index
+tests/integration/indexes.test.js:71	TestNodeIndexes		a unique index on the display field is the only index on it
+tests/integration/indexes.test.js:81	TestNodeIndexes		a partial index that names itself sits beside the lookup index under its default name
+tests/integration/relations.test.js:46	TestMongoTransactions,TestDocumentAuditHistory,TestRepositorySQLite		generated writes require an active audit transaction before any data is stored
+tests/integration/relations.test.js:91	TestNodeRelations		an unrelated edit preserves a copy refreshed since the record was read
+tests/integration/relations.test.js:107	TestNodeRelations		delayed older events cannot overwrite a newer sync
+tests/integration/relations.test.js:116	TestNodeRelations		copies acquired on create reject older queued events and hide tracking state
+tests/integration/relations.test.js:129	TestNodeRelations		reassignment writes equal labels and preserves other references revision markers
+tests/integration/relations.test.js:150	TestNodeRelations		clearing and assigning a reference again starts at the current target version
+tests/integration/relations.test.js:164	TestNodeRelations		an intentional copy refresh cannot lower an already synced source revision
+tests/integration/relations.test.js:175	TestRepositoryPostgres		lookup fills its result limit after excluding denied matches
+tests/integration/relations.test.js:62	TestNodeRelations		relations remain correct with real MongoDB writes
+tests/integration/transactions.test.js:37	TestRepositoryPostgres		findAll is safe as the first operation of a transaction
+tests/integration/transactions.test.js:75	TestConcurrentPostgresWrites		a write conflict reaches the driver, which retries the transaction
+tests/integration/transactions.test.js:24	TestRepositoryPostgres		the repository inside a MongoDB transaction
+tests/kimepopReference.test.js:15	TestNodeReferenceGuide		every option normalizeField returns is described in the reference
+tests/kimepopReference.test.js:24	TestNodeReferenceGuide		every action has a documented route
+tests/kimepopReference.test.js:28	TestNodeReferenceGuide		MODULE_OPTIONS matches every raw.<key> normalizeSpec reads
+tests/kimepopReference.test.js:49	TestNodeReferenceGuide		CUSTOM_ACTION_OPTIONS matches every raw.<key> normalizeOne reads in utils/customActions.js
+tests/kimepopReference.test.js:71	TestNodeReferenceGuide		the reference lists every field type, option and action
+tests/kimepopReference.test.js:96	TestNodeReferenceGuide		the reference and the agent guide tell a policy how to deny and use enforcePolicy
+tests/kimepopReference.test.js:108	TestNodeReferenceGuide		the reference, the agent guide and UPGRADING say undeclared actions are never auto-routed
+tests/kimepopReference.test.js:116	TestNodeReferenceGuide		policy docs state the strict-boolean contract
+tests/kimepopReference.test.js:125	TestNodeReferenceGuide		the reference and the agent guide say a transactional hook may run twice and how to call an action inside a transaction
+tests/kimepopReference.test.js:139	TestReferenceContractGuidance		the reference and the agent guide give a hand-written transaction the pendingEvents contract
+tests/kimepopReference.test.js:149	TestReferenceContractGuidance		the reference and the agent guide say repository reads are safe on a session, one operation at a time
+tests/kimepopReference.test.js:162	TestReferenceContractGuidance		the reference says what archive and restore do to a record's status
+tests/kimepopReference.test.js:172	TestReferenceContractGuidance		the reference says a field's example is the value the derived fixtures use
+tests/kimepopReference.test.js:178	TestNodeReferenceGuide		the reference says a uses call validates input but does not check the route permission
+tests/kimepopReference.test.js:185		In-page links in Node UPGRADING.md. Go upgrades are documented in the service guide.	every in-page anchor in UPGRADING.md resolves to a heading's GitHub slug
+tests/kimepopReference.test.js:195	TestNodeReferenceGuide		generated-vs-authored says every module has an actions registry
+tests/kimepopReference.test.js:201	TestNodeDeclaredHookAudit		the reference documents which hook events are audited and what create and restore still set
+tests/kimepopReference.test.js:210	TestReferenceContractGuidance		the reference and the agent guide teach ref, display, lookup and where the checks run
+tests/permissionRegistry.test.js:24	TestNodeRegistry		every module's permissions are listed, sorted and de-duplicated
+tests/permissionRegistry.test.js:36	TestNodeRegistry		the registry is deterministic and dependency-free
+tests/permissionRegistry.test.js:43	TestNodeRegistry		an empty project yields an empty registry rather than failing
+tests/projectConfig.test.js:16	TestNodeActorSchemas		an absent config is valid and declares no actor fields
+tests/projectConfig.test.js:25	TestNodeDeclarations		declared actor fields are normalised
+tests/projectConfig.test.js:43	TestNodeActorSchemas		CORE_ACTOR_FIELDS is derived from CORE_ACTOR_FIELD_DEFS, not redeclared
+tests/projectConfig.test.js:65	TestNodeDeclarations		core actor fields cannot be redeclared
+tests/projectConfig.test.js:75	TestNodeDeclarations		an unknown type or a bad field name is rejected
+tests/projectConfig.test.js:88	TestNodeDeclarations		a declared actor field colliding with a reserved JWT claim is rejected
+tests/projectConfig.test.js:111	TestNodeDeclarations		"permissions" collides with signAccessToken's own parameter name and is rejected as a reserved claim
+tests/projectConfig.test.js:122	TestNodeDeclarations		an actor field name that merely contains a reserved claim as a substring is fine
+tests/projectConfig.test.js:130	TestNodeActorSchemas		a config file on disk is loaded and normalised
+tests/projectConfig.test.js:146	TestNodeDeclarations		malformed actor field values are rejected
+tests/projectConfig.test.js:176	TestNodeActorSchemas		a config file with syntax error produces ConfigError
+tests/projectConfig.test.js:192	TestNodeActorSchemas		a config that does not export an object produces ConfigError
+tests/projectConfig.test.js:208	TestNodeActorSchemas		a config error names the file so the user can find it
+tests/refs.test.js:7	TestNodeDeclarations		ref shorthand and object form normalise with defaults
+tests/refs.test.js:19	TestNodeDeclarations		copy fields become internal persisted fields
+tests/refs.test.js:28	TestNodeDeclarations		copy field types come from the target when context is given
+tests/refs.test.js:38	TestNodeDeclarations		display defaults and validation
+tests/refs.test.js:45	TestNodeDeclarations		parent: true becomes a ref placeholder
+tests/refs.test.js:51	TestNodeDeclarations		load-time refusals
+tests/refs.test.js:66	TestNodeDeclarations		parent: true on a non-string, non-ref field is refused
+tests/refs.test.js:70	TestNodeDeclarations		parent field normalises with fixed ref options and stays parentField
+tests/refs.test.js:81	TestNodeDeclarations		non-ref fields carry null ref options
+tests/refs.test.js:89	TestNodeDeclarations		raw status on a ref normalises to refStatus; within and copy defaults
+tests/refs.test.js:104	TestNodeDeclarations		copy locals may not be reserved or built-in names
+tests/refs.test.js:110	TestNodeDeclarations		display accepts an array and refuses copy fields
+tests/refs.test.js:118	TestNodeSerialisation		serializeSpec writes ref options back in raw form and round-trips
+tests/refs.test.js:142	TestNodeDeclarations		action input: a plain ref is allowed, stored-only options are refused
+tests/refs.test.js:153	TestNodeApiReference		buildReverseIndex maps each target module to the refs pointing at it
+tests/refs.test.js:173	TestNodeApiReference		refTargetPath substitutes a sub-module's parent
+tests/repositoryProjectionLeak.test.js:88	TestNodeProjection		updateById applies defaultProjection to the returned document
+tests/repositoryProjectionLeak.test.js:105	TestNodeProjection		archiveById applies defaultProjection to the returned document
+tests/repositoryProjectionLeak.test.js:122	TestNodeProjection		restoreById applies defaultProjection to the returned document
+tests/repositoryProjectionLeak.test.js:139	TestNodeProjection		create applies defaultProjection to the returned document
+tests/repositoryProjectionLeak.test.js:154	TestNodeProjection		a module with no projection is completely unaffected (regression guard)
+tests/repositoryTransactions.test.js:60	TestRepositoryPostgres		findAll on a session runs its page query and its count one after the other
+tests/repositoryTransactions.test.js:72		Nontransactional parallel Mongoose page and count queries. A Go list is a single transactional cursor.	findAll without a session still issues both queries together
+tests/repositoryTransactions.test.js:111	TestNodeTransactionRetry		a driver error labelled TransientTransactionError is rethrown untouched
+tests/repositoryTransactions.test.js:111	TestNodeTransactionRetry		a driver error labelled UnknownTransactionCommitResult is rethrown untouched
+tests/repositoryTransactions.test.js:120		MongoDB driver label accessors. SQL drivers expose error codes.	a retryable label is recognised from errorLabels alone, and from hasErrorLabel alone
+tests/repositoryTransactions.test.js:131	TestUnexpectedErrorsAreRedacted		an unlabelled driver error still becomes a SystemError
+tests/repositoryTransactions.test.js:145	TestNodeTransactionRetry		handleServiceError rethrows a retryable transaction error untouched
+tests/repositoryTransactions.test.js:153	TestUnexpectedErrorsAreRedacted		handleServiceError still wraps any other unexpected error
+tests/schemaIndexes.test.js:67	TestNodeIndexes		the display field is indexed for /lookup when the spec declares nothing on it
+tests/schemaIndexes.test.js:71	TestNodeIndexes		a declared index on the display field replaces the automatic one
+tests/schemaIndexes.test.js:78	TestNodeIndexes		a declared compound index led by the display field replaces the automatic one
+tests/schemaIndexes.test.js:86	TestNodeIndexes		a descending declared index on the display field replaces the automatic one
+tests/schemaIndexes.test.js:92	TestNodeIndexes		a declared index that merely contains the display field does not replace the automatic one
+tests/schemaIndexes.test.js:98	TestNodeIndexes		a partial index on the display field keeps the automatic one, under a name of its own
+tests/schemaIndexes.test.js:113	TestNodeIndexes		a partial index that names itself leaves the automatic index as it was
+tests/schemaIndexes.test.js:127	TestNodeIndexes		a text or collated index on the display field does not replace the automatic one
+tests/schemaIndexes.test.js:136	TestNodeBaseIndexes		modelIndexes lists what the model really declares on the spec's own and base fields
+tests/schemaIndexes.test.js:159	TestNodeIndexes		indexNameCollisions is empty for a spec whose indexes all differ
+tests/schemaIndexes.test.js:163	TestNodeIndexes		indexNameCollisions names a declared index that takes a field index's default name
+tests/schemaIndexes.test.js:174	TestNodeIndexes		indexNameCollisions names two declared indexes on one key with different options
+tests/schemaIndexes.test.js:185	TestNodeIndexes		indexNameCollisions names a declared index that takes a base index's name
+tests/schemaIndexes.test.js:195	TestNodeIndexes		indexNameCollisions ignores the same index declared twice
+tests/schemaIndexes.test.js:204	TestNodeIndexes		indexNameCollisions names two indexes given the same explicit name
+tests/spec.test.js:11	TestNodeDeclarations		--fields shorthand parses every supported form
+tests/spec.test.js:27	TestNodeDeclarations		an unparseable field is reported, not silently dropped
+tests/spec.test.js:33	TestNodeDeclarations		framework-owned field names are refused
+tests/spec.test.js:43	TestNodeDeclarations		permissions follow <entity>:<action>
+tests/spec.test.js:49	TestNodeDeclarations		an empty transitions table means unconstrained, not all-terminal
+tests/spec.test.js:61	TestNodeDeclarations		a transition naming an undeclared status is rejected
+tests/spec.test.js:74	TestNodeDeclarations		initialStatus must be one of the declared statuses
+tests/spec.test.js:87	TestNodeSerialisation		a serialized spec round-trips through normalisation
+tests/spec.test.js:110	TestNodeDeclarations		a field can be marked internal
+tests/spec.test.js:124	TestNodeSerialisation		internal survives a serialize/normalize round trip
+tests/spec.test.js:136	TestNodeSerialisation		inputOnly survives a serialize/normalize round trip
+tests/spec.test.js:154	TestNodeDeclarations		a field can be marked inputOnly
+tests/spec.test.js:168	TestNodeDeclarations		internal and inputOnly are mutually exclusive
+tests/spec.test.js:181	TestNodeDeclarations		inputOnly fields are settable (creatable) but not updatable or persisted
+tests/spec.test.js:208	TestNodeDeclarations		inputOnlyFields is derived once alongside settableFields/persistedFields/updatableFields
+tests/spec.test.js:223	TestDefaultFieldExamples		a default string example is padded up to minLength
+tests/spec.test.js:258	TestNodeDeclarations		managedStatuses defaults to an empty list
+tests/spec.test.js:262	TestNodeDeclarations		managedStatuses must be a subset of statuses
+tests/spec.test.js:269	TestNodeDeclarations		managedStatuses without statuses is refused
+tests/spec.test.js:276	TestNodeDeclarations		an updatable:false field is settable on create but not updatable
+tests/spec.test.js:286	TestNodeDeclarations		updatable:false with internal or inputOnly is refused as redundant
+tests/spec.test.js:299	TestNodeDeclarations		at most one parent field
+tests/spec.test.js:310	TestNodeDeclarations		parentField is exposed and forced non-updatable
+tests/spec.test.js:319	TestNodeDeclarations		changeStatus is a default action only when statuses exist
+tests/spec.test.js:325	TestNodeDeclarations		an explicit actions list must name changeStatus to get it
+tests/spec.test.js:330	TestNodeDeclarations		changeStatus without statuses is refused
+tests/spec.test.js:337	TestNodeDeclarations		a name whose singular equals its plural is refused with advice
+tests/spec.test.js:344	TestNodeSerialisation		serializeSpec round-trips the new options
+tests/spec.test.js:365	TestNodeDeclarations		an explicit { parent: true, updatable: true } is refused
+tests/spec.test.js:379	TestNodeRouteMatrix		serializeSpec tells the reader to regenerate the module by its path under src/modules
+tests/spec.test.js:386	TestNodeRouteMatrix		add-module and add-sub-module write the module path into the spec header
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "One billable item on an invoice: a time entry, a milestone or a manual line."
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "Tracks assets # including the ones nobody remembers buying"
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "[Draft] not agreed yet"
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "{placeholder}"
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "*starred* and &anchored, !tagged, |piped, >folded, %directive, @at, `tick`"
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "\"Quoted\" by the client"
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "'Single' quoted"
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "- starts like a list item"
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "? starts like a complex key"
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "yes"
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "Paths such as src/**/*.js are globs"
+tests/specFreeText.test.js:48	TestNodeFreeTextContracts		the swagger tag description survives "A back\\slash and a\nline break"
+tests/specFreeText.test.js:69	TestNodeFreeTextContracts		a field description or example containing */ cannot close the swagger comment
+tests/specFreeText.test.js:93	TestNodeApiReference		a query action's input description containing */ cannot close the swagger comment
+tests/specFreeText.test.js:147	TestNodeExampleLists		an array field's list example becomes the derived fixtures
+tests/specFreeText.test.js:155	TestNodeExampleLists		the derived fixture of a patterned array field passes the field's own rules
+tests/specFreeText.test.js:164	TestNodeExampleLists		an array field still accepts a single-value example
+tests/specFreeText.test.js:170	TestNodeExampleLists		a list example whose items are the wrong type falls back per item
+tests/specFreeText.test.js:179	TestNodeExampleLists		an empty list example falls back to one generic item
+tests/specFreeText.test.js:188	TestNodeExampleLists		swagger documents a list example on the array, not on its items
+tests/state.test.js:9	TestNodeState		state records and recognises untouched authored files
+tests/state.test.js:19	TestNodeState		state paths are POSIX-relative and the file names the kimepop version only when asked to
+tests/state.test.js:30	TestNodeState		a corrupt state.json throws a UserError naming the file, not a bare SyntaxError
+tests/state.test.js:50	TestNodeState		hashContent normalises CRLF so a CRLF checkout hashes the same as LF
+tests/state.test.js:58	TestNodeStateAbsent		recording authored files without a version omits kimepopVersion from a new state file
+tests/state.test.js:67	TestNodeState		recording authored files without a version preserves the recorded kimepopVersion
+tests/state.test.js:76	TestNodeState		generate keeps the project's recorded kimepopVersion; create-project records the installed one
+tests/trustProxyWarning.test.js:145	TestTrustProxy		parseTrustProxy: unset or empty resolves to false
+tests/trustProxyWarning.test.js:151	TestTrustProxy		parseTrustProxy: the literal string "true" resolves to the boolean true
+tests/trustProxyWarning.test.js:161	TestTrustProxy		parseTrustProxy: the literal string "false" resolves to the boolean false
+tests/trustProxyWarning.test.js:166	TestTrustProxy		parseTrustProxy is case-insensitive: "True"/"TRUE"/"False" resolve the same as their lowercase form
+tests/trustProxyWarning.test.js:179	TestTrustProxy		parseTrustProxy: a numeric hop count resolves to a Number
+tests/trustProxyWarning.test.js:186	TestTrustProxy		parseTrustProxy: anything else (a preset name, a CIDR list) passes through unchanged
+tests/trustProxyWarning.test.js:192	TestNodeProxyLog		TRUST_PROXY=true logs a startup warning naming the bypass
+tests/trustProxyWarning.test.js:201	TestNodeProxyLog		TRUST_PROXY unset (false) does not warn
+tests/trustProxyWarning.test.js:206	TestNodeProxyLog		TRUST_PROXY set to a hop count (the safe form) does not warn
+tests/trustProxyWarning.test.js:211	TestNodeProxyLog		TRUST_PROXY set to a CIDR list (the safe form) does not warn
+tests/trustProxyWarning.test.js:216	TestNodeReferenceGuide		both templates document that TRUST_PROXY=true, specifically, is the unsafe form — not just that leaving it off is unsafe
+tests/upgrade.test.js:50	TestNodeUpgradeNestedGit		upgrade refuses a dirty working tree
+tests/upgrade.test.js:74	TestNodeUpgradeNestedGit		upgrade --dry-run writes nothing, not even to gitignored paths
+tests/upgrade.test.js:86	TestNodeLegacyImports		upgrading a 3.0.0 project yields a project doctor accepts
+tests/upgrade.test.js:151	TestNodeUpgradeNestedGit		upgrade leaves the app skeleton exactly as it was
+tests/upgrade.test.js:183	TestNodeUpgradeNestedGit		the clean-tree check ignores dirty files outside a nested project
+tests/upgrade.test.js:190	TestNodeUpgradeNestedGit		the clean-tree check refuses dirty files inside a nested project
+tests/upgrade.test.js:196	TestNodeUpgradeReview		upgrade outside a git repository says so
+tests/upgrade.test.js:207	TestNodeUpgradeNestedGit		upgrade --allow-dirty runs on a dirty tree
+tests/upgrade.test.js:214	TestUpgradePreviewPlan		a dry run previews generate and code codemods from a copy, then removes it
+tests/upgrade.test.js:241	TestNodeUpgradeReview		a dry run whose upgrade would fail says so, exits non-zero and removes the copy
+tests/upgrade.test.js:254	TestNodeUpgradeReview		a failing upgrade reports the failing step honestly and how to undo it
+tests/upgrade.test.js:271	TestNodeUpgradeReview		a kimepop.config.js error names the actor snapshot left at the template default
+tests/upgrade.test.js:281	TestUpgradeRoleReview		upgrade lists roles that may update but not change status
+tests/upgrade.test.js:301	TestNodeUpgradeReview		a second upgrade applies nothing
+tests/upgrade.test.js:313	TestNodeUpgradeReview		state records untouched authored files and leaves edited ones out
+tests/upgrade.test.js:328	TestNodeLegacyImports		the upgrade report lists the parent-field backfill as a follow-up
+tests/upgrade.test.js:341	TestNodeLegacyConversions		a module that already defines changeProjectStatus by hand keeps its actions and is not reported by register-change-status or the role review
+tests/upgrade.test.js:376	TestNodeLegacyConversions		a hand-written controllers/change<S>Status.js alone also keeps changeStatus out
+tests/upgrade.test.js:389	TestNodeUpgradeReview		upgrade --dry-run refuses a project with a symlink pointing outside it
+tests/upgrade.test.js:407	TestNodeUpgradeReview		upgrade --dry-run copies a symlink that stays inside the project as a symlink
+tests/upgrade.test.js:417	TestNodeUpgradeReview		the --allow-dirty failure hint says git checkout also discards earlier uncommitted tracked changes
+tests/upgrade.test.js:426		Reports patching existing JavaScript factory call sites. Go preserves authored source and supplies a shared runtime.	the upgrade report lists use cases whose factory now takes the policy and enforcePolicy
+tests/upgrade.test.js:435		Reports patching existing JavaScript factory call sites. Go preserves authored source and supplies a shared runtime.	the upgrade report lists use cases whose factory now takes the reference checks
+tests/upgrade.test.js:460	TestNodeLegacyImports		upgrading a 3.1.0 project wires the action registry into every routes file, and doctor accepts it
+tests/upgrade.test.js:493	TestNodeLegacyImports		a dry run on a 3.1.0 project lists routes-actions for each module and writes nothing
+tests/upgrade.test.js:508	TestNodeLegacyImports		upgrading a 3.2.0 project turns its objectId reference into a ref, wires the checks, and doctor accepts it
+tests/upgrade.test.js:563	TestNodeLegacyConversions		a 3.0.0 sub-module whose parent field is an objectId upgrades, and a sibling ref to it still converts
+tests/upgrade.test.js:606	TestNodeLegacyConversions		an objectId pointing outside the project is left alone, and the loader still refuses one that points at a module
+tests/upgrade.test.js:626		Reports patching existing JavaScript factory call sites. Go preserves authored source and supplies a shared runtime.	a 3.2.0 project whose use cases were edited has the checks wired by the codemods, not by generate
+tests/upgrade.test.js:710	TestNodeUpgradeReview		upgrade --dry-run on a current project with `uses` and a narrowed actions list would change nothing
+tests/withTransaction.test.js:49		Standalone MongoDB detection, cached topology probing and sessionless fallback. Both Go adapters require transactions.	supportsTransactions: a replica set or mongos supports them; a standalone does not
+tests/withTransaction.test.js:55		Standalone MongoDB detection, cached topology probing and sessionless fallback. Both Go adapters require transactions.	an unanswered transaction probe fails closed with a SystemError and is not cached
+tests/withTransaction.test.js:81		Standalone MongoDB detection, cached topology probing and sessionless fallback. Both Go adapters require transactions.	supportsTransactions asks each connection once
+tests/withTransaction.test.js:89		Standalone MongoDB detection, cached topology probing and sessionless fallback. Both Go adapters require transactions.	withTransaction without transaction support runs work once with no session and warns once
+tests/withTransaction.test.js:104	TestNodeBeginFailure		withTransaction with requireTransaction refuses a deployment without transactions
+tests/withTransaction.test.js:113	TestNodeTransactionRetry		withTransaction never re-runs work whose error merely mentions 'not supported'
+tests/withTransaction.test.js:130	TestRepositoryPostgres		withTransaction on a replica set commits, returns the outcome and ends the session
+tests/field-parity.test.js:12		Compares the JavaScript design.mjs availability arrays to Node FIELD_TYPES and verifies Node command-array argument positions.	both Node entry points cover all 42 Go types
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract decimal(5,2)
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract money(10,2)
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract quantity(8,3)
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract percentage(6,2)
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract currency
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract bigInteger
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract uuid
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract ulid
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract dateOnly
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract timeOnly
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract timestamp
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract duration
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract dateRange
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract phone
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract url
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract country
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract address
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract coordinates
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract localizedText
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract geometry
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract file
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract image
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract document
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract polymorphicRef(product,supplier)
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract richText
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract secret
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract encrypted
+tests/field-parity.test.js:25	TestNodeFieldContracts		Go field contract sequence
+tests/field-parity.test.js:37	TestInvalidFieldOptions		invalid options fail closed before generation
+tests/field-parity.test.js:48	TestFieldOpenAPI		advanced OpenAPI fields are exact, protected values are write-only and sequences are read-only
+tests/field-parity.test.js:58		The two assertions match JavaScript destructuring declarations for attachmentSchema and actorSnapshotSchema in emitted Mongoose source.	nested objectId, actor and attachment fields work with the same syntax as Go
+tests/field-parity.test.js:65	TestFieldTypeCatalog		CLI lists the shared type catalog and usable syntax
+tests/gui-admin.test.js:9		The companion editor parses static CommonJS IAM source and exposes its protected route catalogue without evaluating user code.	open generated IAM, protect managed specs, and refuse unrecognised dynamic source
+tests/gui-admin.test.js:47		The shared companion proxy encodes route parameters and redacts browser responses before returning either service's data.	local API routes reject unlisted and malformed targets
+tests/gui-admin.test.js:60	TestConsoleConsumerPermissions		node IAM permissions include explicit consumer grants
+tests/gui-admin.test.js:60	TestConsoleConsumerPermissions		go IAM permissions include explicit consumer grants
+tests/gui-admin.test.js:85		The shared console admin proxy owns local receipt journaling and retry reconciliation for both project types.	write receipts survive lost responses, refuse replay and detect journal changes
+tests/gui-admin-collections.test.js:28		The shared console inspects write-only metadata in the selected project's on-disk spec without modifying its public editor model.	node only record administration reads protected create-only flags
+tests/gui-admin-collections.test.js:61		The companion console reconstructs the register's ID and allowed collection controls from the generated Markdown route catalogue.	node collection-only modules keep their documented IDs and exact generated operations
+tests/gui-admin-collections.test.js:28		The shared console inspects write-only metadata in the selected project's on-disk spec without modifying its public editor model.	go only record administration reads protected create-only flags
+tests/gui-admin-collections.test.js:61		The companion console reconstructs the register's ID and allowed collection controls from the generated Markdown route catalogue.	go collection-only modules keep their documented IDs and exact generated operations
+tests/gui-admin-collections.test.js:77		The companion admin descriptor separates masked inputs from the public field list used by its browser clients.	write-only input metadata never enters public fields, including for managed or internal fields
+tests/gui-admin-collections.test.js:106		The local console proxy protects its own query, response, receipt and activity surfaces before forwarding data to the browser.	the admin proxy drops private response data and refuses protected query fields using saved types
+tests/gui-archive.test.js:10		The shared companion host archives its own receipt journal and reconciles the independent retention approval with the stored object.	receipt locking requires a matching private destination, independent approval and verified HEAD
+tests/gui-audit.test.js:34		The shared companion host verifies its private console receipt chain against retained checkpoints independently of service audit logs.	audit detects truncation and earlier checkpoints survive new receipts
+tests/gui-audit.test.js:56		The shared companion host verifies its private console receipt chain against retained checkpoints independently of service audit logs.	a replaced receipt history cannot match an independently retained checkpoint
+tests/gui-database.test.js:8		Inspects npm driver and Mongoose dependencies, Node engine constraints, CommonJS bootstrap and Node Compose templates.	Node database selection scaffolds the selected driver and rejects unsupported engines
+tests/gui-database.test.js:31		The single browser draft stores distinct database choices and selects CLI argument spellings for each runtime.	each runtime retains its database and uses a compatible generator
+tests/gui-database.test.js:43		The Node readline wizard parses numbered prompts and applies the Node-specific MongoDB default.	interactive creation asks for a database and accepts numbers, names or the MongoDB default
+tests/gui-domain.test.js:10		Shared browser behavior editor validates untrusted draft options before constructing either generator command.	behavior options refuse malformed, privileged and incompatible settings
+tests/gui-domain.test.js:29		The same companion stages, reopens and merges editable behavior changes into CommonJS and Go source, including authored hook protection.	node generators persist visual rules and re-open a safe staged revision
+tests/gui-domain.test.js:29		The same companion stages, reopens and merges editable behavior changes into CommonJS and Go source, including authored hook protection.	go generators persist visual rules and re-open a safe staged revision
+tests/gui-domain.test.js:156		Both runtimes use the browser design importer to reject unauthorized changes before source generation.	an invalid behavior import cannot break an editor or grant access
+tests/gui-domain.test.js:166	TestExactArithmetic,TestComputedDatesAndVirtualValues		calculated writes preserve decimal precision, explicit rounding and dates
+tests/gui-domain.test.js:187		The shared editor checks typed assignment choices against the in-memory draft before submitting either CLI plan.	action assignments refuse undeclared, hidden and incompatible targets
+tests/gui-domain.test.js:210		The companion strips internal assignments from editable controls and prevents forged browser writes when merging source.	hidden source fields stay out of assignment options and writes
+tests/gui-domain.test.js:233		The shared browser action editor validates method, target, inputs and allowed controls before either runtime is invoked.	built-in actions accept only bounded declarative operations
+tests/gui-domain.test.js:276		The shared browser capability matrix emits module option arguments and suppresses unsupported query indexes per generator.	composite indexes respect driver capabilities in GUI plans and CLI arguments
+tests/gui-domain.test.js:305		The shared source editor must preserve a protected, extended index declaration through an unrelated project edit.	extended adapter query indexes stay in source when other behavior changes
+tests/gui-domain.test.js:326		Node drives the real Go CLI through the companion's staged review and upgrade guard for older managed.go trees.	Go mysql composite combinations survive new generation, upgrade and source review
+tests/gui-domain.test.js:326		Node drives the real Go CLI through the companion's staged review and upgrade guard for older managed.go trees.	Go mongodb composite combinations survive new generation, upgrade and source review
+tests/gui-domain.test.js:369		The shared editor restores protected field locks at source merge even when browser draft flags were forged.	protected fields cannot be added to unique combinations by forging an editable design
+tests/gui-domain.test.js:390		The browser validates editable enum literals and linked input choices against the current draft before CLI invocation.	enum assignments bind only the complete current declaration and named constants
+tests/gui-domain.test.js:413		The shared browser editor restricts available query controls before launching either generator.	record query mappings require permitted scalar fields and enabled list access
+tests/gui-domain.test.js:452		The companion validates edited response projections against original module visibility for both runtime plans.	record query source validator rejects projection of private or non-list fields
+tests/gui-domain.test.js:487		The companion inspects an existing generated Go source tree to decide when to require an upgrade before staging a plan.	Go record queries require upgrading an old generated runtime
+tests/gui-domain.test.js:523		The shared project editor rechecks a forged browser payload against the source module before opening either CLI.	record query staging rechecks original field restrictions after a forged design
+tests/gui-migration-history.test.js:8		The companion journals migration receipts and binds them to private console settings outside both generated project trees.	migration receipts bind the active settings, exclude inputs and survive host restarts
+tests/gui-object.test.js:7	TestNestedObjectShorthand		nested arrays of closed objects round-trip through the CLI and entity rules
+tests/gui-object.test.js:26		The shared draft serializer preserves nested editor rows and rejects duplicate sibling names.	nested editor does not flatten required values, sibling names or enum options
+tests/gui-object.test.js:37		The browser picker and draft reader compare both generator catalogues and emit runtime-specific flags.	the picker covers every generator field type and keeps advanced settings intact
+tests/gui-object.test.js:62		The browser prevents a Mongoose model name from replacing a local module reference in a Node draft.	use ref for a local module in Node
+tests/gui-object.test.js:70		The shared browser plan orders parent rows and rejects invalid editor paths before generating commands.	submodules generate after their parent and accept one safe path component
+tests/gui-object.test.js:81	TestConsoleNestedJSON		even opaque JSON arrays inside an object reject a single value
+tests/gui-object.test.js:88		The browser field picker filters Go choices by the current object editor depth.	Go nested choices include embedded actor, attachment and objectId values
+tests/gui-operations.test.js:59		One shared host owns task receipts, project revisions and action allowlists.	operations are allowlisted, idempotent and revision bound
+tests/gui-operations.test.js:75		One shared console blob registry validates bytes and content-bound deletion confirmations.	private file store checks content and refuses stale deletions
+tests/gui-operations.test.js:93		The shared companion manages child lifecycles, parses process output and records service events for both generated runtimes.	Node managed process serves API, reports tests and stops
+tests/gui-operations.test.js:93		The shared companion manages child lifecycles, parses process output and records service events for both generated runtimes.	Go managed process serves API, reports tests and stops
+tests/gui-operations.test.js:177		The companion validates browser operation names and approval requirements before invoking local tools.	extensions and release actions reject forged paths and unapproved runs
+tests/gui-operations.test.js:188		The shared console release manager records signed approvals, invokes local fixture runners and reconciles one-use execution receipts.	Node signed artifact binds approved revision and catches edits
+tests/gui-operations.test.js:188		The shared console release manager records signed approvals, invokes local fixture runners and reconciles one-use execution receipts.	Go signed artifact binds approved revision and catches edits
+tests/gui-operations.test.js:359	TestSignedExtensions,TestInstallBusinessPackages		Go install requires trusted signature and blocks unknown names
+tests/gui-operations.test.js:415		The shared companion timer dispatches saved local checks and records subscribed results in the console inbox.	scheduled check reaches the saved inbox without a manual run
+tests/gui-operations.test.js:439		The shared console owns atomic private registry updates for local files and schedules.	failed registry save preserves file access and rejects unsaved schedules
+tests/gui-operations.test.js:454		The console parses Jest-specific result reports and suppresses raw diagnostics.	failing Jest suite reports actionable paths without retaining supplied diagnostics
+tests/gui-operations.test.js:475		The companion launches a detached local file-check worker shared by both generator projects.	background worker accepts only read-only checks and survives the GUI host closing
+tests/gui-operations.test.js:528		The shared Node worker owns persisted execution claims and exclusive journal recovery after interruption.	worker resumes a persisted claim without replay and excludes a second owner
+tests/gui-operations.test.js:599		The shared private verification worker checks console backup and release digests independently of project execution.	background checks detect tampered snapshots and releases without project execution
+tests/gui-operations.test.js:626		The console worker enforces single ownership of its local journal across independent host sessions.	independent host approvals cannot own the same worker journal concurrently
+tests/gui-operations.test.js:654		The companion enforces its Node-only declarative extension profile for reusable editor fields and local response settings.	Node signed extensions verify exact bytes, reject code, pin dependencies and honor expiry
+tests/gui-operations.test.js:772		The Node managed HTTP wrapper enforces the deadline of response policies linked to reusable field packs.	Node signed extension deadline includes a transitive dependency on a field pack
+tests/gui-operations.test.js:843		The shared console inbox deduplicates browser delivery through host-local receipts independent of generated service state.	Desktop notification claims are private, once per project and scoped to unread subscriptions
+tests/gui-project.test.js:9		The companion performs staged project edits, source revision checks and one-use review approvals for both generators.	review and apply changes to a trusted Node project
+tests/gui-project.test.js:9		The companion performs staged project edits, source revision checks and one-use review approvals for both generators.	review and apply changes to a trusted Go project
+tests/gui-project.test.js:69		The local companion owns the native folder picker authorization and private browser session handle.	folder selection only opens a trusted choice and issues a private session
+tests/gui-project.test.js:92		The companion imports static CommonJS shorthand into editable browser field rows.	existing static field shorthand opens as typed editor rows
+tests/gui-project.test.js:107		The companion inspects legacy Node core files before allowing a reviewed upgrade of protected fields.	an older Node core needs a reviewed upgrade before accepting protected fields
+tests/gui-project-naming.test.js:15		The Node.js companion keeps authored naming private and rejects naming changes submitted during project review for both generators.	node project review keeps source naming private and rejects submitted identity overrides
+tests/gui-project-naming.test.js:61		The companion stages and applies changes to both source layouts, then rebuilds the record and route catalogues from the reopened project.	node project review adds feedback modules and children and preserves authored names on later edits
+tests/gui-project-naming.test.js:15		The Node.js companion keeps authored naming private and rejects naming changes submitted during project review for both generators.	go project review keeps source naming private and rejects submitted identity overrides
+tests/gui-project-naming.test.js:61		The companion stages and applies changes to both source layouts, then rebuilds the record and route catalogues from the reopened project.	go project review adds feedback modules and children and preserves authored names on later edits
+tests/gui-schema.test.js:8	TestDesignerPluralCommands		GUI plans, previews and both hosts can build modules whose singular and plural match
+tests/gui-schema.test.js:42	TestDesignerPluralValidation,TestDesignerPluralLength,TestDesignerPluralIAM,TestDesignerPluralRoutes		invalid plural overrides fail before generation and cannot replace IAM or sibling routes
+tests/gui-schema.test.js:63		The shared browser editor checks one proposed field while other rows are unfinished, then validates the whole draft before building either CLI plan.	draft validation isolates unfinished rows but enforces field and service contracts before generation
+tests/gui-schema.test.js:98		The shared browser editor validates typed draft options before constructing CLI plans.	field rules are typed, bounded and carried in the plan
+tests/gui-schema.test.js:118		The companion reviews typed field changes against snapshots of both generated project layouts and protects authored source on apply.	node generates and edits rules and references without losing authored hooks
+tests/gui-schema.test.js:118		The companion reviews typed field changes against snapshots of both generated project layouts and protects authored source on apply.	go generates and edits rules and references without losing authored hooks
+tests/gui-schema.test.js:181		The same browser draft serializer validates fiscal options and preserves relationship and pattern controls for both runtimes.	custom fiscal numbering, text validators and relationship policies round-trip
+tests/gui-services.test.js:6	TestConsoleWorkspaceArchive		node generates independent services with IAM and rejects cross-storage references
+tests/gui-services.test.js:6	TestConsoleWorkspaceArchive		go generates independent services with IAM and rejects cross-storage references
+tests/gui-services.test.js:62	TestConsoleWorkspaceArchive		node workspace CLI builds a saved GUI design and refuses overwrites
+tests/gui-services.test.js:62	TestConsoleWorkspaceArchive		go workspace CLI builds a saved GUI design and refuses overwrites
+tests/gui-services.test.js:94	TestConsoleWorkspaceArchive		IAM placement refuses reserved modules before touching a project
+tests/gui-services.test.js:103		The existing-project companion refuses to replace an authored src/modules/auth directory while staging Node IAM.	embedding IAM into existing source refuses an authored auth directory
+tests/gui-services.test.js:127	TestDocumentNumberingSupport,TestDocumentProtectionCapabilities,TestDocumentProtectionProjects		Go managed documents accept server-encrypted fields and tracked sequences on supported drivers
+tests/gui-settings.test.js:6		The shared companion owns per-project private configuration, connection checks, pending database plans, backup destinations and local IAM environment policy.	private settings are revision-bound, validated and never reveal credentials
+tests/gui-settings.test.js:45		The shared companion owns per-project private configuration, connection checks, pending database plans, backup destinations and local IAM environment policy.	SQLite connection, verified backup and restore to a separate copy
+tests/gui-settings.test.js:89		The shared companion owns per-project private configuration, connection checks, pending database plans, backup destinations and local IAM environment policy.	switching local settings or starting a service revokes a pending field plan
+tests/gui-settings.test.js:114		The shared companion owns per-project private configuration, connection checks, pending database plans, backup destinations and local IAM environment policy.	initialization refuses a database populated after review
+tests/gui-settings.test.js:135		The shared companion owns per-project private configuration, connection checks, pending database plans, backup destinations and local IAM environment policy.	Go IAM policy persists outside source, preserves its MFA key and rejects foreign configuration
+tests/gui-tenant-binding.test.js:10		The companion settings store binds the configured issuer, audience and dedicated database across local sessions for both generated runtimes.	go pins the dedicated database and JWT scope and permits only key rotation
+tests/gui-tenant-binding.test.js:10		The companion settings store binds the configured issuer, audience and dedicated database across local sessions for both generated runtimes.	node pins the dedicated database and JWT scope and permits only key rotation
+tests/gui-tenant-binding.test.js:107		The shared console restricts which open project registry entries can link to a local issuer before launching either service.	issuer links require one reviewed consumer, a supported provider and the full grant catalog
+tests/gui.test.js:17	TestConsoleWorkspaceArchive		node gui serves the editor and returns isolated projects
+tests/gui.test.js:17	TestConsoleWorkspaceArchive		go gui serves the editor and returns isolated projects
+tests/gui.test.js:77		The shared browser validates references, ordering, identifiers and runtime-specific draft settings before generating commands.	designer orders references, preserves options on a runtime switch and rejects unsafe input
+tests/guided-fields.test.js:3	TestGuidedFields		guided fields preserve valid values, bind revisions and require an audit
+tests/guided-fields.test.js:58	TestFillMissing		bulk copies and constants only fill absent fields, keep sources private and never copy a protected field
+tests/guided-fields.test.js:99	TestGuidedFieldsRejectIAMAndBlankIDs		IAM collections and blank correction IDs never receive a bulk approval
+tests/guided-fields.test.js:120	TestReviewCompositeConstraint		compound uniqueness binds corrections and approval to public index definitions
+tests/guided-fields.test.js:153	TestTypedTransform		replacements and trimming touch only matching public, mutable records and cannot be replayed
+tests/module-naming.test.js:64	TestNewModulePluralDefaults		uncountable module and child keep distinct plural routes after regeneration
+tests/module-naming.test.js:93	TestModulePluralOverrides		module naming respects explicit overrides and rejects ambiguous names without writes
+tests/module-naming.test.js:118	TestModulePluralRouteConflict		module naming rejects conflicting routes before writing
+tests/numbering.test.js:8	TestNumberingShorthand		sequence options round-trip from both designers through the Node CLI
+tests/numbering.test.js:23	TestNumberingShorthand		reject unsafe and ambiguous sequence declarations
+tests/numbering.test.js:33	TestNumberingStartChange		changing the starting value cannot skip already active numbers
+tests/numbering.test.js:53	TestSequenceOpenAPI		OpenAPI reports server-owned number states only on reads
+tests/numbering.test.js:60	TestDocumentNumberLifecyclePatterns		fiscal numbering separates July rollover and preserves the same scope until next July
+tests/integration/admin-version.test.js:23	TestAdminVersionSequence,TestAuditHistory		generated Node API refuses stale single-record edits, archives, restores and deletes
+tests/integration/domain.test.js:31	TestGeneratedConsoleDomain		go generated API enforces domain behavior before and after GUI regeneration
+tests/integration/domain.test.js:31	TestGeneratedConsoleDomain		node generated API enforces domain behavior before and after GUI regeneration
+tests/integration/field-types.test.js:17	TestNodeFieldContracts,TestFieldOpenAPI,TestProtectedFields,TestEncryptedRepository,TestManagedReferences,TestDocumentPermissions,TestNumberLifecycle,TestAtomicNumbers		generated API enforces exact values, protected writes, sequence ownership and link permissions
+tests/integration/number-backfill.test.js:23	TestNumberBackfill		upgrade plain sequence, review and backfill without renumbering on sqlite
+tests/integration/numbering.test.js:18	TestNumberingReservationRollback,TestNumberLifecycle,TestAtomicNumbers		number register, reservation and rollback on sqlite
+tests/integration/sqlite.test.js:13	TestRepositorySQLite		generated SQLite repository serializes unique writes, hides private values and rolls back nested writes
+tests/gui-mixed-services.test.js:36	TestConsoleWorkspaceArchive		only a standalone Node workspace accepts an explicit Go issuer
+tests/gui-mixed-services.test.js:123	TestConsoleWorkspaceArchive		node build-design exports two Node consumers and a Go identity service with exact grants
+tests/gui-mixed-services.test.js:123	TestConsoleWorkspaceArchive		go build-design exports two Node consumers and a Go identity service with exact grants
+tests/gui-mixed-services.test.js:145	TestConsoleWorkspaceArchive		native Go GUI archive endpoint uses the Node CLI for consumers only
+tests/gui-mixed-services.test.js:166	TestConsoleWorkspaceArchive		Node GUI archive uses the same split as both workspace CLIs
+tests/gui-mixed-services.test.js:187		The companion's existing-project identity export reviews the active CommonJS consumer source and binds its grant list to the local session revision.	existing Node exports only reviewed grants to a separate Go issuer
+tests/gui-mixed-services.test.js:187		The companion's existing-project identity export reviews the active CommonJS consumer source and binds its grant list to the local session revision.	existing Node exports declared audit grants to a separate Go issuer
+tests/gui-mixed-services.test.js:317	TestIssuerDatabasePlacement,TestIssuerDatabaseInput,TestConsoleWorkspaceArchive,TestDocumentIdentityProjects		IAM storage follows the embedded database or an explicit standalone choice
+tests/gui-mixed-services.test.js:340	TestStandaloneNodeIssuerChoice,TestConsoleConsumerPermissions,TestConsoleWorkspaceArchive		a Go service can delegate identity to Node without changing the consumer database
+tests/field-csv.test.js:6	TestCSVTemplatesRejectAmbiguousVersionsAndProtectedCells,TestGuidedFieldsRejectIAMAndBlankIDs		CSV rejects IAM and protected fields and binds corrections to a single tenant and version
+tests/field-csv.test.js:42		The shared GUI performs file size and operation checks before launching either CLI.	GUI refuses ambiguous CSV, unsupported mode and oversized input before CLI execution
+tests/gui-handler-contracts.test.js:8		The shared draft editor separates editable output shape from the read-only authored route, handler and grant.	authored action output can be reviewed without editing the route, caller or implementation
+tests/gui-handler-contracts.test.js:37	TestActionResponseSchema		Node source response contracts round-trip and reject unsafe types, unknown options and record actions
+tests/gui-handler-contracts.test.js:55		The companion merges authored handler settings with designer actions before calling either generator.	a manually authored query can coexist with designer actions without losing its handler or grants
+tests/gui-handler-contracts.test.js:79		The shared companion inspects runtime validator support and requires an upgrade before accepting a source review.	go requires old projects to install the validator before a handler contract can be applied
+tests/gui-handler-contracts.test.js:79		The shared companion inspects runtime validator support and requires an upgrade before accepting a source review.	node requires old projects to install the validator before a handler contract can be applied
+tests/gui-handler-contracts.test.js:138		The shared project editor compares output names to protected source fields before opening either CLI.	the public response cannot declare a protected field from the module
+tests/gui-indexes.test.js:8		Checks the Node SQLite adapter's expression-index manifest over JSON documents, distinct from native Go schema indexes.	SQLite managed expression indexes survive regeneration, deny stale approval, and preserve manual indexes
+tests/gui-module-names.test.js:4	TestReservedModuleDirectories		Go reserved module directories are rejected before generation, including nested modules
+tests/gui-source-receipts.test.js:5		The shared local project server journals browser request IDs and classifies filesystem outcomes for both generators.	uncertain disk failures cannot masquerade as a confirmed rejection
+tests/gui-source-receipts.test.js:26		The shared local project server journals browser request IDs and classifies filesystem outcomes for both generators.	superseded, cancelled and busy requests are consumed without applying
+tests/gui-typed-defaults.test.js:4	TestAdvancedValueTypes,TestFinancialValueTypes,TestExactBoundsAndUnknownOptions,TestExactRevisionScope		typed defaults and exact bounds match the generated field contracts
+tests/gui-typed-defaults.test.js:47	TestNumberReservationStart		number reservations follow the configured workflow start
+tests/gui-typed-defaults.test.js:64		The shared browser plan importer hides defaults for fields whose visibility or copying is controlled in authored source.	conditional visibility and copied fields retain their defaults exclusively in source
+tests/iamAccountPolicy.test.js:24		This installation compares exact CommonJS middleware and configuration fingerprints before upgrading files.	Node add-iam installs transaction-backed account policy and permits a reviewed upgrade only on pristine sources
+tests/iamAccountPolicy.test.js:64		The Node upgrade command reviews the CommonJS verification helper, middleware imports and installation without the IAM module.	legacy Node consumers can review session binding on both MongoDB and SQLite without installing local IAM
+tests/iamAccountPolicy.test.js:121		The Node installer verifies the byte identity of a JavaScript database initializer and protects operator-owned CommonJS files.	SQL IAM installation preserves custom modules and accepts only the previous guarded database initializer
+tests/iamSessionIssuer.test.js:7	TestBoundIssuerSession,TestBoundAccountScope,TestManagedIssuerStatus		Node session introspection checks origin, scope and identity, narrows grants and fails closed on redirects and outages
+tests/iamSessionIssuer.test.js:68	TestManagedIssuerStatus		managed verification accepts a no-link sentinel only on 204, never malformed success data
+tests/iamTenantScope.test.js:20	TestIsolatedTenant		isolated mode rejects malformed deployment and conflicting or missing tenant claims
+tests/iamTenantScope.test.js:61	TestIsolatedTenant		new and upgraded Node consumers require exact issuer, audience, tenant and purpose before authorizing a request
+tests/iamTenantScope.test.js:119	TestIsolatedDeploymentEnvironment		isolated services never import a project .env for either MongoDB or SQL
+tests/integration/account-policy.test.js:15	TestAccountSessionsHTTP,TestManagedSessions,TestManagedSuspension,TestPasskeyLifecycle,TestPasswordHistory		generated Node IAM binds access, MFA, rotation and session ownership to live MongoDB state
+tests/integration/field-csv.test.js:16	TestCSVTemplatesRejectAmbiguousVersionsAndProtectedCells,TestCSVValuesAreStrict,TestGuidedFields,TestGuidedFieldsRejectIAMAndBlankIDs		Go imports versioned CSV corrections and atomically rejects unauthorized or stale changes
+tests/integration/field-csv.test.js:16	TestCSVTemplatesRejectAmbiguousVersionsAndProtectedCells,TestCSVValuesAreStrict,TestGuidedFields,TestGuidedFieldsRejectIAMAndBlankIDs		Node imports versioned CSV corrections and atomically rejects unauthorized or stale changes
+tests/gui-reports.test.js:69		The browser console streams authorized pages from either service and prepares scoped UTC report downloads locally.	reports bind exact UTC groups and downloads to authorized records across every page
+tests/gui-reports.test.js:96		The shared report client validates page identity, authorization and row limits before presenting results.	reports reject unauthorized or ambiguous reads and never silently sample
+tests/gui-reports.test.js:138		The shared console journals and recovers report definitions in its local state store independently of either generated service.	report definitions are private, revision checked and recoverable without resending
+tests/gui-source-inspection.test.js:33		Shared browser host reads static generated source and protects its preview and revision, including for Go projects.	node source inspector compares generated definitions without superseding a reviewed write
+tests/gui-source-inspection.test.js:33		Shared browser host reads static generated source and protects its preview and revision, including for Go projects.	go source inspector compares generated definitions without superseding a reviewed write
+tests/gui-source-inspection.test.js:79		Shared browser host reads static generated source and protects its preview and revision, including for Go projects.	source inspection API rejects unauthorized, stale and ambiguous identities without writing
+tests/gui-source-inspection.test.js:119		Shared browser host reads static generated source and protects its preview and revision, including for Go projects.	source inspection only stages static Node declarations with comments or strict directives
+tests/gui-source-inspection.test.js:131		Shared browser host reads static generated source and protects its preview and revision, including for Go projects.	generated previews omit private declarations and never execute or copy arbitrary file text
+tests/gui-workflow-policy.test.js:8	TestWorkflowPolicyModuleOptions		workflow choices reject stale edges, unknown operators, private facts and overlapping guards
+tests/gui-workflow-policy.test.js:38	TestWorkflowPolicyModuleOptions,TestReviewedWorkflowRevisions		workflow design keeps protected source rules private and requires an available voting endpoint
+tests/gui-workflow-policy.test.js:71	TestWorkflowRules		workflow simulation evaluates grouped rules using exact arithmetic and a supplied clock
+tests/gui-workflow-policy.test.js:129	TestRuntimeManifestUpgrade,TestWorkflowPolicyModuleOptions		guarded Go modules require an upgraded core and keep authored hooks intact
+tests/gui-workflow-policy.test.js:166	TestConcurrentPostgresWrites,TestReviewedWorkflowRevisions		node private PostgreSQL commits exactly one concurrent approval and one matching audit
+tests/gui-workflow-policy.test.js:205	TestDecisionOutcomes		node generated SQLite decision tables accept complete rows and deny unlisted combinations
+tests/gui-workflow-policy.test.js:238	TestExactArithmetic		node generated HTTP uses a single rounding step for basis points
+tests/gui-workflow-policy.test.js:257	TestDecisionOutcomes		node generated HTTP decisions respect explicit deny and typed matches
+tests/gui-workflow-policy.test.js:270	TestStaleModuleAndAction,TestWorkflowPolicyModuleOptions		node workflow source review preserves the guard and requires a new revision
+tests/gui-workflow-policy.test.js:289	TestReviewedWorkflowRevisions,TestWorkflowRules		node generated SQLite service refuses bypasses and commits only independent eligible transitions
+tests/gui-workflow-policy.test.js:338	TestReviewedWorkflowRevisions		node generated SQLite workflow preserves review quorums across restarts and explicit policy migration
+tests/gui-workflow-policy.test.js:426	TestReviewedWorkflowRevisions,TestExactArithmetic		node generated SQLite actions and computed fields enforce fresh transition reasons
+tests/gui-workflow-policy.test.js:166	TestConcurrentPostgresWrites,TestReviewedWorkflowRevisions		go private PostgreSQL commits exactly one concurrent approval and one matching audit
+tests/gui-workflow-policy.test.js:205	TestDecisionOutcomes		go generated SQLite decision tables accept complete rows and deny unlisted combinations
+tests/gui-workflow-policy.test.js:238	TestExactArithmetic		go generated HTTP uses a single rounding step for basis points
+tests/gui-workflow-policy.test.js:257	TestDecisionOutcomes		go generated HTTP decisions respect explicit deny and typed matches
+tests/gui-workflow-policy.test.js:270	TestStaleModuleAndAction,TestWorkflowPolicyModuleOptions		go workflow source review preserves the guard and requires a new revision
+tests/gui-workflow-policy.test.js:289	TestReviewedWorkflowRevisions,TestWorkflowRules		go generated SQLite service refuses bypasses and commits only independent eligible transitions
+tests/gui-workflow-policy.test.js:338	TestReviewedWorkflowRevisions		go generated SQLite workflow preserves review quorums across restarts and explicit policy migration
+tests/gui-workflow-policy.test.js:426	TestReviewedWorkflowRevisions,TestExactArithmetic		go generated SQLite actions and computed fields enforce fresh transition reasons
+tests/gui-workflow-policy.test.js:489	TestDecisionOutcomes		typed decision tables reject ambiguity and retain explicit denials
+tests/codemods.test.js:115		The JavaScript Swagger codemod checks existing imports and source snippets before applying or declining a rewrite.	swagger-current-service: applies to its fixture and is idempotent
+tests/codemods.test.js:128		The JavaScript Swagger codemod checks existing imports and source snippets before applying or declining a rewrite.	swagger-current-service: reports a manual edit when the snippet is gone
+tests/designer-graph.test.js:3		Shared project host assembles and compares browser graph identities and resource provenance across services.	proposed contracts and scoped names survive generation and preserve provenance
+tests/designer-graph.test.js:29		Shared project host assembles and compares browser graph identities and resource provenance across services.	source reorder of modules and fields is not project drift
+tests/designer-graph.test.js:48		Shared project host assembles and compares browser graph identities and resource provenance across services.	workspace graph reads share the validated summary but retain field details
+tests/designer-inspection.test.js:3		Browser database inspector checks read-only plans, connection role, masking and revision labels in the local project host.	revision rows separate storage keys, operation and owning service
+tests/designer-inspection.test.js:12		Browser database inspector checks read-only plans, connection role, masking and revision labels in the local project host.	read-only plans, masked paging and denied role
+tests/designer-review.test.js:7		The local browser review host stages source and SQL previews and filters the resulting file list for both runtimes.	staging an index previews the actual module, generated Go and independent SQL delta
+tests/designer-review.test.js:32		The local browser review host stages source and SQL previews and filters the resulting file list for both runtimes.	review hides private, oversized, binary and unrelated files
+tests/gui-field-protection.test.js:51		The shared console validates and stores one local field key for the child launch environment. Generated adapters are exercised separately.	go postgres • the local field key reaches the launch environment exactly once
+tests/gui-field-protection.test.js:51		The shared console validates and stores one local field key for the child launch environment. Generated adapters are exercised separately.	go sqlite • the local field key reaches the launch environment exactly once
+tests/gui-field-protection.test.js:51		The shared console validates and stores one local field key for the child launch environment. Generated adapters are exercised separately.	go mysql • the local field key reaches the launch environment exactly once
+tests/gui-field-protection.test.js:51		The shared console validates and stores one local field key for the child launch environment. Generated adapters are exercised separately.	go mongodb • the local field key reaches the launch environment exactly once
+tests/gui-field-protection.test.js:51		The shared console validates and stores one local field key for the child launch environment. Generated adapters are exercised separately.	node postgres • the local field key reaches the launch environment exactly once
+tests/gui-field-protection.test.js:51		The shared console validates and stores one local field key for the child launch environment. Generated adapters are exercised separately.	node sqlite • the local field key reaches the launch environment exactly once
+tests/gui-field-protection.test.js:51		The shared console validates and stores one local field key for the child launch environment. Generated adapters are exercised separately.	node mysql • the local field key reaches the launch environment exactly once
+tests/gui-field-protection.test.js:51		The shared console validates and stores one local field key for the child launch environment. Generated adapters are exercised separately.	node mongodb • the local field key reaches the launch environment exactly once
+tests/gui-field-protection.test.js:90		The console rejects stale or externally managed settings and masks inherited values in its responses.	reject unrelated, stale and externally managed protection updates without leaking inherited values
+tests/gui-field-protection.test.js:114		The shared console locks settings while a service runs and compares private settings revisions before committing.	local field key respects busy projects and stale settings revisions
+tests/gui-field-protection.test.js:127		The console decides whether local setup is available from its inherited process environment and secret-provider settings.	a blank inherited field key permits setup but a mounted keyring or partial Vault configuration does not
+tests/gui-field-protection.test.js:153		The console preserves private keys during edits from the separate connection manager.	a settings update outside the environment form cannot discard an existing field key
+tests/gui-tenant-field-keys.test.js:80		The shared companion provisions separate local tenant secrets before invoking a migration process.	go provisions independent private field keys before tenant initialization
+tests/gui-tenant-field-keys.test.js:109		The shared console recovers an interrupted tenant receipt and reopens the original private configuration.	go recovers a tenant receipt without replacing its configured field key
+tests/gui-tenant-field-keys.test.js:80		The shared companion provisions separate local tenant secrets before invoking a migration process.	node provisions independent private field keys before tenant initialization
+tests/gui-tenant-field-keys.test.js:109		The shared console recovers an interrupted tenant receipt and reopens the original private configuration.	node recovers a tenant receipt without replacing its configured field key
+tests/gui-tenant-field-keys.test.js:125		The shared companion prevents copying one deployment’s field key into another deployment’s signing settings.	an existing tenant field key cannot become a sibling signing key
+tests/gui-tenant-field-keys.test.js:141		The shared companion checks private keys from previously configured sibling deployments before resuming.	legacy tenant field keys cannot reuse a sibling signing or field key
+tests/gui-tenant-field-keys.test.js:162		The shared console requires confirmation before initializing local tenant keys and preserves enterprise key ownership.	tenant field keys require confirmation and never override enterprise policy
+tests/node-generated-quality.test.js:53	TestGeneratedLifecycleRegeneration		new Node module and child tests enforce lifecycle behavior and survive required field changes
+tests/node-generated-quality.test.js:84	TestAuthoredModuleGuideAndTests,TestGeneratedLifecycleRegeneration		a pre-existing Node test is preserved even when it contains unfinished work
+tests/node-generated-quality.test.js:94	TestGeneratedRestrictedContracts		hidden and restricted modules get executable validator and route coverage
+tests/codemods.test.js:115		The JavaScript upgrade rewrites only the stock list use case and flags customized code for review. Go uses generated repository policies without CommonJS rewrites.	use-cases-scope-list: applies to its fixture and is idempotent
+tests/codemods.test.js:128		The JavaScript upgrade rewrites only the stock list use case and flags customized code for review. Go uses generated repository policies without CommonJS rewrites.	use-cases-scope-list: reports a manual edit when the snippet is gone
+tests/managed-service.test.js:5		The shared Node console test helper follows the specific restart receipt across a busy response. It is not generated Go service code.	a managed restart waits for its own receipt and returns the new listener
+tests/managed-service.test.js:31		This checks the Node test harness reporting a failed restart despite an earlier listener. The same helper drives both runtimes.	a stale listener never turns a failed or cancelled restart into a pass
+tests/managed-service.test.js:48		Only the Node verification harness accepts these job control commands and validates the listener for its browser fixtures.	managed start and stop still verify the listener state and reject other commands

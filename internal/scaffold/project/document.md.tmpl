@@ -1,0 +1,15 @@
+# {{NAME}}
+
+This standard service uses the {{DATABASE}} document repository for bounded collections.
+Use a separate database or schema per service. Supply DATABASE_URL via private settings.
+Run `kimepop-go migrate plan` for the initial DDL. Run `kimepop-go migrate apply`
+with a migration principal on the empty service schema. A repeated apply verifies
+the existing schema. Review partial installations manually before trying again.
+
+Switch to a runtime principal with access to the same schema, metadata visibility
+and only the required SELECT, INSERT, UPDATE and DELETE privileges. Run
+`kimepop-go migrate verify` before `go run .`. Set JWT_SECRET to at least 32
+random bytes. For loopback development only use
+`APP_ENV=development AUTH_MODE=dev go run .`.
+
+See [the service guide](docs/_generated/KIMEPOP.md) for the profile limits.

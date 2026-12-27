@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+kimepop-go doctor
+go mod verify
+go vet ./...
+go test -race -count=1 -json ./... > "${KIMEPOP_TEST_REPORT:?Set an external test report path}"
+sh testing/mutate.sh
+go build -trimpath ./...

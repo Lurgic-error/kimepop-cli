@@ -1,0 +1,24 @@
+const mongoose = require("mongoose");
+const {
+  <%= camelSingular %>Fields,
+  <%= camelSingular %>SchemaOptions,
+  apply<%= Singular %>Indexes,
+} = require("../_generated/schema");
+
+/**
+ * Persistence schema (§7). Fields and indexes are derived from the spec;
+ * add hooks, virtuals or statics here — they survive regeneration.
+ */
+const <%= camelSingular %>Schema = new mongoose.Schema(
+  <%= camelSingular %>Fields,
+  <%= camelSingular %>SchemaOptions
+);
+
+apply<%= Singular %>Indexes(<%= camelSingular %>Schema);
+
+const <%= camelSingular %>Model = mongoose.model(
+  "<%= camelSingular %>",
+  <%= camelSingular %>Schema
+);
+
+module.exports = { <%= camelSingular %>Schema, <%= camelSingular %>Model };

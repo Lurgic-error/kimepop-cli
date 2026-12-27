@@ -1,0 +1,261 @@
+package protocols
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"strings"
+
+	"github.com/graphql-go/graphql"
+	"github.com/graphql-go/graphql/gqlerrors"
+	"github.com/graphql-go/graphql/language/ast"
+	"github.com/graphql-go/graphql/language/parser"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/structpb"
+	"google.golang.org/protobuf/types/known/wrapperspb"
+)
+
+var modules = map[string]bool{KIMEPOP_MODULES}
+
+// Reader must authenticate callers and enforce all grants before returning
+// already projected values. Load returns values in the order requested.
+type Reader interface {
+	Load(context.Context, string, []string) ([]string, error)
+	Watch(context.Context, string, string) (<-chan string, error)
+}
+
+func valid(module, id string) bool {
+	return modules[module] && id != "" && len(id) <= 256 && !strings.ContainsAny(id, "/\\\r\n\x00")
+}
+func record(r *structpb.Struct) (string, string, error) {
+	m, id := r.GetFields()["module"].GetStringValue(), r.GetFields()["id"].GetStringValue()
+	if len(r.GetFields()) != 2 || !valid(m, id) {
+		return "", "", status.Error(codes.InvalidArgument, "invalid record")
+	}
+	return m, id, nil
+}
+
+const service = "records.v1.Records"
+
+type Client struct{ conn grpc.ClientConnInterface }
+
+func NewClient(c grpc.ClientConnInterface) Client { return Client{c} }
+func (c Client) Read(ctx context.Context, r *structpb.Struct) (*wrapperspb.StringValue, error) {
+	result := new(wrapperspb.StringValue)
+	err := c.conn.Invoke(ctx, "/"+service+"/Read", r, result)
+	return result, err
+}
+func (c Client) Watch(ctx context.Context, r *structpb.Struct) (grpc.ServerStreamingClient[wrapperspb.StringValue], error) {
+	stream, err := c.conn.NewStream(ctx, &grpc.StreamDesc{ServerStreams: true}, "/"+service+"/Watch")
+	if err != nil {
+		return nil, err
+	}
+	if err = stream.SendMsg(r); err != nil {
+		return nil, err
+	}
+	if err = stream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return &grpc.GenericClientStream[structpb.Struct, wrapperspb.StringValue]{ClientStream: stream}, nil
+}
+func Register(s grpc.ServiceRegistrar, store Reader) {
+	s.RegisterService(&grpc.ServiceDesc{
+		ServiceName: service, HandlerType: (*Reader)(nil),
+		Methods: []grpc.MethodDesc{{MethodName: "Read", Handler: read}},
+		Streams: []grpc.StreamDesc{{StreamName: "Watch", ServerStreams: true, Handler: watch}},
+	}, store)
+}
+func read(srv any, ctx context.Context, decode func(any) error, intercept grpc.UnaryServerInterceptor) (any, error) {
+	r := new(structpb.Struct)
+	if err := decode(r); err != nil {
+		return nil, err
+	}
+	execute := func(ctx context.Context, req any) (any, error) {
+		m, id, err := record(req.(*structpb.Struct))
+		if err != nil {
+			return nil, err
+		}
+		values, err := srv.(Reader).Load(ctx, m, []string{id})
+		if err != nil || len(values) != 1 {
+			return nil, status.Error(codes.PermissionDenied, "unavailable")
+		}
+		return wrapperspb.String(values[0]), nil
+	}
+	if intercept == nil {
+		return execute(ctx, r)
+	}
+	return intercept(ctx, r, &grpc.UnaryServerInfo{Server: srv, FullMethod: "/" + service + "/Read"}, execute)
+}
+func watch(srv any, stream grpc.ServerStream) error {
+	r := new(structpb.Struct)
+	if err := stream.RecvMsg(r); err != nil {
+		return err
+	}
+	m, id, err := record(r)
+	if err != nil {
+		return err
+	}
+	updates, err := srv.(Reader).Watch(stream.Context(), m, id)
+	if err != nil || updates == nil {
+		return status.Error(codes.PermissionDenied, "unavailable")
+	}
+	for {
+		select {
+		case <-stream.Context().Done():
+			return stream.Context().Err()
+		case v, ok := <-updates:
+			if !ok {
+				return nil
+			}
+			if err := stream.SendMsg(wrapperspb.String(v)); err != nil {
+				return err
+			}
+		}
+	}
+}
+func Gateway(c Client, authorize func(*http.Request) (context.Context, error)) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /records/{module}/{id}", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		if authorize == nil {
+			w.WriteHeader(403)
+			return
+		}
+		ctx, err := authorize(r)
+		if err != nil || ctx == nil {
+			w.WriteHeader(403)
+			return
+		}
+		in, err := structpb.NewStruct(map[string]any{"module": r.PathValue("module"), "id": r.PathValue("id")})
+		if err != nil {
+			w.WriteHeader(400)
+			return
+		}
+		result, err := c.Read(ctx, in)
+		if err != nil {
+			w.WriteHeader(403)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(result.GetValue())
+	})
+	return mux
+}
+
+type Schema struct{ schema graphql.Schema }
+
+var errDenied = errors.New("unavailable")
+
+func Graph(store Reader) (Schema, error) {
+	if store == nil {
+		return Schema{}, errDenied
+	}
+	str := graphql.NewNonNull(graphql.String)
+	mod := &graphql.ArgumentConfig{Type: str}
+	query := graphql.NewObject(graphql.ObjectConfig{Name: "Query", Fields: graphql.Fields{
+		"records": &graphql.Field{Type: graphql.NewList(str), Args: graphql.FieldConfigArgument{
+			"module": mod, "ids": &graphql.ArgumentConfig{Type: graphql.NewNonNull(graphql.NewList(str))}},
+			Resolve: func(p graphql.ResolveParams) (any, error) {
+				module := p.Args["module"].(string)
+				raw := p.Args["ids"].([]any)
+				if len(raw) == 0 || len(raw) > 100 {
+					return nil, errDenied
+				}
+				ids, positions, index := []string{}, []int{}, map[string]int{}
+				for _, v := range raw {
+					id := v.(string)
+					if !valid(module, id) {
+						return nil, errDenied
+					}
+					if _, ok := index[id]; !ok {
+						index[id] = len(ids)
+						ids = append(ids, id)
+					}
+					positions = append(positions, index[id])
+				}
+				values, err := store.Load(p.Context, module, ids)
+				if err != nil || len(values) != len(ids) {
+					return nil, errDenied
+				}
+				result := make([]string, len(positions))
+				for i, pos := range positions {
+					result[i] = values[pos]
+				}
+				return result, nil
+			}},
+	}})
+	subscription := graphql.NewObject(graphql.ObjectConfig{Name: "Subscription", Fields: graphql.Fields{
+		"change": &graphql.Field{Type: graphql.String, Args: graphql.FieldConfigArgument{"module": mod, "id": &graphql.ArgumentConfig{Type: str}},
+			Resolve: func(p graphql.ResolveParams) (any, error) { return p.Source, nil },
+			Subscribe: func(p graphql.ResolveParams) (any, error) {
+				m, id := p.Args["module"].(string), p.Args["id"].(string)
+				if !valid(m, id) {
+					return nil, errDenied
+				}
+				stream, err := store.Watch(p.Context, m, id)
+				if err != nil || stream == nil {
+					return nil, errDenied
+				}
+				result := make(chan any)
+				go func() {
+					defer close(result)
+					for {
+						select {
+						case <-p.Context.Done():
+							return
+						case update, ok := <-stream:
+							if !ok {
+								return
+							}
+							select {
+							case <-p.Context.Done():
+								return
+							case result <- update:
+							}
+						}
+					}
+				}()
+				return result, nil
+			}},
+	}})
+	schema, err := graphql.NewSchema(graphql.SchemaConfig{Query: query, Subscription: subscription})
+	return Schema{schema}, err
+}
+
+// Bound the parser input, reject fragments and admit one flat field only.
+func allowed(q, kind, field string) bool {
+	if len(q) > 4096 || strings.Count(q, "[") > 4 || strings.Count(q, "{") > 1 {
+		return false
+	}
+	doc, err := parser.Parse(parser.ParseParams{Source: q})
+	if err != nil || len(doc.Definitions) != 1 {
+		return false
+	}
+	op, ok := doc.Definitions[0].(*ast.OperationDefinition)
+	if !ok || op.Operation != kind || op.SelectionSet == nil || len(op.SelectionSet.Selections) != 1 {
+		return false
+	}
+	f, ok := op.SelectionSet.Selections[0].(*ast.Field)
+	return ok && f.Name.Value == field && f.SelectionSet == nil
+}
+func reject() *graphql.Result {
+	return &graphql.Result{Errors: []gqlerrors.FormattedError{gqlerrors.FormatError(errDenied)}}
+}
+func (s Schema) Query(ctx context.Context, q string) *graphql.Result {
+	if !allowed(q, "query", "records") {
+		return reject()
+	}
+	return graphql.Do(graphql.Params{Schema: s.schema, Context: ctx, RequestString: q})
+}
+func (s Schema) Subscribe(ctx context.Context, q string) <-chan *graphql.Result {
+	if !allowed(q, "subscription", "change") {
+		out := make(chan *graphql.Result, 1)
+		out <- reject()
+		close(out)
+		return out
+	}
+	return graphql.Subscribe(graphql.Params{Schema: s.schema, Context: ctx, RequestString: q})
+}

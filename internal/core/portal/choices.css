@@ -1,0 +1,116 @@
+.kp-choices {
+  width: 100%;
+  min-width: 0;
+}
+.kp-choices[hidden],
+.kp-choices [hidden] {
+  display: none !important;
+}
+.kp-choices > [role="group"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 3px;
+  gap: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+nav .kp-choices > [role="group"] {
+  width: fit-content;
+}
+.kp-choices > [role="group"].measure {
+  width: max-content;
+  grid-auto-columns: 1fr;
+}
+.kp-choices [role="group"] button {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  min-height: 40px;
+  background: transparent;
+  white-space: nowrap;
+}
+.kp-choices [role="group"] button:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.kp-choices [role="group"] button:is([aria-current="true"], [aria-current="page"], [aria-pressed="true"]) {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--accent);
+}
+.kp-choices [role="group"] button:focus-visible {
+  outline-offset: -4px;
+}
+.kp-choices > label {
+  position: relative;
+  display: block;
+}
+.kp-choices > label::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.kp-choices select {
+  appearance: none;
+  align-items: center;
+  font: inherit;
+  background: var(--card);
+  color: inherit;
+  border: 1px solid var(--line);
+  padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+  min-height: 44px;
+  width: 100%;
+  border-radius: 0.5rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@supports (appearance: base-select) {
+  .kp-choices select,
+  .kp-choices select::picker(select) {
+    appearance: base-select;
+  }
+  .kp-choices select::picker-icon {
+    display: none;
+  }
+  .kp-choices select::picker(select) {
+    width: anchor-size(width);
+    padding: 0;
+    max-height: 45dvh;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    color: inherit;
+    background: var(--card);
+  }
+  .kp-choices option {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .kp-choices option::checkmark {
+    order: 2;
+    margin-inline-start: auto;
+  }
+  .kp-choices option:checked {
+    background: var(--bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .kp-choices option:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+}

@@ -1,0 +1,127 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const fs = require("node:fs");
+const os = require("node:os");
+const { randomUUID } = require("node:crypto");
+const { setTimeout: delay } = require("node:timers/promises");
+const setup = require("./workspace-fixture.cjs");
+
+test("saved workspace targets follow service identities through edits, replacement and explicit review", async (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "kp-selection-"));
+  const prior = process.env.KIMEPOP_GUI_HOME;
+  process.env.KIMEPOP_GUI_HOME = home;
+  t.after(() => {
+    if (prior === undefined) delete process.env.KIMEPOP_GUI_HOME;
+    else process.env.KIMEPOP_GUI_HOME = prior;
+    fs.rmSync(home, { recursive: true, force: true });
+  });
+  const app = await setup(t, "node");
+  const verb = (name, data = {}, expected = 200, token) =>
+    app.request("/service", { action: "operations", verb: name, ...data }, expected, token);
+  const { architecture } = await app.request("/architecture", { revision: (await app.read()).revision });
+  const file = path.join(app.root, "project.kimepop.json");
+  fs.writeFileSync(file, JSON.stringify(architecture));
+  const payload = async (environment, selection, snapshot) => {
+    const state = snapshot || await verb("read");
+    return { id: randomUUID(), environment, selection, version: state.profiles[environment].version,
+      revision: state.revision, confirmed: true };
+  };
+  const services = ["catalog", "vendors"];
+  const save = await payload("development", services);
+  const signed = await verb("profile", save);
+  assert.deepEqual(await verb("profile", save), signed);
+  const testing = await verb("profile", await payload("testing", [services[0]]));
+  const target = path.join(app.root, "services", "vendors");
+  fs.writeFileSync(path.join(target, "notes.md"), "An ordinary service edit.\n");
+  architecture.services[1].label = "Updated display name";
+  fs.writeFileSync(file, JSON.stringify(architecture));
+  const edited = await verb("read");
+  assert.deepEqual(edited.profiles.development.selection, services);
+  const { id } = await verb("plan", { task: "build", revision: edited.revision, selection: ["vendors"],
+    environment: "development", selectionScope: edited.selectionScope });
+  let receipt = await verb("commit", { id, revision: edited.revision, selection: ["vendors"], confirmed: true });
+  const end = Date.now() + 60000;
+  while (receipt.state === "Running" && Date.now() < end) {
+    await delay(50);
+    receipt = await verb("status", { id });
+  }
+  assert.equal(receipt.state, "Passed");
+  const evidence = { id, step: 0, revision: edited.revision };
+  assert.equal((await verb("evidence", evidence)).service, "vendors");
+  const activity = { name: "vendors", revision: edited.revision };
+  assert.equal((await verb("activity", activity)).runs[0].task, "build");
+  const { session: child } = await app.request("/service", activity);
+  const status = () => app.request("/operations", { action: "status" }, 200, child);
+  const key = receipt.steps[0].receipt;
+  const registry = fs.readdirSync(home).map((s) => path.join(home, s, "operations.json"))
+    .find((file) => fs.existsSync(file) && fs.readFileSync(file, "utf8").includes(key));
+  const original = fs.readFileSync(registry);
+  const unbound = JSON.parse(original);
+  const folder = unbound.runFolders?.[key];
+  delete unbound.runFolders;
+  fs.writeFileSync(registry, JSON.stringify(unbound));
+  const previous = await verb("activity", activity);
+  assert.deepEqual(previous.runs, [], "Unbound historical runs cannot prove the current build");
+  assert.equal(previous.unverifiedRuns, true);
+  assert.ok((await status()).runs.some(r => r.id === key), "Existing direct history is preserved");
+  await verb("evidence", evidence, 422);
+  assert.deepEqual(JSON.parse(fs.readFileSync(registry)), unbound, "The read never binds an earlier record");
+  fs.writeFileSync(registry, original);
+  assert.match(folder, /^[a-f0-9]{64}$/);
+  const same = await verb("activity", { ...activity, selectionScope: edited.selectionScope });
+  assert.equal(same.runs[0].task, "build");
+  assert.ok(!JSON.stringify([same, await status(), await verb("evidence", evidence)]).includes(folder));
+  fs.writeFileSync(path.join(target, "notes.md"), "Edited locally.\n");
+  const changed = await verb("read");
+  assert.deepEqual((await verb("activity", { ...activity, revision: changed.revision })).runs, []);
+  fs.writeFileSync(path.join(target, "notes.md"), "An ordinary service edit.\n");
+  assert.equal((await verb("activity", activity)).runs[0].task, "build");
+  const oldTarget = path.join(app.root, "previous-vendors");
+  fs.renameSync(target, oldTarget);
+  fs.cpSync(oldTarget, target, { recursive: true });
+  const session = await app.pick();
+  const replaced = await verb("read", {}, 200, session);
+  assert.equal(replaced.revision, edited.revision, "Byte-identical replacement keeps the source revision");
+  assert.deepEqual(replaced.profiles.development.selection, ["catalog"]);
+  assert.deepEqual(replaced.profiles.development.review, ["vendors"]);
+  assert.deepEqual(replaced.profiles.testing.selection, testing.selection);
+  assert.notEqual(replaced.selectionScope, edited.selectionScope);
+  assert.doesNotMatch(JSON.stringify(replaced), /previous-vendors|bindings|inode|device/i);
+  await verb("evidence", evidence, 422, session);
+  await verb("activity", { ...activity, selectionScope: edited.selectionScope }, 422, session);
+  const replacement = await verb("activity", activity, 200, session);
+  assert.deepEqual(replacement.runs, [],
+    "A replacement should not appear to have run its predecessor's build");
+  assert.equal(replacement.unverifiedRuns, true);
+  const plan = { task: "validate", revision: edited.revision, selection: services, environment: "development" };
+  await verb("plan", { ...plan, selectionScope: edited.selectionScope }, 422, session);
+  const reviewedPlan = await verb("plan", { ...plan, selectionScope: replaced.selectionScope }, 200, session);
+  assert.equal(reviewedPlan.selectionScope, replaced.selectionScope);
+  await verb("profile", await payload("development", services, edited), 422);
+  const reviewed = await verb("profile", await payload("development", services));
+  assert.deepEqual(reviewed.selection, services);
+  assert.equal(reviewed.removed, 0);
+  architecture.services[1].id = randomUUID();
+  fs.writeFileSync(file, JSON.stringify(architecture));
+  const moved = await verb("read");
+  assert.deepEqual(moved.profiles.development.selection, ["catalog"]);
+  assert.deepEqual(moved.profiles.development.review, ["vendors"]);
+  const dir = fs.readdirSync(home).find((name) => name.startsWith("workspace-"));
+  const records = path.join(home, dir, "selections.json");
+  const saved = JSON.parse(fs.readFileSync(records));
+  assert.deepEqual(saved.development.selection, services);
+  const legacy = { id: randomUUID(), selection: ["vendors"] };
+  fs.writeFileSync(records, JSON.stringify({ ...saved, production: legacy }));
+  const before = fs.readFileSync(records);
+  const old = (await verb("read")).profiles.production;
+  assert.deepEqual(old.selection, []);
+  assert.deepEqual(old.review, ["vendors"]);
+  assert.equal(old.removed, 1);
+  assert.deepEqual(fs.readFileSync(records), before, "Reading old preferences never overwrites them");
+  const restored = await verb("profile", await payload("production", legacy.selection));
+  assert.deepEqual(restored.selection, legacy.selection);
+  const next = JSON.parse(fs.readFileSync(records));
+  assert.deepEqual(next.development, saved.development);
+  assert.deepEqual(next.testing, saved.testing);
+});

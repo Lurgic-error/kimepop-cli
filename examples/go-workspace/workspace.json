@@ -1,0 +1,28 @@
+{
+  "services": [
+    {
+      "name": "warehouse",
+      "owns": ["inventory"],
+      "modules": {
+        "asset": {
+          "name": "asset",
+          "fields": {"name": "string!", "serial": "string!"},
+          "statuses": ["draft", "active"],
+          "initialStatus": "draft"
+        }
+      },
+      "openapi": "stock.json",
+      "basePath": "/v2"
+    },
+    {
+      "name": "delivery",
+      "owns": ["shipment"],
+      "modules": {"shipment": {"name": "shipment", "fields": {"trackingCode": "string!"}}}
+    },
+    {
+      "name": "carrier",
+      "runtime": "external",
+      "metadata": {"protocol": "HTTPS"}
+    }
+  ]
+}

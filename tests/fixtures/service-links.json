@@ -1,0 +1,21 @@
+{
+  "services": [
+    {"name":"orders","runtime":"go","database":"sqlite","port":3100,"owns":["order"]},
+    {"name":"invoicing","runtime":"node","database":"sqlite","port":3101,"owns":["invoice"]},
+    {"name":"other","runtime":"go","database":"sqlite","port":3102,"owns":["example"]}
+  ],
+  "integrations": [
+    {
+      "id":"record-invoice","version":1,"enabled":true,
+      "source":"orders","sourceModule":"order","trigger":"create",
+      "target":"invoicing","targetModule":"invoice","method":"POST","path":"/api/v1/invoices",
+      "permission":"invoice:create","protocol":"event","tenant":"default","organization":"",
+      "topic":"orders.created",
+      "timeoutMs":3000,"retries":2,"backoffMs":100,"breakerThreshold":5,"cooldownMs":30000,
+      "mappings":[
+        {"from":"code","to":"reference","type":"string","required":true,"transform":"uppercase"},
+        {"from":"count","to":"quantity","type":"integer","required":false,"transform":"copy"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "name": "inventory-api",
+  "runtime": "go",
+  "database": "postgres",
+  "nodeDatabase": "mongodb",
+  "enterprise": false,
+  "modules": [
+    {
+      "name": "product",
+      "domain": "",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "sku",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "price",
+          "type": "number",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "stock",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "arg": "",
+          "options": {
+            "min": 100,
+            "max": 250,
+            "description": "Warehouse count",
+            "index": true
+          }
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "categoryId",
+          "type": "ref",
+          "required": false,
+          "array": false,
+          "arg": "category"
+        },
+        {
+          "name": "supplierIds",
+          "type": "ref",
+          "required": false,
+          "array": true,
+          "arg": "supplier",
+          "options": {
+            "onArchive": "restrict"
+          }
+        }
+      ],
+      "statuses": [
+        "draft",
+        "active",
+        "archived"
+      ],
+      "behavior": {
+        "recordScope": "creator"
+      }
+    },
+    {
+      "name": "category",
+      "domain": "",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "required": false,
+          "array": false,
+          "arg": ""
+        }
+      ],
+      "statuses": [],
+      "behavior": {
+        "storage": "relational",
+        "portal": {
+          "version": 1,
+          "title": "Product categories",
+          "dashboard": true,
+          "administration": true,
+          "application": "Workshop inventory",
+          "columns": [
+            "name",
+            "code",
+            "description",
+            "visible"
+          ]
+        },
+        "recordScope": "creator"
+      }
+    },
+    {
+      "name": "supplier",
+      "domain": "",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "email",
+          "type": "email",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "phone",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "arg": ""
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "required": false,
+          "array": false,
+          "arg": ""
+        }
+      ],
+      "statuses": [],
+      "behavior": {
+        "recordScope": "creator"
+      }
+    }
+  ]
+}

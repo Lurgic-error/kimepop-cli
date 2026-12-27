@@ -1,0 +1,82 @@
+{{- define "kp.batch" -}}
+backoffLimit: 0
+activeDeadlineSeconds: 1800
+template:
+  spec:
+    restartPolicy: Never
+    automountServiceAccountToken: false
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 65532
+      runAsGroup: 65532
+      fsGroup: 65532
+      seccompProfile:
+        type: RuntimeDefault
+    {{- if .token }}
+    volumes:
+      - name: authorization
+        secret:
+          secretName: {{ .token | quote }}
+          defaultMode: 288
+      - name: transport
+        secret:
+          secretName: {{ .tls | quote }}
+          defaultMode: 288
+    {{- end }}
+    containers:
+      - name: {{ .name }}
+        image: {{ .image | quote }}
+        args: {{ .args | toJson }}
+        envFrom:
+          - secretRef:
+              name: {{ required "supply a dedicated batch secret" .secret | quote }}
+        {{- if .token }}
+        volumeMounts:
+          - name: authorization
+            mountPath: /run/kimepop/retention
+            readOnly: true
+          - name: transport
+            mountPath: /run/kimepop/transport
+            readOnly: true
+        env:
+          - name: KIMEPOP_RETENTION_TOKEN_FILE
+            value: /run/kimepop/retention/token
+          - name: TLS_CERT_FILE
+            value: /run/kimepop/transport/tls.crt
+          - name: TLS_KEY_FILE
+            value: /run/kimepop/transport/tls.key
+          - name: TLS_CA_FILE
+            value: /run/kimepop/transport/ca.crt
+        {{- end }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          {{- toYaml .resources | nindent 10 }}
+{{- end }}
+{{- if .Values.migrationImage }}
+{{- if eq .Values.migrationSecret .Values.configSecret }}{{ fail "use dedicated migration credentials" }}{{ end }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migration-{{ .Release.Revision }}
+spec:
+  {{- include "kp.batch" (dict "name" "migration" "image" .Values.migrationImage "args" (list "migrate" "apply") "secret" .Values.migrationSecret "resources" .Values.resources) | nindent 2 }}
+{{- end }}
+{{- if .Values.retentionSchedule }}
+{{- if or (not .Values.enterprise) (eq .Values.retentionSecret .Values.configSecret) (eq .Values.retentionSecret .Values.migrationSecret) }}{{ fail "use dedicated enterprise retention credentials" }}{{ end }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-retention
+spec:
+  schedule: {{ .Values.retentionSchedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      {{- include "kp.batch" (dict "name" "retention" "image" .Values.image "args" (list "retention-archive") "secret" .Values.retentionSecret "tls" .Values.tlsSecret "token" (required "supply retention token secret" .Values.retentionToken) "resources" .Values.resources) | nindent 6 }}
+{{- end }}

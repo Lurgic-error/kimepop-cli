@@ -1,0 +1,267 @@
+.go-manifest :is(#editor, .go-popup) {
+  overflow-wrap: anywhere;
+}
+/* WebKit still targets an unrounded list through an overflow clip.
+   Match the inside of the section's 13px perimeter. */
+.go-manifest #module > section > :last-child:is(.go-rows, :has(> .go-rows)) {
+  clip-path: inset(0 round 0 0 12px 12px);
+}
+.go-manifest :is(#module, .go-popup) :is(input[type="text"], button:not(.icon), .picker) {
+  min-height: 44px;
+  min-width: 0;
+  height: auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 7px;
+}
+.go-manifest #module header {
+  align-items: center;
+  gap: 10px;
+}
+.go-manifest #module header input[type="text"] {
+  flex: 0 1 19rem;
+}
+.go-manifest #module header h2 {
+  margin-right: auto;
+}
+.go-manifest #module .body {
+  line-height: 1.5;
+}
+.go-manifest #module .body :is(summary, pre) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.go-manifest #module .body summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--purple);
+  font-weight: 600;
+}
+.go-manifest #module .body summary::-webkit-details-marker {
+  display: none;
+}
+.go-manifest #module .body summary svg {
+  flex: none;
+  pointer-events: none;
+}
+.go-manifest #module .body details[open] summary svg {
+  transform: rotate(180deg);
+}
+.go-manifest .go-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.go-manifest .go-count {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.go-manifest .go-warning {
+  color: var(--error);
+  font-weight: 600;
+}
+.go-manifest :is(.go-rows, .go-file-list) {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: var(--line);
+  gap: 1px;
+}
+.go-manifest :is(.go-rows, .go-file-list) > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: 8px 16px;
+  padding: 14px 20px;
+  background: var(--surface);
+  line-height: 1.4;
+}
+.go-manifest :is(.go-rows, .go-file-list) li > * {
+  min-width: 0;
+}
+.go-manifest .go-rows li > div:first-child {
+  flex: 1 1 13rem;
+}
+.go-manifest .go-rows li > div:first-child p {
+  margin-top: 3px;
+}
+.go-manifest .go-rows + .go-note {
+  padding: 18px 20px;
+}
+.go-manifest .go-actions {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.go-manifest .go-actions button {
+  flex: 1 1 auto;
+}
+.go-manifest .go-actions button:last-child,
+.go-manifest .go-rows li > button {
+  flex-direction: row-reverse;
+}
+.go-manifest .go-actions button:last-child {
+  min-inline-size: min(11rem, 100%);
+}
+.go-popup[open] {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  width: min(33rem, calc(100vw - 24px));
+}
+.go-popup.go-drawer[open] {
+  margin: 0 0 0 auto;
+  width: min(38rem, 100%);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+.go-popup > header,
+.go-popup > footer {
+  flex: none;
+  align-items: center;
+}
+.go-popup > header h2 {
+  min-width: 0;
+  line-height: 1.2;
+}
+.go-popup > footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.go-popup > .body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  line-height: 1.48;
+}
+.go-popup :is(.go-rows, .go-file-list) {
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  flex: none;
+}
+.go-popup .go-rows li {
+  justify-content: space-between;
+}
+.go-popup :is(.go-rows, .go-file-list) > li {
+  padding: 10px 12px;
+}
+.go-popup .go-file-review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.go-popup .go-file-list li {
+  gap: 6px 10px;
+}
+.go-popup .go-file-list code {
+  font-size: 0.82rem;
+  flex: 1 1 15rem;
+}
+.go-popup .go-change {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--purple);
+  min-width: 3.5rem;
+}
+.go-popup .go-change[data-kind="remove"] {
+  color: var(--error);
+}
+.go-popup .domain-checks {
+  flex: none;
+}
+.go-popup .domain-checks .box {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.go-popup [role="alert"]:empty {
+  display: none;
+}
+.go-popup p[role="alert"] {
+  color: var(--error);
+}
+.go-popup .control {
+  gap: 6px;
+  font-weight: 560;
+}
+.go-popup .control > :is(input, button) {
+  font-weight: 440;
+}
+@media (max-width: 48rem) {
+  .go-manifest #module .go-command-list > li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .go-manifest #module .go-command-list > li > div {
+    flex: none;
+  }
+  .go-manifest #module .go-actions button {
+    flex-basis: 12rem;
+    min-inline-size: 0;
+  }
+}
+@media (max-width: 35rem) {
+  .go-manifest #module header input[type="text"] {
+    flex: 1 1 100%;
+  }
+  .go-manifest #module .go-rows li {
+    padding: 12px;
+    gap: 8px;
+  }
+  .go-manifest #module .go-rows li > div:first-child {
+    flex-basis: 100%;
+  }
+  .go-manifest .go-count {
+    flex: 1 1 auto;
+  }
+  .go-popup > :is(header, footer, .body) {
+    padding: 10px 12px;
+  }
+  .go-popup > header {
+    min-height: 52px;
+  }
+  .go-popup > footer button {
+    flex: 1 1 10rem;
+  }
+  .go-popup > footer:has(button:nth-child(3)) button:not(:last-child) {
+    flex-basis: 32%;
+  }
+  .go-popup > header h2 {
+    font-size: 1rem;
+  }
+  .go-popup .body {
+    gap: 10px;
+  }
+  .go-popup .body .domain-checks .box {
+    flex-basis: 100%;
+  }
+}
+@media (forced-colors: active) {
+  .go-manifest :is(.go-rows, .go-file-list) {
+    forced-color-adjust: none;
+    background: CanvasText;
+    border-color: CanvasText;
+  }
+  .go-manifest :is(.go-rows, .go-file-list) > li {
+    forced-color-adjust: auto;
+    background: Canvas;
+  }
+}

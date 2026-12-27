@@ -1,0 +1,29 @@
+package module
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/Lurgic-error/kimepop-cli/internal/core"
+)
+
+// Add tests for your module's Validate and Authorize rules here.
+// This example verifies that validation receives a detached entity and
+// that rejecting it propagates the original business error.
+func TestValidationBoundary(t *testing.T) {
+	record := core.Record{Definition().ID: "sample", "version": 1, "metadata": core.Record{"reviewed": false}}
+	rejected := errors.New("review required")
+	validate := core.TypedValidator(func(entity Entity) error {
+		if entity.ID != "sample" || entity.Version != 1 {
+			t.Fatal("missing identity")
+		}
+		entity.Metadata["reviewed"] = true
+		return rejected
+	})
+	if err := validate(record); !errors.Is(err, rejected) {
+		t.Fatalf("expected review failure, got %v", err)
+	}
+	if record["metadata"].(core.Record)["reviewed"] != false {
+		t.Fatal("validation mutated the original record")
+	}
+}

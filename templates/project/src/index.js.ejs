@@ -1,0 +1,31 @@
+const { config } = require("./config");
+const { createApp } = require("./app");
+const { connectDatabase, disconnectDatabase } = require("./db");
+const { logger } = require("./core/logging/logger");
+const { handleShutdown } = require("./core/utils/shutdown");
+
+async function start() {
+  await connectDatabase();
+
+  const app = createApp();
+  // Every development request has the local actor's wildcard permissions.
+  const host = config.auth.mode === "dev" ? "127.0.0.1" : undefined;
+  const server = app.listen(config.app.port, host, () => {
+    const { port } = server.address();
+    logger.info(
+      {
+        port,
+        env: config.app.env,
+        docs: `http://${host || "localhost"}:${port}/docs`,
+      },
+      `${config.app.name} is listening`
+    );
+  });
+
+  handleShutdown(server, disconnectDatabase, logger);
+}
+
+start().catch(() => {
+  logger.error("Failed to start. Check the service configuration, database and migrations.");
+  process.exit(1);
+});

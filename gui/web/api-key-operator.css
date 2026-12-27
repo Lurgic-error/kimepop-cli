@@ -1,0 +1,107 @@
+/* Local registry and its compact review dialogs share the console density. */
+.mk-panel, .mk-dialog {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.mk-panel {container: registry / inline-size; overflow: clip}
+.mk-panel :is(header,h2), .mk-dialog :is(header,h2,footer) {gap: 10px; min-width: 0}
+.mk-panel header, .mk-dialog footer {flex-wrap: wrap}
+.mk-panel [hidden], .mk-dialog [hidden] {display: none}
+.mk-panel button:not(.icon), .mk-dialog button:not(.icon) {
+  min-width: 0; min-height: 44px; height: auto; padding-block: 8px;
+  white-space: normal; line-height: 1.35; overflow-wrap: anywhere;
+}
+.mk-panel button > span, .mk-dialog button > span {min-width: 0}
+.mk-actions, .mk-row, .mk-id, .mk-file, .mk-tags {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0;
+}
+.mk-actions {align-items: stretch}
+.mk-actions > button {flex: 1 0 max-content; min-width: 0}
+.mk-row, .mk-file {justify-content: space-between}
+.mk-file, .mk-options, .mk-review {border: 1px solid var(--outline); border-radius: 10px; background: var(--bg)}
+.mk-file {padding: 10px 12px}
+.mk-file code {flex: 1 1 12rem}
+.mk-tag, .mk-tags code {
+  padding: 4px 8px; border-radius: 6px; font-weight: 600; line-height: 1.35;
+  font-size: .8125rem; background: var(--lavender); color: var(--purple);
+}
+.mk-note {font-size: .9rem; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere}
+.mk-content {display: flex; flex-direction: column; min-width: 0}
+.mk-content > .mk-note {padding:16px}
+.mk-content .workflow-state {border:0; border-radius:0; margin:0}
+.mk-content > .workflow-state + * {box-shadow:inset 0 1px var(--line)}
+@container registry (min-width: 45rem) {
+  .mk-content > .workflow-state {display:flex; align-items:center}
+  .mk-content > .workflow-state .state-summary {flex:1 1 auto; padding:18px 20px; gap:6px}
+  .mk-content > .workflow-state .state-actions {flex:0 0 auto; padding:18px 20px; box-shadow:none}
+}
+.mk-tools {padding: 14px 20px; display: flex; justify-content: flex-end}
+.mk-panel :is(input[type=search], .mk-tools input), .mk-dialog :is(input[type=text],input[type=number],input[type=search]) {
+  appearance: none; color:var(--ink); background: var(--surface); border:1px solid var(--control);
+  border-radius: 8px; min-width: 0; min-height: 44px; padding: 9px 12px; font: inherit; width: 100%;
+}
+.mk-panel .mk-tools input[type=search] {width: min(100%, 20rem)}
+.mk-list table {border-spacing: 0; width: 100%; table-layout: auto; border-collapse: separate}
+.mk-list th, .mk-list td {
+  height:auto; padding: 10px 14px; vertical-align: middle; text-align: start; font-size:.9rem;
+  box-shadow: inset 0 1px var(--line); overflow-wrap: anywhere; white-space: normal;
+}
+.mk-list th {padding-block: 4px; background: var(--bg); color: var(--muted)}
+.mk-list th:first-child, .mk-list td:first-child {padding-inline-start:20px}
+.mk-list :is(th,td):last-child {text-align: end; padding-inline-end:20px}
+.mk-list .plain {padding-inline:0; justify-content: start; text-align: start}
+.mk-list th button {flex-direction: row-reverse; color: inherit}
+.mk-list [aria-sort=none] button svg {visibility:hidden}
+.mk-list [aria-sort=ascending] button svg {transform: rotate(180deg)}
+.mk-list td code {font-weight:600; font-size:.9375rem; word-break:break-word}
+.mk-mobile {display: none}
+.mk-inputs {display:flex; flex-wrap: wrap; align-items: stretch; gap: 14px}
+.mk-inputs > label {min-width:0; flex:1 1 11rem; justify-content: space-between}
+.mk-dialog .body {min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin}
+.mk-dialog .body > *, .mk-dialog .stack > * {flex: none; min-width:0}
+.mk-dialog .stack {margin:0}
+.mk-dialog :is(p:empty, .mk-error:empty) {display:none}
+.mk-dialog .mk-error {line-height: 1.5; color:var(--error); font-size:.925rem}
+.mk-grants {display:flex; flex-direction: column; gap: 8px}
+.mk-options {display:flex; flex-direction:column; max-height: min(28dvh,15rem); overflow-y: auto; scrollbar-width:thin}
+.mk-dialog .box {min-height:44px; white-space:normal; overflow-wrap:anywhere}
+.mk-options .box {flex: none; width:100%; margin:0; padding: 8px 12px; font: .875rem/1.45 var(--mono)}
+.mk-options .box + .box, .mk-review li + li {box-shadow:inset 0 1px var(--line)}
+.mk-options .box:hover, .mk-options .box:focus-within {background:var(--hover)}
+.mk-review {padding:0; list-style:none; margin:0}
+.mk-review li {display: flex; flex-direction:column; gap:10px; padding: 12px}
+.mk-dialog footer button {flex: 1 1 auto}
+@container registry (max-width: 44rem) {
+  .mk-panel header {align-items: stretch; flex-direction: column}
+  .mk-actions {display:grid; grid-template-columns: repeat(2, minmax(0,1fr))}
+  .mk-panel .mk-tools input[type=search] {width:100%}
+  .mk-tools {padding:12px}
+  .mk-list :is(table,tbody,thead) {display:block}
+  .mk-list tr {display:flex; flex-wrap:wrap; align-items:stretch; padding: 10px 12px; row-gap:6px; box-shadow:inset 0 1px var(--line)}
+  .mk-list :is(thead tr, th) {background:var(--bg)}
+  .mk-list tr > :is(th,td):nth-child(n) {box-shadow:none; min-width:0; padding: 0; display:flex; align-items:center; height:auto}
+  .mk-list th {flex: 1 1 6rem}
+  .mk-list th button {width: 100%; min-height: 44px; height: 100%}
+  .mk-list th:last-child {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+  .mk-list td {flex:1 1 12rem; gap:5px; flex-wrap: wrap}
+  .mk-list td:first-child {flex-basis:100%}
+  .mk-list td button:not(.icon) {max-width:100%}
+  .mk-list td:last-child {flex:0 1 auto; justify-content:flex-end}
+  .mk-mobile {display:inline}
+}
+@container registry (max-width: 27rem) {
+  .mk-actions {grid-template-columns: minmax(0,1fr)}
+  .mk-list td, .mk-list th {flex:1 1 100%}
+  .mk-list td:last-child {margin-top: 8px;flex-basis:100%}
+  .mk-list td:last-child button {width:100%}
+  .mk-list thead th {flex:1 1 auto}
+  .mk-list thead tr {row-gap:0}
+}
+@media(max-width: 34rem) {
+  .mk-dialog footer button {flex: 1 1 100%}
+}
+@media (forced-colors:active) {
+  .mk-tag,.mk-tags code {outline:1px solid CanvasText}
+  .mk-options .box:focus-within {outline: 2px solid Highlight; outline-offset:-3px}
+}

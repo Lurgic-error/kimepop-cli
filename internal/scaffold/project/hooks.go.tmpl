@@ -1,0 +1,21 @@
+package module
+
+import "github.com/Lurgic-error/kimepop-cli/internal/core"
+
+// Authorize runs after the route permission check. Reads, including lookup,
+// call it with "find" for each individual record.
+func Authorize(actor core.Record, action string, record core.Record) bool {
+	// TODO: add record-level policy if needed.
+	return true
+}
+
+// Validate runs on the complete entity before saving.
+func Validate(record Entity) error {
+	return nil
+}
+
+// Apply may update domain fields for a custom action. Avoid external side
+// effects here, since the database transaction can still roll back.
+func Apply(action string, record, input, actor core.Record) error {
+	return nil
+}

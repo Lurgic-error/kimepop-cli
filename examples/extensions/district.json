@@ -1,0 +1,20 @@
+{
+  "name": "district",
+  "version": "v1.0.0",
+  "minimum": "v0.5.0-dev",
+  "maximum": "v1.0.0",
+  "description": "Fictional service area queried by longitude and latitude.",
+  "fragment": {
+    "fields": { "site": "string!" },
+    "customActions": {
+      "locate": {
+        "builtin": "contains",
+        "target": "query",
+        "path": "locate",
+        "method": "GET",
+        "permission": "survey:locate",
+        "boundary": [[1, 1], [3, 1], [3, 4], [1, 4], [1, 1]]
+      }
+    }
+  }
+}

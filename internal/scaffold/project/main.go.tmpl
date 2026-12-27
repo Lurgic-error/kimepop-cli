@@ -1,0 +1,425 @@
+package main
+
+import (
+	"bufio"
+	"context"
+{{if .Driver}} adapters "github.com/Lurgic-error/kimepop-cli/internal/documentdb"
+ _ "{{.Driver}}"
+{{else}}	"crypto/ed25519"
+{{end}}	"crypto/tls"
+	"crypto/x509"
+{{if not .Driver}}	"encoding/base64"
+{{end}}	"encoding/json"
+	"errors"
+	"github.com/Lurgic-error/kimepop-cli/internal/application"
+	ops "github.com/Lurgic-error/kimepop-cli/internal/operations"
+	"github.com/Lurgic-error/kimepop-cli/internal/telemetry"
+	"io"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/Lurgic-error/kimepop-cli/internal/core"
+{{if not .Driver}}	"github.com/Lurgic-error/kimepop-cli/internal/identity"
+{{end}}	"github.com/Lurgic-error/kimepop-cli/internal/modules"
+{{if not .Driver}}	"github.com/Lurgic-error/kimepop-cli/internal/store"
+{{end}})
+
+func env(key, fallback string) string {
+	if s := os.Getenv(key); s != "" {
+		return s
+	}
+	return fallback
+}
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if ops.LoadSecrets() != nil {
+		slog.Error("Invalid secret settings")
+		os.Exit(1)
+	}
+	var settings ops.Settings
+	settingsFile := os.Getenv("KIMEPOP_SETTINGS")
+	if settingsFile != "" {
+		environment := os.Getenv("APP_ENV")
+		if settings.Reload(settingsFile, environment) != nil {
+			slog.Error("Invalid service settings")
+			os.Exit(1)
+		}
+		refresh := make(chan os.Signal, 1)
+		signal.Notify(refresh, syscall.SIGHUP)
+		defer signal.Stop(refresh)
+		go func() {
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-refresh:
+					if settings.Reload(settingsFile, environment) != nil {
+						slog.Warn("Settings reload rejected")
+					} else {
+						slog.Info("Settings reloaded")
+					}
+				}
+			}
+		}()
+	}
+	seed := len(os.Args) == 2 && os.Args[1] == "seed-iam"
+	{{if .Driver}}_{{else}}discoveryPolicy{{end}}, policyErr := core.LoadDiscoveryPolicy(modules.Enterprise, modules.ActorFields)
+	if policyErr != nil {
+		slog.Error("Invalid external OIDC policy. Check enterprise discovery and the service-specific client settings.")
+		os.Exit(1)
+	}
+	auth := core.Auth{Issuer: os.Getenv("JWT_ISSUER"), Audience: os.Getenv("JWT_AUDIENCE"), Dev: os.Getenv("AUTH_MODE") == "dev", Secret: []byte(os.Getenv("JWT_SECRET")), ActorFields: modules.ActorFields, ActorDateFields: modules.ActorDateFields}
+	if modules.Enterprise && auth.Dev {
+		slog.Error("AUTH_MODE=dev is disabled in the enterprise profile")
+		os.Exit(1)
+	}
+	if modules.Enterprise && strings.EqualFold(strings.TrimSpace(os.Getenv("TRUST_PROXY")), "true") {
+		slog.Error("TRUST_PROXY=true is disabled in the enterprise profile. Specify trusted proxy networks.")
+		os.Exit(1)
+	}
+	if modules.Enterprise && !seed && (auth.Issuer == "" || auth.Audience == "") {
+		slog.Error("JWT_ISSUER and JWT_AUDIENCE are required in the enterprise profile")
+		os.Exit(1)
+	}
+	if auth.Dev && os.Getenv("APP_ENV") != "development" {
+		slog.Error("AUTH_MODE=dev requires APP_ENV=development")
+		os.Exit(1)
+	}
+	if !modules.Enterprise && !seed && (!auth.Dev || len(modules.RoleSeed) > 0) && len(auth.Secret) < 32 {
+		slog.Error("JWT_SECRET must contain at least 32 bytes")
+		os.Exit(1)
+	}
+{{if .Driver}}
+ if modules.Enterprise || {{if and (ne .Driver "go.mongodb.org/mongo-driver/v2/mongo") (ne .Driver "github.com/go-sql-driver/mysql")}}seed || {{end}}env("DB_DRIVER", modules.DefaultDriver)!=modules.DefaultDriver {
+  slog.Error("Invalid profile or database override for this document service")
+  os.Exit(1)
+ }
+ driver:=modules.DefaultDriver
+ var transport *tls.Config
+ startup,cancel:=context.WithTimeout(ctx,30*time.Second)
+ {{if eq .Driver "go.mongodb.org/mongo-driver/v2/mongo"}}db,err:=adapters.OpenMongo(startup,os.Getenv("DATABASE_URL"),"{{.Scope}}",modules.All,false)
+ {{else}}db,err:=adapters.OpenDocument(startup,driver,os.Getenv("DATABASE_URL"),"{{.Scope}}",modules.All){{end}}
+ if err==nil {err=adapters.CheckSchema(startup,db,modules.All)}
+ cancel()
+ if err!=nil{
+  slog.Error("Database initialization failed. Check DATABASE_URL and run migrate verify.")
+  os.Exit(1)
+ }
+ {{if eq .Driver "go.mongodb.org/mongo-driver/v2/mongo"}}defer db.Close(){{else}}defer db.DB.Close(){{end}}
+{{else}}	var options []store.Option
+	var transport *tls.Config
+	var err error
+	if modules.Enterprise {
+		tenant := os.Getenv("TENANT_ID")
+		if config, enabled := os.LookupEnv("KIMEPOP_WORKLOAD_ISSUERS"); enabled {
+			if os.Getenv("OIDC_DISCOVERY") == "true" || os.Getenv("JWT_PUBLIC_KEYS") != "" {
+				slog.Error("Configure a single enterprise key source")
+				os.Exit(1)
+			}
+			auth.Authority, err = core.DiscoverFederation(ctx, auth.Issuer, auth.Audience, tenant, os.Getenv("SERVICE_PURPOSE"), os.Getenv("SERVICE_SUBJECTS"), config, nil)
+		} else if os.Getenv("OIDC_DISCOVERY") == "true" {
+			if os.Getenv("JWT_PUBLIC_KEYS") != "" {
+				slog.Error("Configure a single enterprise key source")
+				os.Exit(1)
+			}
+			var source *core.Provider
+			source, err = core.Discover(ctx, auth.Issuer, auth.Audience, tenant, os.Getenv("SERVICE_PURPOSE"), os.Getenv("SERVICE_SUBJECTS"), discoveryPolicy.ProviderClient())
+			if err == nil {
+				auth.Authority, err = discoveryPolicy.Bind(source)
+			}
+		} else {
+			auth.Authority, err = identity.NewAuthority(auth.Issuer, auth.Audience, tenant, os.Getenv("SERVICE_PURPOSE"), os.Getenv("SERVICE_SUBJECTS"), []byte(os.Getenv("JWT_PUBLIC_KEYS")))
+		}
+		if err != nil || seed {
+			slog.Error("Enterprise requires external authentication. Check TENANT_ID, SERVICE_PURPOSE and JWT_PUBLIC_KEYS.")
+			os.Exit(1)
+		}
+		auth.Secret = nil
+		options = append(options, store.WithScope(tenant, auth.Audience), store.WithOutbox)
+		transport = mutualTLS()
+	}
+	vault, configured := os.LookupEnv("KIMEPOP_VAULT_ADDR")
+	if configured || os.Getenv("KIMEPOP_VAULT_CIPHERTEXT") != "" || os.Getenv("KIMEPOP_VAULT_TOKEN") != "" || os.Getenv("KIMEPOP_VAULT_KEY") != "" {
+		if !modules.Enterprise || vault == "" || os.Getenv("KIMEPOP_FIELD_KEYS") != "" {
+			slog.Error("Configure Vault Transit as the sole enterprise keyring source")
+			os.Exit(1)
+		}
+		keys := store.VaultFieldKeys(vault, os.Getenv("KIMEPOP_VAULT_KEY"), os.Getenv("KIMEPOP_VAULT_TOKEN"), os.Getenv("KIMEPOP_VAULT_CIPHERTEXT"), os.Getenv("TENANT_ID"), auth.Audience, transport)
+		options = append(options, store.WithFieldKeys(keys))
+	}
+	driver := env("DB_DRIVER", modules.DefaultDriver)
+	dsn := os.Getenv("DATABASE_URL")
+	if driver == "sqlite" && dsn == "" {
+		dsn = "app.db"
+	}
+	if dsn == "" {
+		slog.Error("Set DATABASE_URL for PostgreSQL")
+		os.Exit(1)
+	}
+	db, err := store.Open(ctx, driver, dsn, modules.All, options...)
+	if err != nil {
+		slog.Error("Database initialization failed. Check driver, connection and schema permissions.", "driver", driver)
+		os.Exit(1)
+	}
+	defer db.Close()
+{{end}}	if !modules.Enterprise && len(os.Args) == 2 && os.Args[1] == "account-worker" {
+		var policy application.AccountPolicy
+		if json.Unmarshal([]byte(os.Getenv("KIMEPOP_ACCOUNT_POLICY")), &policy) != nil || !policy.Valid() || len(policy.DeliveryKey) != 32 {
+			slog.Error("Invalid account delivery configuration")
+			os.Exit(1)
+		}
+		send, err := core.NewAccountPublisher(os.Getenv("ACCOUNT_DELIVERY_URL"), mutualTLS())
+		if err != nil {
+			slog.Error("Invalid account delivery endpoint")
+			os.Exit(1)
+		}
+		service := application.New(db, modules.All, core.Auth{Accounts: &policy})
+		for ctx.Err() == nil {
+			sent, err := service.DeliverAccount(ctx, time.Now().UTC(), send)
+			if err != nil && ctx.Err() == nil {
+				slog.Error("Account delivery unavailable")
+			}
+			if !sent || err != nil {
+				select {
+				case <-ctx.Done():
+					return
+				case <-time.After(time.Second):
+				}
+			}
+		}
+		return
+	}
+	if len(os.Args) > 1 && !seed {
+		if !modules.Enterprise {
+			slog.Error("Expected seed-iam")
+			os.Exit(1)
+		}
+{{if not .Driver}}		switch {
+		case len(os.Args) == 2 && os.Args[1] == "retention-archive":
+			token, err := retentionInput(os.Getenv("KIMEPOP_RETENTION_TOKEN_FILE"), os.Stdin)
+			if err != nil {
+				slog.Error("Invalid retention authorization")
+				os.Exit(1)
+			}
+			n, err := core.ArchiveExpired(ctx, db, modules.All, auth, string(token), os.Getenv("KIMEPOP_RETENTION_ARCHIVE"))
+			clear(token)
+			if err != nil {
+				slog.Error("Retention archive failed")
+				os.Exit(1)
+			}
+			slog.Info("Retention archive completed", "changes", n)
+		case len(os.Args) == 2 && os.Args[1] == "directory-sync":
+			token, err := io.ReadAll(io.LimitReader(os.Stdin, 8194))
+			if err != nil || len(token) > 8193 {
+				slog.Error("Invalid directory authorization")
+				os.Exit(1)
+			}
+			auth.DirectoryClient = os.Getenv("KIMEPOP_SCIM_CLIENT")
+			cfg := core.LDAPConfig{Mode: os.Getenv("KIMEPOP_LDAP_MODE"), Address: os.Getenv("KIMEPOP_LDAP_ADDRESS"), BaseDN: os.Getenv("KIMEPOP_LDAP_BASE"), BindDN: os.Getenv("KIMEPOP_LDAP_BIND_DN"), Password: os.Getenv("KIMEPOP_LDAP_PASSWORD")}
+			n, err := core.SyncLDAP(ctx, db, auth, strings.TrimSuffix(string(token), "\n"), cfg, transport)
+			clear(token)
+			if err != nil {
+				slog.Error("Directory synchronization failed")
+				os.Exit(1)
+			}
+			slog.Info("Directory synchronized", "changes", n)
+		case len(os.Args) == 2 && os.Args[1] == "tenant-config":
+			raw, err := io.ReadAll(io.LimitReader(os.Stdin, 65537))
+			if err != nil || db.ConfigureTenant(ctx, raw) != nil {
+				slog.Error("Tenant configuration rejected")
+				os.Exit(1)
+			}
+		case len(os.Args) == 2 && os.Args[1] == "tenant-show":
+			info, err := db.TenantInfo(ctx)
+			if err != nil || json.NewEncoder(os.Stdout).Encode(info) != nil {
+				slog.Error("Tenant query failed")
+				os.Exit(1)
+			}
+		case len(os.Args) == 2 && (os.Args[1] == "audit-sign" || os.Args[1] == "audit-evidence"):
+			sign := db.SignCheckpoint
+			if os.Args[1] == "audit-evidence" {
+				sign = db.ComplianceEvidence
+			}
+			key, err := base64.StdEncoding.DecodeString(os.Getenv("KIMEPOP_AUDIT_SIGNING_KEY"))
+			if err != nil || len(key) != ed25519.SeedSize || sign(ctx, os.Stdout, ed25519.NewKeyFromSeed(key)) != nil {
+				slog.Error("Cannot sign audit checkpoint")
+				os.Exit(1)
+			}
+			clear(key)
+		case len(os.Args) == 2 && (os.Args[1] == "audit-check" || os.Args[1] == "audit-check-evidence"):
+			check := db.VerifySignedCheckpoint
+			if os.Args[1] == "audit-check-evidence" {
+				check = db.VerifyEvidence
+			}
+			key, err := base64.StdEncoding.DecodeString(os.Getenv("KIMEPOP_AUDIT_VERIFY_KEY"))
+			if err != nil || check(ctx, os.Stdin, key) != nil {
+				slog.Error("Invalid signed checkpoint")
+				os.Exit(1)
+			}
+		case len(os.Args) == 2 && os.Args[1] == "audit-checkpoint":
+			if db.AuditCheckpoint(ctx, os.Stdout) != nil {
+				slog.Error("Audit checkpoint failed")
+				os.Exit(1)
+			}
+		case len(os.Args) == 2 && os.Args[1] == "audit-verify":
+			if db.VerifyCheckpoint(ctx, os.Stdin) != nil {
+				slog.Error("Audit verification failed")
+				os.Exit(1)
+			}
+		case len(os.Args) == 2 && os.Args[1] == "security-report":
+			seed, err := base64.StdEncoding.DecodeString(os.Getenv("KIMEPOP_AUDIT_SIGNING_KEY"))
+			if err != nil || len(seed) != ed25519.SeedSize {
+				slog.Error("Missing security reporting key")
+				os.Exit(1)
+			}
+			key := ed25519.NewKeyFromSeed(seed)
+			clear(seed)
+			err = core.ReportSecurity(ctx, db, os.Getenv("KIMEPOP_SECURITY_URL"), transport, key)
+			clear(key)
+			if err != nil {
+				slog.Error("Security report was not acknowledged")
+				os.Exit(1)
+			}
+		case len(os.Args) == 2 && os.Args[1] == "outbox-worker":
+			publish, err := core.NewPublisher(os.Getenv("OUTBOX_URL"), transport)
+			if err != nil {
+				slog.Error("Invalid OUTBOX_URL")
+				os.Exit(1)
+			}
+			for ctx.Err() == nil {
+				sent, err := db.Deliver(ctx, time.Now(), publish)
+				if err != nil && ctx.Err() == nil {
+					slog.Error("Outbox delivery failed. Check receiver and quarantine.")
+				}
+				if !sent {
+					select {
+					case <-ctx.Done():
+						return
+					case <-time.After(time.Second):
+					}
+				}
+			}
+		case len(os.Args) == 3 && os.Args[1] == "outbox-requeue":
+			if db.Requeue(ctx, os.Args[2]) != nil {
+				slog.Error("Cannot requeue event")
+				os.Exit(1)
+			}
+		case len(os.Args) == 3 && os.Args[1] == "revoke":
+			if db.Revoke(ctx, os.Args[2], time.Now().Add(15*time.Minute)) != nil {
+				slog.Error("Cannot revoke token ID")
+				os.Exit(1)
+			}
+		default:
+			slog.Error("Unknown command or invalid arguments")
+			os.Exit(1)
+		}
+{{end}}		return
+	}
+	if seed {
+		if len(modules.RoleSeed) == 0 {
+			slog.Error("Run kimepop-go add-iam first")
+			os.Exit(1)
+		}
+		scanner := bufio.NewScanner(os.Stdin)
+		if !scanner.Scan() {
+			slog.Error("Supply the administrator password via standard input")
+			os.Exit(1)
+		}
+		if err := core.SeedIAM(ctx, db, modules.All, modules.RoleSeed, os.Getenv("IAM_ADMIN_EMAIL"), scanner.Text()); err != nil {
+			slog.Error("IAM bootstrap failed", "error", err)
+			os.Exit(1)
+		}
+		slog.Info("IAM initialized")
+		return
+	}
+	host := env("HOST", "127.0.0.1")
+	if auth.Dev {
+		host = "127.0.0.1"
+	}
+	handler := core.Handler(db, modules.All, auth, modules.OpenAPI)
+	stopLinks := core.LinkShutdown(handler)
+	if settingsFile != "" {
+		handler = settings.Handler(handler)
+	}
+	if os.Getenv("KIMEPOP_TELEMETRY") == "true" {
+		sample, parseErr := strconv.Atoi(env("TELEMETRY_PERCENT", "10"))
+		collector, certErr := telemetry.CollectorClient(os.Getenv("OTEL_EXPORTER_OTLP_CERTIFICATE"))
+		monitor, monitorErr := telemetry.NewTraceTarget(telemetry.Config{Service: os.Getenv("OTEL_SERVICE_NAME"), Level: env("TELEMETRY_LEVEL", "info"), SamplePercent: sample, Log: os.Stderr, Origin: os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT"), Client: collector}, os.Getenv("KIMEPOP_TRACE_BACKEND"), os.Getenv("KIMEPOP_TRACE_ORIGIN"))
+		if parseErr != nil || certErr != nil || monitorErr != nil {
+			slog.Error("Invalid telemetry configuration")
+			os.Exit(1)
+		}
+		handler = monitor.HTTP("request", handler)
+		go monitor.Run(ctx)
+		defer func() { _ = monitor.Flush(context.Background()) }()
+	}
+	server := &http.Server{Addr: host + ":" + env("PORT", "3000"), Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
+	done := make(chan struct{})
+	go func() {
+		<-ctx.Done()
+		timeout, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := server.Shutdown(timeout); err != nil {
+			slog.Error("Shutdown", "error", err)
+			os.Exit(1)
+		}
+		if err := stopLinks(timeout); err != nil {
+			slog.Error("Integration shutdown", "error", err)
+			os.Exit(1)
+		}
+		close(done)
+	}()
+	slog.Info("API listening", "address", server.Addr, "driver", driver)
+	if modules.Enterprise {
+		server.TLSConfig = transport.Clone()
+		server.TLSConfig.Certificates = nil
+		server.TLSConfig.GetCertificate = ops.Certificate(os.Getenv("TLS_CERT_FILE"), os.Getenv("TLS_KEY_FILE"))
+		err = server.ListenAndServeTLS("", "")
+	} else {
+		err = server.ListenAndServe()
+	}
+	if !errors.Is(err, http.ErrServerClosed) {
+		slog.Error("Server failed", "error", err)
+		os.Exit(1)
+	}
+	<-done
+}
+
+func mutualTLS() *tls.Config {
+	cert, err := tls.LoadX509KeyPair(os.Getenv("TLS_CERT_FILE"), os.Getenv("TLS_KEY_FILE"))
+	roots := x509.NewCertPool()
+	pem, readErr := os.ReadFile(os.Getenv("TLS_CA_FILE"))
+	if err != nil || readErr != nil || !roots.AppendCertsFromPEM(pem) {
+		slog.Error("Check TLS_CERT_FILE, TLS_KEY_FILE and TLS_CA_FILE")
+		os.Exit(1)
+	}
+	return &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{cert}, RootCAs: roots, ClientCAs: roots, ClientAuth: tls.RequireAndVerifyClientCert}
+}
+
+func retentionInput(path string, source io.Reader) ([]byte, error) {
+	if path != "" {
+		f, err := os.Open(path)
+		if err != nil {
+			return nil, errors.New("retention input unavailable")
+		}
+		defer f.Close()
+		source = f
+	}
+	token, err := io.ReadAll(io.LimitReader(source, 8194))
+	if len(token) > 0 && token[len(token)-1] == '\n' {
+		token = token[:len(token)-1]
+	}
+	if err != nil || len(token) == 0 || len(token) > 8192 {
+		clear(token)
+		return nil, errors.New("invalid retention input")
+	}
+	return token, nil
+}

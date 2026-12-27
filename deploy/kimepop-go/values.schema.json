@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "image": {"type":"string","pattern":"^[a-zA-Z0-9./:_-]+@sha256:[a-f0-9]{64}$"},
+    "configSecret": {"$ref":"#/definitions/secret"},
+    "tlsSecret": {"type":"string"},
+    "enterprise": {"type":"boolean"},
+    "outboxWorker": {"type":"boolean"},
+    "metrics": {"type":"boolean"},
+    "replicas": {"type":"integer","minimum":1},
+    "scaleMax": {"type":"integer","minimum":0,"maximum":1024},
+    "networkPolicy": {"type":"boolean"},
+    "disruptionBudget": {"type":"boolean"},
+    "retentionSchedule": {"type":"string","maxLength":100,"pattern":"^$|^[0-9*/,-]+( [0-9*/,-]+){4}$"},
+    "retentionSecret": {"anyOf":[{"const":""},{"$ref":"#/definitions/secret"}]},
+    "retentionToken": {"anyOf":[{"const":""},{"$ref":"#/definitions/secret"}]},
+    "migrationImage": {"type":"string","pattern":"^$|^[a-zA-Z0-9./:_-]+@sha256:[a-f0-9]{64}$"},
+    "migrationSecret": {"anyOf":[{"const":""},{"$ref":"#/definitions/secret"}]},
+    "ingressHost": {"type":"string","maxLength":253,"pattern":"^$|^[a-z0-9][a-z0-9.-]*[a-z0-9]$"},
+    "ingressSecret": {"anyOf":[{"const":""},{"$ref":"#/definitions/secret"}]},
+    "resources": {"type":"object"}
+  },
+  "required":["image","configSecret","enterprise","replicas","metrics","outboxWorker","resources"],
+  "definitions": {
+    "secret":{"type":"string","maxLength":63,"pattern":"^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"}
+  },
+  "if":{"properties":{"enterprise":{"const":true}}},
+  "then":{"required":["tlsSecret"],"properties":{"tlsSecret":{"$ref":"#/definitions/secret"}}},
+  "else":{"properties":{"outboxWorker":{"const":false},"tlsSecret":{"const":""}}}
+}

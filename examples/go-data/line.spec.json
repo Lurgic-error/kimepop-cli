@@ -1,0 +1,29 @@
+{
+  "name": "line",
+  "fields": {
+    "name": "string!",
+    "item": {
+      "type": "ref",
+      "required": true,
+      "to": "product",
+      "mode": "snapshot",
+      "copy": {
+        "price": "rate"
+      }
+    },
+    "count": "integer!",
+    "cost": {
+      "type": "decimal",
+      "precision": 16,
+      "scale": 2,
+      "computed": {
+        "op": "multiply",
+        "args": [
+          "price",
+          "count"
+        ],
+        "version": 3
+      }
+    }
+  }
+}

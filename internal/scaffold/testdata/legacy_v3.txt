@@ -1,0 +1,105 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/Lurgic-error/kimepop-cli/internal/core"
+	"github.com/Lurgic-error/kimepop-cli/internal/modules"
+	"github.com/Lurgic-error/kimepop-cli/internal/store"
+)
+
+func env(key, fallback string) string {
+	if s := os.Getenv(key); s != "" {
+		return s
+	}
+	return fallback
+}
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	seed := len(os.Args) == 2 && os.Args[1] == "seed-iam"
+	auth := core.Auth{Issuer: os.Getenv("JWT_ISSUER"), Audience: os.Getenv("JWT_AUDIENCE"), Dev: os.Getenv("AUTH_MODE") == "dev", Secret: []byte(os.Getenv("JWT_SECRET")), ActorFields: modules.ActorFields}
+	if modules.Enterprise && auth.Dev {
+		slog.Error("AUTH_MODE=dev is disabled in the enterprise profile")
+		os.Exit(1)
+	}
+	if modules.Enterprise && strings.EqualFold(strings.TrimSpace(os.Getenv("TRUST_PROXY")), "true") {
+		slog.Error("TRUST_PROXY=true is disabled in the enterprise profile. Specify trusted proxy networks.")
+		os.Exit(1)
+	}
+	if modules.Enterprise && !seed && (auth.Issuer == "" || auth.Audience == "") {
+		slog.Error("JWT_ISSUER and JWT_AUDIENCE are required in the enterprise profile")
+		os.Exit(1)
+	}
+	if auth.Dev && os.Getenv("APP_ENV") != "development" {
+		slog.Error("AUTH_MODE=dev requires APP_ENV=development")
+		os.Exit(1)
+	}
+	if !seed && (!auth.Dev || len(modules.RoleSeed) > 0) && len(auth.Secret) < 32 {
+		slog.Error("JWT_SECRET must contain at least 32 bytes")
+		os.Exit(1)
+	}
+	driver := env("DB_DRIVER", modules.DefaultDriver)
+	dsn := os.Getenv("DATABASE_URL")
+	if driver == "sqlite" && dsn == "" {
+		dsn = "app.db"
+	}
+	if dsn == "" {
+		slog.Error("Set DATABASE_URL for PostgreSQL")
+		os.Exit(1)
+	}
+	db, err := store.Open(ctx, driver, dsn, modules.All)
+	if err != nil {
+		slog.Error("Database initialization failed. Check driver, connection and schema permissions.", "driver", driver)
+		os.Exit(1)
+	}
+	defer db.Close()
+	if seed {
+		if len(modules.RoleSeed) == 0 {
+			slog.Error("Run kimepop-go add-iam first")
+			os.Exit(1)
+		}
+		scanner := bufio.NewScanner(os.Stdin)
+		if !scanner.Scan() {
+			slog.Error("Supply the administrator password via standard input")
+			os.Exit(1)
+		}
+		if err := core.SeedIAM(ctx, db, modules.All, modules.RoleSeed, os.Getenv("IAM_ADMIN_EMAIL"), scanner.Text()); err != nil {
+			slog.Error("IAM bootstrap failed", "error", err)
+			os.Exit(1)
+		}
+		slog.Info("IAM initialized")
+		return
+	}
+	host := env("HOST", "127.0.0.1")
+	if auth.Dev {
+		host = "127.0.0.1"
+	}
+	server := &http.Server{Addr: host + ":" + env("PORT", "3000"), Handler: core.Handler(db, modules.All, auth, modules.OpenAPI), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
+	done := make(chan struct{})
+	go func() {
+		<-ctx.Done()
+		timeout, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := server.Shutdown(timeout); err != nil {
+			slog.Error("Shutdown", "error", err)
+		}
+		close(done)
+	}()
+	slog.Info("API listening", "address", server.Addr, "driver", driver)
+	if err = server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		slog.Error("Server failed", "error", err)
+		os.Exit(1)
+	}
+	<-done
+}

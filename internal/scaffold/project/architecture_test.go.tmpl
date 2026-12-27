@@ -1,0 +1,41 @@
+package main
+
+import (
+	"os"
+	"os/exec"
+	"strings"
+	"testing"
+)
+
+// Inspect transitive dependencies so a helper cannot hide a forbidden adapter.
+func TestArchitecture(t *testing.T) {
+	args := []string{"list", "-f", `{{.ImportPath}} {{join .Deps " "}}`, "./internal/application/..."}
+	if _, err := os.Stat("internal/domain"); err == nil {
+		args = append(args, "./internal/domain/...")
+	}
+	out, err := exec.Command("go", args...).CombinedOutput()
+	if err != nil {
+		t.Fatalf("checking architecture: %s", out)
+	}
+	for line := range strings.Lines(string(out)) {
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			continue
+		}
+		pkg := fields[0]
+		for _, dep := range fields[1:] {
+			forbidden := dep == "net/http" || dep == "database/sql" || strings.HasPrefix(dep, "github.com/jackc/") || strings.HasPrefix(dep, "modernc.org/")
+			for _, layer := range []string{"core", "modules", "store", "adapters", "infrastructure", "transport"} {
+				if strings.HasPrefix(dep+"/", "github.com/Lurgic-error/kimepop-cli/internal/"+layer+"/") {
+					forbidden = true
+				}
+			}
+			if strings.Contains(pkg, "/internal/domain/") && strings.HasPrefix(dep, "github.com/Lurgic-error/kimepop-cli/internal/") && !strings.Contains(dep, "/internal/domain/") {
+				forbidden = true
+			}
+			if forbidden {
+				t.Errorf("%s depends on restricted package %s", pkg, dep)
+			}
+		}
+	}
+}

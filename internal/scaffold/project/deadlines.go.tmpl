@@ -1,0 +1,337 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+{{if .Notify}}	"io"
+{{end}}	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+	"time"
+
+{{if or .Notify .Expire}}	"github.com/Lurgic-error/kimepop-cli/internal/dispatch"
+{{end}}	"github.com/Lurgic-error/kimepop-cli/internal/jobs"
+	"github.com/Lurgic-error/kimepop-cli/internal/modules"
+	"github.com/Lurgic-error/kimepop-cli/internal/schema"
+	"github.com/Lurgic-error/kimepop-cli/internal/store"
+)
+
+// Dedicated service databases only. The operator needs read access to workflow
+// metadata and write access to kp_job_queue. A worker never decides a case.
+func main() {
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	if err := run(ctx); err != nil {
+		fmt.Fprintln(os.Stderr, "Deadline check failed. Verify database, scope, activation and job version.")
+		os.Exit(1)
+	}
+}
+
+var invalid = errors.New("invalid worker configuration")
+
+func run(ctx context.Context) error {
+	args := os.Args[1:]
+	driver, url := os.Getenv("DB_DRIVER"), os.Getenv("DATABASE_URL")
+	if len(args) == 0 || len(args) > 2 || url == "" || os.Getenv("TENANT_ID") != "" || os.Getenv("SERVICE_PURPOSE") != "" ||
+		os.Getenv("KIMEPOP_TENANT_MODE") != "" || driver != "postgres" && driver != "sqlite" ||
+		(len(args) == 2) != (args[0] == "cancel" || args[0] == "retry") {
+		return invalid
+	}
+{{if .Notify}}	if key := os.Getenv("KIMEPOP_DELIVERY_KEY"); key != "" && key == os.Getenv("KIMEPOP_DEADLINE_KEY") {
+		return invalid
+	}
+{{end}}
+	if driver == "postgres" {
+		driver = "pgx"
+	}
+	db, err := sql.Open(driver, url)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1)
+	if driver == "sqlite" {
+		if _, err = db.ExecContext(ctx, "PRAGMA busy_timeout=5000"); err != nil {
+			return err
+		}
+	}
+	managed, err := store.DeadlineStorage(ctx, db, driver == "pgx", args[0] == "activate", {{.Notify}})
+	if err != nil {
+		return err
+	}
+	q := jobs.Service{Repo: store.JobRepository{DB: &store.DB{DB: db}}, Tenant: "workflow-checks", Limit: 1}
+	tasks := map[string]schema.Module{}
+	notifications := map[string]string{}
+{{if .Expire}}	var expiryClient dispatch.ExpiryClient
+	var expiryID, expiryScope string
+{{end}}	var specs []jobs.Spec
+	for _, module := range modules.All {
+		m := module.Module
+		s := m.Schedule
+		if s == nil {
+			continue
+		}
+		if err := m.ValidateWork(); err != nil {
+			return err
+		}
+		at, err := time.Parse(time.RFC3339Nano, s.First)
+		if err != nil {
+			return err
+		}
+		id := fmt.Sprintf("deadline-%x-v%d", sha256.Sum256([]byte(m.Key)), s.Version)
+		spec := jobs.Spec{ID: id, Kind: "deadlines", At: at, Tries: s.Attempts, Timeout: time.Minute}
+{{if .Expire}}		if s.ExpireFrom != "" {
+			expiryID, expiryScope = m.ExpiryJob()
+			if expiryID != id || expiryScope == "" {
+				return invalid
+			}
+			spec.Expiry = expiryScope
+			if args[0] != "status" && args[0] != "cancel" {
+				expiryClient, err = dispatch.ExpiryGateway(m, os.Getenv("KIMEPOP_EXPIRY_URL"), os.Getenv("KIMEPOP_EXPIRY_CA"), os.Getenv("KIMEPOP_EXPIRY_TOKEN"))
+				if err != nil {
+					return invalid
+				}
+			}
+		}
+{{end}}{{if .Notify}}		if s.Notification != nil {
+			notice, err := json.Marshal([]any{m.WorkflowPolicy, s.Notification})
+			if err != nil {
+				return err
+			}
+			spec.Notification = fmt.Sprintf("%x", sha256.Sum256(notice))
+			notifications[id] = spec.Notification
+		}
+{{end}}
+{{if .Timing}}		spec.Zone, spec.Backoff, spec.SkipAfter = s.Zone, s.Backoff, s.SkipAfter
+		if cal := m.WorkflowPolicy.Calendar; cal != nil && s.Zone != "" {
+			spec.Weekdays, spec.Holidays = cal.Weekdays, cal.Holidays
+		}
+{{end}}		if s.Minutes > 0 {
+			spec.Cron = fmt.Sprintf("@every %dm", s.Minutes)
+		}
+		specs = append(specs, spec)
+		tasks[id] = m
+	}
+	switch args[0] {
+	case "activate":
+		if !managed {
+{{if .Notify}}			if err := dispatch.InstallDeadlineReceipts(ctx, db); err != nil {
+				return err
+			}
+{{end}}			if err := store.InstallJobs(ctx, db); err != nil {
+				return err
+			}
+		}
+		for _, spec := range specs {
+			if err := q.Schedule(ctx, spec); err != nil {
+				return err
+			}
+		}
+		return nil
+{{if .Notify}}	case "confirm":
+		raw, err := io.ReadAll(io.LimitReader(os.Stdin, 2049))
+		var proof struct{ ID, Receipt, Signature string }
+		if err != nil || len(raw) > 2048 || json.Unmarshal(raw, &proof) != nil {
+			return invalid
+		}
+		return dispatch.ConfirmDeadline(ctx, db, []byte(os.Getenv("KIMEPOP_DELIVERY_KEY")), proof.ID, proof.Receipt, proof.Signature)
+{{end}}	case "status":
+		// A first inspection must not install a queue. Report no jobs only
+		// for a migrated service with a genuinely absent queue.
+		probe := "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='kp_job_queue')"
+		if driver == "pgx" {
+			probe = "SELECT to_regclass('kp_job_queue') IS NOT NULL"
+		}
+		var installed bool
+		if err := db.QueryRowContext(ctx, probe).Scan(&installed); err != nil {
+			return err
+		}
+		if !installed {
+			rows, err := db.QueryContext(ctx, "SELECT module, id, data FROM kp_records WHERE 1=0")
+			if err != nil {
+				return err
+			}
+			if err := rows.Close(); err != nil {
+				return err
+			}
+			return json.NewEncoder(os.Stdout).Encode(jobs.Snapshot{})
+		}
+		all, _, err := q.Repo.Load(ctx, q.Tenant)
+		if err != nil {
+			return err
+		}
+		for id, state := range all {
+			state.Token = ""
+			state.Notification = ""
+{{if .Expire}}			state.Expiry = ""
+{{end}}			all[id] = state
+		}
+		return json.NewEncoder(os.Stdout).Encode(all)
+	case "cancel", "retry":
+		if args[0] == "cancel" {
+			return q.Cancel(ctx, args[1])
+		}
+		if _, ok := tasks[args[1]]; !ok {
+			return invalid
+		}
+		state, err := q.Get(ctx, args[1])
+		if err != nil || state.Notification != notifications[args[1]] {
+			return invalid
+		}
+{{if .Expire}}		if args[1] == expiryID && state.Expiry != expiryScope || args[1] != expiryID && state.Expiry != "" {
+			return invalid
+		}
+{{end}}		return q.Retry(ctx, args[1])
+	case "run-once", "serve":
+		for {
+			err := q.Run(ctx, func(c context.Context, l jobs.Lease) error {
+				m, ok := tasks[l.ID]
+				if !ok || l.Kind != "deadlines" {
+					return invalid
+				}
+				state, err := q.Get(c, l.ID)
+				if err != nil || state.Notification != notifications[l.ID] {
+					return invalid
+				}
+{{if .Expire}}				if l.ID == expiryID {
+					if state.Expiry != expiryScope {
+						return invalid
+					}
+					report, err := expiryClient.RunExpiry(c, db, q, l, m)
+					if err != nil {
+						return err
+					}
+					return json.NewEncoder(os.Stdout).Encode(report)
+				}
+				if state.Expiry != "" {
+					return invalid
+				}
+{{end}}				return check(c, db, q, l, m)
+			})
+			if err != nil && !errors.Is(err, jobs.ErrEmpty) {
+				return err
+			}
+			if args[0] == "run-once" {
+				return nil
+			}
+			select {
+			case <-ctx.Done():
+				return nil
+			case <-time.After(time.Second):
+			}
+		}
+	default:
+		return invalid
+	}
+}
+
+func check(ctx context.Context, db *sql.DB, q jobs.Service, l jobs.Lease, m schema.Module) error {
+	// Read only the state and policy clock. No identities, file contents or
+	// customer data are exported. Detect outdated records before counting.
+	rows, err := db.QueryContext(ctx, "SELECT {{if .Notify}}id, {{end}}data ->> 'status', data ->> 'metadata', data ->> 'isArchived' FROM kp_records WHERE module=$1", m.Key)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	now := time.Now().UTC()
+	var due, stale int
+	policy := m.WorkflowPolicy
+	encoded, err := json.Marshal(policy)
+	if err != nil {
+		return err
+	}
+	digest := fmt.Sprintf("%x", sha256.Sum256(encoded))
+{{if .Notify}}	type candidate struct {
+		id, status, meta string
+		due time.Time
+	}
+	var pending []candidate
+{{end}}	for rows.Next() {
+		var status, meta, archived sql.NullString
+{{if .Notify}}		var id string
+{{end}}		if err := rows.Scan({{if .Notify}}&id, {{end}}&status, &meta, &archived); err != nil {
+			return err
+		}
+		if archived.String == "1" || strings.EqualFold(archived.String, "true") {
+			continue
+		}
+		var record struct {
+			Workflow struct {
+				EnteredAt   time.Time
+				Fingerprint string
+			}
+		}
+		if json.Unmarshal([]byte(meta.String), &record) != nil || record.Workflow.Fingerprint != digest || record.Workflow.EnteredAt.IsZero() {
+			stale++
+			continue
+		}
+		late := false
+		for _, g := range policy.Guards {
+			if g.From == status.String && g.WithinMinutes > 0 && now.After(policy.Calendar.Deadline(record.Workflow.EnteredAt, g.WithinMinutes)) {
+				late = true
+{{if .Notify}}				if m.Schedule.Notification != nil {
+					if !m.Schedule.Notification.MatchesGuard(g) {
+						continue
+					}
+					pending = append(pending, candidate{id, status.String, meta.String, policy.Calendar.Deadline(record.Workflow.EnteredAt, g.WithinMinutes)})
+				}
+{{end}}				break
+			}
+		}
+		if late {
+			due++
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if err := rows.Close(); err != nil {
+		return err
+	}
+	state, err := q.Get(ctx, l.ID)
+	if err != nil || state.Status != "running" || state.Token != l.Token || !state.Until.After(time.Now()) {
+		return invalid
+	}
+{{if .Notify}}	if len(pending) > 0 {
+		url := os.Getenv("KIMEPOP_DEADLINE_URL")
+		var roots []byte
+		if ca := os.Getenv("KIMEPOP_DEADLINE_CA"); ca != "" {
+			roots, err = os.ReadFile(ca)
+			if err != nil || len(roots) == 0 || len(roots) > 1048576 {
+				return invalid
+			}
+		}
+		send, err := dispatch.DeadlineGateway(url, []byte(os.Getenv("KIMEPOP_DEADLINE_KEY")), roots)
+		if err != nil {
+			return err
+		}
+		for _, c := range pending {
+			var checkErr error
+			current := func() bool {
+				lease, err := q.Get(ctx, l.ID)
+				if err != nil || lease.Status != "running" || lease.Token != l.Token || !lease.Until.After(time.Now()) {
+					checkErr = invalid
+					return false
+				}
+				var status, meta, archived sql.NullString
+				err = db.QueryRowContext(ctx, "SELECT data ->> 'status', data ->> 'metadata', data ->> 'isArchived' FROM kp_records WHERE module=$1 AND id=$2", m.Key, c.id).Scan(&status, &meta, &archived)
+				if err != nil && !errors.Is(err, sql.ErrNoRows) {
+					checkErr = err
+				}
+				return err == nil && status.String == c.status && meta.String == c.meta && archived.String != "1" && !strings.EqualFold(archived.String, "true")
+			}
+			if err := dispatch.NotifyDeadline(ctx, db, *m.Schedule.Notification, m.Key, c.id, c.due, now, current, send); err != nil {
+				return err
+			}
+			if checkErr != nil {
+				return checkErr
+			}
+		}
+	}
+{{end}}	return json.NewEncoder(os.Stdout).Encode(map[string]any{"module": m.Key, "overdue": due, "needsReview": stale, "checkedAt": now})
+}
