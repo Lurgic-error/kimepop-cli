@@ -7,8 +7,8 @@
   <meta name="description" content="Kimepop is an open-source API generator. Build a Node.js API, a Go API, or a project with separate services in both languages. Try a local SQLite example.">
   <link rel="icon" href="kimepop.svg">
   <link rel="preload" href="fonts/800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css">
-  <script defer src="site.js"></script>
+  <link rel="stylesheet" href="site.css?v=rc7">
+  <script defer src="site.js?v=rc7"></script>
 </head>
 <body id="top">
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -40,8 +40,14 @@
         <h1 id="intro">Build APIs with<br> <span>Node.js or Go.</span></h1>
         <p>Kimepop is an open-source API generator. Design your data visually or in code, then generate a Node.js or Go API. For projects with multiple services, choose a language for each one.</p>
         <div class="paths">
-          <a class="button" href="#node">Use Node.js <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a class="button" href="#go">Use Go <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="button" href="#node">
+            <span>Use Node.js <svg aria-hidden="true"><use href="#arrow"/></svg></span>
+            <small>CLI v<data id="node-version" value="3.4.6">3.4.6</data></small>
+          </a>
+          <a class="button" href="#go">
+            <span>Use Go <svg aria-hidden="true"><use href="#arrow"/></svg></span>
+            <small>CLI v<data id="go-version" value="0.5.0-rc.7">0.5.0-rc.7</data></small>
+          </a>
         </div>
         <a class="both" href="#both"><svg aria-hidden="true"><use href="#branch"/></svg>Use both in one project <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
@@ -108,6 +114,7 @@
         <div>
           <h2 id="start">Quickstart</h2>
           <p id="summary" aria-live="polite"></p>
+          <a class="release" href="https://github.com/Lurgic-error/kimepop-cli/releases/tag/v0.5.0-rc.7">Community prerelease notes and checksums <svg aria-hidden="true"><use href="#external"/></svg></a>
         </div>
         <fieldset hidden>
           <legend class="sr">Project type</legend>
@@ -121,7 +128,7 @@
           <div id="choices" role="listbox" aria-labelledby="project" hidden></div>
         </div>
       </div>
-      <noscript>Read the <a href="https://www.npmjs.com/package/kimepop">Node.js example</a>, the <a href="https://github.com/Lurgic-error/kimepop-cli/blob/main/docs/GO.md">Go guide</a> or the <a href="https://github.com/Lurgic-error/kimepop-cli/blob/main/docs/GUI.md#choose-service-boundaries">mixed project guide</a>.</noscript>
+      <noscript>Read the <a href="https://github.com/Lurgic-error/kimepop-cli#nodejs-quick-start">Node.js example</a>, the <a href="https://github.com/Lurgic-error/kimepop-cli/blob/main/docs/GO.md">Go guide</a> or the <a href="https://github.com/Lurgic-error/kimepop-cli/blob/main/docs/GUI.md#choose-service-boundaries">mixed project guide</a>.</noscript>
       <div class="walkthrough" hidden>
         <ol id="steps"></ol>
         <div>

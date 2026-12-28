@@ -1,13 +1,17 @@
 const docs = 'https://github.com/Lurgic-error/kimepop-cli/blob/main/docs/';
-const nodeInstall = 'npm install -g kimepop';
-const goInstall = 'go install github.com/Lurgic-error/kimepop-cli/cmd/kimepop-go@v0.5.0-rc.6';
+const nodeVersion = document.querySelector('#node-version').value;
+const goVersion = document.querySelector('#go-version').value;
+const release = 'https://github.com/Lurgic-error/kimepop-cli/releases/download/v' + goVersion;
+const nodeInstall = 'npm install -g ' + release + '/kimepop-' + nodeVersion + '.tgz';
+const goInstall = 'go install github.com/Lurgic-error/kimepop-cli/cmd/kimepop-go@v' + goVersion;
 const examples = {
   node: {
-    summary: 'Build a local inventory API with Node.js and SQLite.',
+    summary: 'Build a SQLite inventory API with Kimepop Node.js ' + nodeVersion + '.',
     install: 'Use Node.js 20.19 or later with npm. Start in a new folder in a Bash or Zsh terminal.',
     guide: ['Export your Node.js API docs', docs + 'NODE-DOCS.md'],
     commands: [
       nodeInstall,
+      'kimepop --version',
       'kimepop new inventory --db sqlite',
       'cd inventory',
       "kimepop add-module item --fields 'name:string!,quantity:number'",
@@ -18,11 +22,12 @@ const examples = {
     ]
   },
   go: {
-    summary: 'Build a local inventory API with Go and SQLite.',
+    summary: 'Build a SQLite inventory API with Kimepop Go ' + goVersion + '.',
     install: 'Use Go 1.26 or later with the Go bin directory on your PATH. Start in a new folder in Bash or Zsh.',
     guide: ['Read the Go guide', docs + 'GO.md'],
     commands: [
       goInstall,
+      'kimepop-go --version',
       'kimepop-go new inventory --db sqlite',
       'cd inventory',
       "kimepop-go add-module item --fields 'name:string!,quantity:number'",
@@ -32,7 +37,7 @@ const examples = {
   both: {
     summary: 'Build a Go catalog and a Node.js vendor service in one project.',
     guide: ['Explore the service examples', docs + 'GUI.md#choose-service-boundaries'],
-    commands: [nodeInstall, goInstall, 'kimepop gui --port 0'],
+    commands: [nodeInstall, goInstall, 'kimepop --version', 'kimepop-go --version', 'kimepop gui --port 0'],
     steps: [
       ['Install both CLIs', 'Use Node.js 20.19+, npm and Go 1.26+. Put the Go bin directory on your PATH and run the commands to start the visual builder.'],
       ['Choose Mixed services', 'Open the local URL from your terminal. In a new design, go to IAM → Service architecture → Examples. Choose Mixed services, then Open copy.'],
