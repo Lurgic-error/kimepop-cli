@@ -1,29 +1,155 @@
 # Kimepop Community
 
-[All existing features are free](docs/COMMUNITY.md). No Kimepop account, activation or hosted subscription is required.
+Generate a Node.js or Go API from a module specification using the command line or a local graphical interface.
 
-Generate Node.js or Go APIs from a module specification. Both commands work locally and share a visual project builder.
+[All existing features are free](docs/COMMUNITY.md) under the [MIT licence](LICENSE). No Kimepop account, activation or hosted subscription is required.
 
-Browse the [feature index](docs/PLATFORM-REGISTER.md) or start with [relational storage and queries](docs/RUNTIME-ROADMAP.md) or [generated administration and forms](docs/GENERATED-ADMIN.md).
-
-Search locally with `kimepop-go handbook "relational"` or `kimepop handbook "relational"`. Browse [task walkthroughs](docs/DEVELOPER-TASKS.md), [SQL reports](docs/ADVANCED-QUERIES.md), [signed packages](docs/MARKETPLACE.md) and [service qualification](docs/SERVICE-QUALIFICATION.md).
+[Install Node.js CLI](#install-kimepop-node) · [Install Go CLI](#install-kimepop-go) · [Graphical interface](#local-project-builder) · [Node.js quick start](#nodejs-quick-start) · [Go quick start](#go-quick-start)
 
 <a id="install-the-local-candidate"></a>
 
 ## Install Kimepop
 
-The [Node.js 3.4.6 and Go 0.5.0-rc.7 downloads](https://github.com/Lurgic-error/kimepop-cli/releases/tag/v0.5.0-rc.7) are unsigned. Compare the SHA-256 digest of your download with its entry in `SHA256SUMS` before installing. This checks file integrity and does not authenticate the publisher.
+Choose either edition or install both to work with both languages in the same project builder. You can install directly from the [GitHub prerelease](https://github.com/Lurgic-error/kimepop-cli/releases/tag/v0.5.0-rc.7) without cloning this repository.
 
-Choose either edition or install both for the full console. To build from source, run these commands from the extracted source root.
+**Check downloads before installing.** The release archives are unsigned. Compare the SHA-256 hash of each downloaded file with its entry in [SHA256SUMS](https://github.com/Lurgic-error/kimepop-cli/releases/download/v0.5.0-rc.7/SHA256SUMS). Stop if they differ. A match checks file integrity but does not authenticate the publisher.
 
-| Edition | Prerequisite | Install from source | Verify |
-| --- | --- | --- | --- |
-| Node.js | Node.js 20.19+ and npm | `npm ci && npm pack && npm install -g ./kimepop-3.4.6.tgz` | `kimepop --version` |
-| Go | Go 1.26+ | `go install ./cmd/kimepop-go` | `kimepop-go --version` |
+| System | Replace `FILE` with the downloaded filename |
+| --- | --- |
+| macOS | `shasum -a 256 FILE` |
+| Linux | `sha256sum FILE` |
+| Windows PowerShell | `Get-FileHash FILE -Algorithm SHA256` |
 
-For a packed Node.js download use `npm install -g ./kimepop-3.4.6.tgz` in the folder containing the archive. For a prebuilt Go download extract the executable into a directory on PATH. Check the download against the supplied SHA-256 file first. The Go toolchain is still required to compile generated Go services.
+### Install Kimepop Node
 
-Run `kimepop gui --port 0` for the console or `kimepop-go gui --designer --port 0` for the standalone Go designer. Open the loopback address printed in the terminal. Keep this tool local and open only trusted folders.
+Install Node.js 20.19 or later with npm. Download [kimepop-3.4.6.tgz](https://github.com/Lurgic-error/kimepop-cli/releases/download/v0.5.0-rc.7/kimepop-3.4.6.tgz) and verify it as described above. Keep the archive compressed. From your download folder, run
+
+```sh
+npm install -g ./kimepop-3.4.6.tgz
+kimepop --version
+```
+
+Expect `3.4.6`. npm installs the GitHub archive and may download dependencies. This version is available from GitHub only.
+
+### Install Kimepop Go
+
+With Go 1.26 or later, install the CLI from the release tag.
+
+```sh
+go install github.com/Lurgic-error/kimepop-cli/cmd/kimepop-go@v0.5.0-rc.7
+kimepop-go --version
+```
+
+Expect `0.5.0-rc.7`. If your shell cannot find `kimepop-go`, add the directory printed by `go env GOBIN` to your `PATH`. If that output is empty, use the `bin` directory inside the path printed by `go env GOPATH`.
+
+**Prefer a prebuilt executable?** Download one ZIP, verify it, then extract `kimepop-go` (`kimepop-go.exe` on Windows) into a directory on your `PATH`. Run `kimepop-go --version` to check the installation. You still need Go 1.26 or later to build and run generated services.
+
+| System | Intel / AMD 64-bit | ARM 64-bit |
+| --- | --- | --- |
+| macOS | [amd64](https://github.com/Lurgic-error/kimepop-cli/releases/download/v0.5.0-rc.7/kimepop-go-0.5.0-rc.7-darwin-amd64.zip) | [arm64](https://github.com/Lurgic-error/kimepop-cli/releases/download/v0.5.0-rc.7/kimepop-go-0.5.0-rc.7-darwin-arm64.zip) (Apple silicon) |
+| Linux | [amd64](https://github.com/Lurgic-error/kimepop-cli/releases/download/v0.5.0-rc.7/kimepop-go-0.5.0-rc.7-linux-amd64.zip) | [arm64](https://github.com/Lurgic-error/kimepop-cli/releases/download/v0.5.0-rc.7/kimepop-go-0.5.0-rc.7-linux-arm64.zip) |
+| Windows | [amd64](https://github.com/Lurgic-error/kimepop-cli/releases/download/v0.5.0-rc.7/kimepop-go-0.5.0-rc.7-windows-amd64.zip) | [arm64](https://github.com/Lurgic-error/kimepop-cli/releases/download/v0.5.0-rc.7/kimepop-go-0.5.0-rc.7-windows-arm64.zip) |
+
+<details>
+<summary>Build either CLI from the source archive</summary>
+
+Download and verify [kimepop-source.tar.gz](https://github.com/Lurgic-error/kimepop-cli/releases/download/v0.5.0-rc.7/kimepop-source.tar.gz). Extract it and run the commands for your edition from the extracted source root.
+
+- Node.js 20.19+ with npm — `npm ci && npm pack && npm install -g ./kimepop-3.4.6.tgz`
+- Go 1.26+ — `go install ./cmd/kimepop-go`
+
+</details>
+
+## Local project builder
+
+For the graphical interface, launch the local console. Install both CLIs on your `PATH` to generate both Node.js and Go projects here.
+
+```sh
+kimepop gui --port 0
+```
+
+Open the local address printed in the terminal. The `--port 0` option picks a free port. Keep the builder local and open only trusted folders.
+
+1. Explore the **inventory-api** example or select **New project**. Choose Node.js or Go and select SQLite for a local demo.
+2. In **Modules**, add a module or select one to edit its fields. Use **Configure** for permissions, workflows and endpoints. **Schema** shows how modules relate.
+3. Select **Generate project** and extract the ZIP. Open the extracted folder with **Open project**, then follow **Set up project** to install dependencies, configure the database and start the server.
+
+For the standalone Go designer without Node.js, run
+
+```sh
+kimepop-go gui --designer --port 0
+```
+
+Open the printed address to design and generate a Go project. Extract the ZIP and follow its `README.md` to run the service. Press Ctrl+C in the terminal to stop either builder.
+
+See the [project builder walkthrough](docs/GUI.md#start-here) for more options. From a source checkout, run `npm ci` and `npm run gui` to launch the console.
+
+## Quick start
+
+These independent examples each create an API with an `item` module and a local SQLite database. No database server or Docker is required. To run both, start in the same parent folder in two separate terminals. Use fresh project names and keep each server running while you try it.
+
+**Local development only.** Both examples use development authentication, which grants all permissions on the local service. Configure authentication before deploying.
+
+### Node.js quick start
+
+In PowerShell, replace `cp .env.example .env` with `Copy-Item .env.example .env`.
+
+```sh
+kimepop create-project inventory --db sqlite
+cd inventory
+kimepop add-module item --fields 'name:string!'
+npm install
+cp .env.example .env
+npm run migrate
+npm run dev
+```
+
+Open [Node.js API docs](http://127.0.0.1:3000/docs) or use the address printed by the server.
+
+### Go quick start
+
+```sh
+kimepop-go --offline new orders --db sqlite
+cd orders
+kimepop-go add-module item --fields 'name:string!'
+```
+
+Start the service on port 3001. The first build may download Go dependencies.
+
+**macOS and Linux**
+
+```sh
+APP_ENV=development AUTH_MODE=dev DB_DRIVER=sqlite DATABASE_URL=app.db PORT=3001 go run .
+```
+
+**Windows PowerShell** (run in the `orders` folder and close this session when finished)
+
+```powershell
+$env:APP_ENV = 'development'
+$env:AUTH_MODE = 'dev'
+$env:DB_DRIVER = 'sqlite'
+$env:DATABASE_URL = 'app.db'
+$env:PORT = '3001'
+go run .
+```
+
+Open [Go API docs](http://127.0.0.1:3001/docs).
+
+### Try either API
+
+In the API docs, run `POST /api/v1/items` with this JSON body.
+
+```json
+{"name":"Notebook"}
+```
+
+Expect `201 Created`. Run `GET /api/v1/items` and look for `Notebook` in the response. You can also open the list directly for [Node.js](http://127.0.0.1:3000/api/v1/items) or [Go](http://127.0.0.1:3001/api/v1/items). Press Ctrl+C in each server terminal when finished.
+
+## Explore Kimepop
+
+Browse the [feature index](docs/PLATFORM-REGISTER.md) or start with [relational storage and queries](docs/RUNTIME-ROADMAP.md) or [generated administration and forms](docs/GENERATED-ADMIN.md).
+
+Search locally with `kimepop-go handbook "relational"` or `kimepop handbook "relational"`. Browse [task walkthroughs](docs/DEVELOPER-TASKS.md), [SQL reports](docs/ADVANCED-QUERIES.md), [signed packages](docs/MARKETPLACE.md) and [service qualification](docs/SERVICE-QUALIFICATION.md).
 
 **Go edition** · [Install and use kimepop-go](docs/GO.md) to generate standalone
 Go APIs with PostgreSQL by default. The [database guide](docs/GUI.md#database-support)
@@ -51,22 +177,9 @@ stays the source of truth**: change a field and the schema, entity rules,
 request validators, OpenAPI document, event constants, API reference and tests
 all follow.
 
-## Local project builder
+### Working with existing projects
 
-Run `npm ci` and `npm run gui` from this checkout, then open the local address
-printed in the terminal. With an installed CLI, run `kimepop gui` or `kimepop-go gui`.
-The [project builder](docs/GUI.md#start-here) opens on a working inventory example.
-Choose **New project** to start from scratch or **Open project** for a trusted
-folder. The project name in the header opens the project switcher.
-
-Select **Guide** for steps specific to a draft, an open folder or a workspace.
-Open **Modules** and choose a module. Use **Details** to edit fields or
-**Configure** to set rules, permissions, workflows and API endpoints.
-**Schema** shows the relationships between modules.
-**Generate project** creates a ZIP. After extraction, **Set up project**
-guides you through dependencies, the database, your first administrator
-and the server. For a workspace, start with the service marked as the IAM
-owner. Existing projects have a source review before changes are written.
+The project name in the header opens the project switcher. Select **Guide** for steps specific to a draft, an open folder or a workspace. For a workspace, start with the service marked as the IAM owner. Existing projects have a source review before changes are written.
 Node.js accepts `--db mongodb|postgres|mysql|sqlite`.
 
 Use **Console → Service architecture** to [choose embedded or standalone IAM](docs/GUI.md#choose-service-boundaries) and group modules into services. Both CLIs accept `build-design` for saved GUI designs. See [guided backfills and recovery](docs/GUI.md#guided-field-migrations) before changing existing records.
@@ -79,7 +192,7 @@ numbers](docs/GUI.md#backfill-existing-numbers) from **Numbering → Backfill** 
 `kimepop backfill-numbers ticket.serial` or `kimepop-go backfill-numbers ticket.serial`.
 A database write requires a separate reviewed approval.
 
-## Quick start
+## Node.js with MongoDB and Docker Compose
 
 Use the installed Node.js command. This example uses a local MongoDB replica set and Docker Compose.
 
