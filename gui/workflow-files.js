@@ -127,7 +127,7 @@ module.exports = async function workflowFiles({ root, signal }, input) {
         // Only the reviewed built-in offline template is an executable download.
         if (
           createHash("sha256").update(data).digest("hex") !==
-          "3e6a3e168d751185471656d9f54c2d498c496624db97aa22391fd8c706f37408"
+          "45ac236d317d4bb6fa977be4ee5396fab5a04e34a6c88d31bb7255ee705230ab"
         )
           throw invalid();
       } else if (kind === "validate") {

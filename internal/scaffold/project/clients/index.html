@@ -4,15 +4,17 @@
 <link rel="stylesheet" href="choices.css">
 <style>
 :root{--line:#b0c2c8;--accent:#115d58;--bg:#e9f0f2;--card:white}
-*{box-sizing:border-box}body{margin:0;color:#163644;background:#f5f8fa;font:15px/1.5 system-ui}
+*{box-sizing:border-box}body{margin:0;color:#163644;background:#f5f8fa;overflow-wrap:anywhere;font:1rem/1.5 system-ui}
 main{padding:clamp(16px,4vw,60px)}h1{letter-spacing:-.04em;font-size:2rem;margin:0}
 nav{margin:22px 0}button{border:1px solid #b0c2c8;background:white;color:inherit;border-radius:8px;padding:10px 20px;font:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:3px solid #3279a6;outline-offset:3px}
 section{background:white;border:1px solid #d9e3e6;border-radius:12px;overflow:hidden}
-header{padding:18px 22px;display:flex;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere;align-items:center;justify-content:space-between}h2{font-size:18px;margin:0}
-#results{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}
-tr{border-top:1px solid #dae4e7}td,th{padding:13px 22px}th{background:#f8fafb;font-size:14px;color:#466772}
+header{padding:18px 22px;display:flex;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere;align-items:center;justify-content:space-between}h2{font-size:1.125rem;margin:0}
+#results{overflow:auto}#results:focus-visible{outline:3px solid #3279a6;outline-offset:-3px}
+#results table{font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}
+tr{border-top:1px solid #dae4e7}td,th{padding:13px 22px}th{background:#f8fafb;font-size:.875rem;color:#466772}
 </style></head>
 <body><main><h1>Service records</h1><nav aria-label="Modules"><div role="group" aria-label="Module"></div></nav>
-<section><header><h2 id="heading">Records</h2><span role="status">Sign in to view records</span></header><div id="results"></div></section></main>
+<section><header><h2 id="heading">Records</h2><span role="status">Sign in to view records</span></header><div id="results" role="region" aria-labelledby="heading"></div></section></main>
 <script type="module" src="admin.mjs"></script></body></html>

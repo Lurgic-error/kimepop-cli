@@ -45,11 +45,11 @@ nav .kp-choices > [role="group"] {
 .kp-choices [role="group"] button:focus-visible {
   outline-offset: -4px;
 }
-.kp-choices > label {
+.kp-choices > :is(label, .enum-choice) {
   position: relative;
   display: block;
 }
-.kp-choices > label::after {
+.kp-choices > :is(label, .enum-choice)::after {
   content: "";
   position: absolute;
   inset-inline-end: 1rem;

@@ -557,6 +557,63 @@ function reviewAccess(details, role, existing, data, permissions, roles) {
   return existing ? "Update role" : "Create role";
 }
 
+// Use the value a column represents. In particular, grant counts and instants
+// can have a very different order from the arrays or ISO strings on the wire.
+const gridText = new Intl.Collator(undefined, { numeric: true });
+function amountParts(value, type) {
+  const number = type === "money" ? value?.amount : type === "quantity" ? value?.value : value;
+  const unit = type === "money" ? value?.currency : type === "quantity" ? value?.unit : "";
+  if (typeof unit !== "string" || typeof number !== "string" || !/^-?\d{1,1000}(?:\.\d{1,38})?$/.test(number))
+    return null;
+  const [whole, fraction = ""] = number.split(".");
+  return { whole, fraction, unit };
+}
+const exactTypes = new Set(["decimal", "bigInteger", "percentage", "money", "quantity"]);
+function displayCell(item, column) {
+  if (column.draw) return column.draw(item);
+  const value = item[column.key];
+  const parts = exactTypes.has(column.type) && amountParts(value, column.type);
+  if (!parts) return show(value);
+  const { whole, fraction, unit } = parts;
+  const digits = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return digits + (fraction ? "." + fraction : "") + (unit ? " " + unit : "");
+}
+function gridValue(item, column) {
+  const value = column.sortValue ? column.sortValue(item) : item[column.key];
+  if (value == null || value === "") return null;
+  if (column.type === "timestamp" || column.type === "date") {
+    const time = new Date(value).valueOf();
+    return Number.isFinite(time) ? time : null;
+  }
+  if (exactTypes.has(column.type)) {
+    const parts = amountParts(value, column.type);
+    if (!parts) return null;
+    // Compare exact decimals without losing fractional digits to Number.
+    const { whole, fraction, unit } = parts;
+    return { unit, amount: BigInt(whole + fraction.padEnd(38, "0")) };
+  }
+  return typeof value === "number" ? value : show(value);
+}
+
+function sortGrid(items, column, descending) {
+  const keyed = items.map(item => ({ item, value: gridValue(item, column) }));
+  keyed.sort(({ value: a }, { value: b }) => {
+    // Missing values stay last in either direction. Equal values retain service order.
+    if (a == null || b == null) return Number(a == null) - Number(b == null);
+    if (exactTypes.has(column.type)) {
+      const unit = gridText.compare(a.unit, b.unit);
+      if (unit) return descending ? -unit : unit;
+      a = a.amount;
+      b = b.amount;
+    }
+    const diff = typeof a === "string" || typeof b === "string"
+      ? gridText.compare(a, b)
+      : a < b ? -1 : a > b ? 1 : 0;
+    return descending ? -diff : diff;
+  });
+  return keyed.map(({ item }) => item);
+}
+
 // Sort and filter only the displayed collection. Always label its scope.
 export function grid({
   title,
@@ -612,19 +669,14 @@ export function grid({
   );
   function draw() {
     if (bulk) displayBulk();
-    const matching = items.filter(
-      (item) =>
-        !query.value ||
-        headers.some((c) => show(item[c.key]).toLowerCase().includes(query.value.trim().toLowerCase())),
-    );
+    const term = query.value.trim().toLowerCase();
+    const matching = items.filter(item => !term || headers.some(c =>
+      show(item[c.key]).toLowerCase().includes(term) ||
+      (exactTypes.has(c.type) && !c.draw && displayCell(item, c).toLowerCase().includes(term))
+    ));
     count.textContent = matching.length + " / " + items.length;
-    const ordered = state.sort
-      ? matching.sort(
-          (a, b) =>
-            show(a[state.sort]).localeCompare(show(b[state.sort]), undefined, { numeric: true }) *
-            (state.desc ? -1 : 1),
-        )
-      : matching;
+    const sorted = headers.find((c) => c.key && c.key === state.sort);
+    const ordered = sorted ? sortGrid(matching, sorted, state.desc) : matching;
     if (onRows) onRows(ordered);
     if (!ordered.length) {
       if (pager) pager.hidden = true;
@@ -644,6 +696,7 @@ export function grid({
     if (bulk) head.append(el("th", { scope: "col" }, "Select"));
     for (const c of headers) {
       const th = el("th", { scope: "col" });
+      if (exactTypes.has(c.type)) th.classList.add("adm-amount");
       if (c.key) {
         const sort = button(
           c.title,
@@ -659,8 +712,9 @@ export function grid({
         );
         if (state.sort === c.key) {
           th.setAttribute("aria-sort", state.desc ? "descending" : "ascending");
-          sort.append(state.desc ? "↓" : "↑");
         }
+        sort.append(el("span", { class: "adm-sort-arrow", "aria-hidden": true },
+          state.sort === c.key ? (state.desc ? "↓" : "↑") : ""));
         th.append(sort);
       } else if (c.heading) th.append(c.heading());
       else th.textContent = c.title;
@@ -698,8 +752,11 @@ export function grid({
               : "—",
           ),
         );
-      for (const c of headers)
-        row.append(el("td", { "data-label": c.title }, c.draw ? c.draw(item) : show(item[c.key])));
+      for (const c of headers) {
+        const cell = el("td", { "data-label": c.title }, displayCell(item, c));
+        if (exactTypes.has(c.type)) cell.classList.add("adm-amount");
+        row.append(cell);
+      }
       body.append(row);
     }
     data.replaceChildren(el("table", {}, el("thead", {}, head), body));
@@ -728,8 +785,8 @@ export function grid({
   result.append(data);
   return panel(title, glyph, tool, result, items.length);
 }
-function column(key, title = key) {
-  return { key, title };
+function column(key, title = key, type) {
+  return { key, title, type };
 }
 function copyId(id) {
   return group(
@@ -1502,7 +1559,7 @@ export async function renderAdmin(ctx) {
             search: false,
             columns: [
               { key: "sessionId", title: "Session", draw: (r) => copyId(r.sessionId) },
-              { key: "lastActiveAt", title: "Last active", draw: (r) => dateTime(r.lastActiveAt) },
+              { key: "lastActiveAt", title: "Last active", type: "timestamp", draw: (r) => dateTime(r.lastActiveAt) },
               {
                 title: "Access",
                 draw: (r) =>
@@ -1528,7 +1585,7 @@ export async function renderAdmin(ctx) {
             title: "Sign-in history",
             description: "Up to 100 recent sign-in events for this account.",
             items: history,
-            columns: [{ key: "at", title: "Time", draw: (r) => dateTime(r.at) }, column("event", "Event")],
+            columns: [{ key: "at", title: "Time", type: "timestamp", draw: (r) => dateTime(r.at) }, column("event", "Event")],
             empty: "No visible sign-in events.",
           }),
           grid({
@@ -1537,7 +1594,7 @@ export async function renderAdmin(ctx) {
             search: false,
             columns: [
               { key: "deviceId", title: "Device", draw: (r) => copyId(r.deviceId) },
-              { key: "expiresAt", title: "Expires", draw: (r) => dateTime(r.expiresAt) },
+              { key: "expiresAt", title: "Expires", type: "timestamp", draw: (r) => dateTime(r.expiresAt) },
               {
                 title: "Trust",
                 draw: (r) =>
@@ -2202,7 +2259,7 @@ export async function renderAdmin(ctx) {
                 "Up to 100 recent sessions. Revocation prevents refresh. Issued access tokens may remain valid until expiry.",
               columns: [
                 { key: "userId", title: "User ID", draw: (r) => copyId(r.userId) },
-                column("expiresAt", "Expires"),
+                column("expiresAt", "Expires", "timestamp"),
                 {
                   title: "State",
                   draw: (r) => badge(active(r) ? "Active" : r.revokedAt ? "Revoked" : "Expired"),
@@ -2649,7 +2706,7 @@ export async function renderAdmin(ctx) {
           if (!Array.isArray(result.data)) throw Error("The service returned an unsupported history format.");
           body.replaceChildren(grid({
             title: "Review events", localState: {}, items: reviewTimeline(result.data),
-            columns: [column("at", "Time"), column("step", "Action"), column("version", "Version")],
+            columns: [column("at", "Time", "timestamp"), column("step", "Action"), column("version", "Version")],
             empty: "No review or status changes appear in the visible history.",
           }));
         } catch (e) {
@@ -2854,6 +2911,7 @@ export async function renderAdmin(ctx) {
           {
             key: "permissions",
             title: "Grants",
+            sortValue: (r) => r.permissions?.includes("*") ? Infinity : array(r.permissions).length,
             draw: (r) => badge(r.permissions?.includes("*") ? "All" : String(array(r.permissions).length)),
           },
         ]
@@ -2865,14 +2923,14 @@ export async function renderAdmin(ctx) {
           ]
         : [
             { key: id, title: "Record ID", draw: (r) => copyId(r[id]) },
-            ...m.fields.slice(0, 3).map((f) => column(f.name)),
+            ...m.fields.slice(0, 3).map((f) => column(f.name, f.name, f.array ? undefined : f.type)),
           ];
     cols.push({ key: "_displayState", title: "Status", draw: (r) =>
       r._task || r._late ? el("div", { class: "adm-task" }, badge(r.status),
         r._late ? note(r._late) : null, r._task ? note(r._task) : null) : badge(r._displayState),
     });
     if (inbox) cols.splice(1, cols.length - 1, column("_next", "Next step"), column("_step", "Review for"),
-      column("_ref", "Request"), column("_expires", "Expires · UTC"));
+      column("_ref", "Request"), column("_expires", "Expires · UTC", "timestamp"));
     if (find)
       cols.push({
         title: "Actions",
@@ -3997,7 +4055,7 @@ export async function renderAdmin(ctx) {
         description:
           "The latest 1,000 read-only console receipts in this project. Requests and outcomes share a reference. Payloads and tokens are excluded.",
         columns: [
-          { key: "at", title: "Time", draw: (r) => new Date(r.at).toLocaleString() },
+          { key: "at", title: "Time", type: "timestamp", draw: (r) => new Date(r.at).toLocaleString() },
           column("description", "Operation"),
           { key: "state", title: "State", draw: (r) => badge(r.state) },
           column("status", "HTTP"),
@@ -4075,7 +4133,7 @@ export async function renderAdmin(ctx) {
                       details: r,
                     })),
                     columns: [
-                      column("time", "Time"),
+                      column("time", "Time", "timestamp"),
                       column("action", "Action"),
                       column("workflowEvent", "Workflow event"),
                       {

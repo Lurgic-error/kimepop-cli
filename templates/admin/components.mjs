@@ -3,6 +3,7 @@
 import { input, node } from "./controls.mjs";
 import { t } from "./i18n.mjs";
 
+let counterNumber = 0;
 export const components = new Map([
   [
     "Counted paragraph",
@@ -13,6 +14,8 @@ export const components = new Map([
         const caption = input(label, "textarea", initial);
         const control = caption.lastElementChild;
         const counter = node("small");
+        counter.id = "character-count-" + ++counterNumber;
+        control.setAttribute("aria-describedby", counter.id);
         const count = () =>
           (counter.textContent = t("{count} characters", { count: [...control.value].length }));
         control.addEventListener("input", count);

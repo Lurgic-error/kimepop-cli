@@ -3,6 +3,16 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const gui = require("../../gui/server");
 
+async function compactEditor(page, view, width = 480) {
+  await page.setViewportSize({ width, height: 620 });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const picker = page.getByRole("button", { name: "Editor view · " + view, exact: true });
+  assert.deepEqual(await page.locator("#heading .views button[aria-pressed]:visible").allInnerTexts(), [],
+    "The compact editor must replace the wide view tabs");
+  assert.ok(await picker.isVisible(), "The compact editor must identify the current " + view + " view");
+  return picker;
+}
+
 test("design relationships and edit field rules in both views", async (t) => {
   const server = await gui({ port: "0", chooseFolder: null });
   t.after(() => server.close());
@@ -35,6 +45,13 @@ test("design relationships and edit field rules in both views", async (t) => {
   assert.equal(await page.getByLabel("Maximum", { exact: true }).inputValue(), "10");
   await page.keyboard.press("Escape");
   assert.ok(await btn("Configure stock").evaluate((el) => el === document.activeElement));
+  const picker = await compactEditor(page, "Fields");
+  await picker.press("Enter");
+  await page.getByRole("option", { name: "Schema", exact: true }).click();
+  await btn("Configure product.stock").click();
+  assert.equal(await page.getByLabel("Maximum", { exact: true }).inputValue(), "10");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1440, height: 940 });
   await btn("Node.js").click();
   await page.reload();
   await page.locator("#preview code").first().waitFor();
@@ -96,7 +113,7 @@ test("module navigation and schema layout work at intermediate and constrained w
       last.y >= first.y + first.height || last.x >= first.x + first.width,
       "Required and Array need separate space",
     );
-    await btn("Editor view · Fields").click();
+    await (await compactEditor(page, "Fields", 320)).click();
     await page.getByRole("option",{name:"Schema",exact:true}).click();
     await btn("Configure supplier.name").click();
     await page.getByLabel("Minimum length").fill("4");
@@ -175,6 +192,12 @@ for (const runtime of process.env.KIMEPOP_GO ? ["node", "go"] : ["node"]) {
     await page.reload();
     await button("Review changes").waitFor();
     await click("Schema");
+    await button("Configure product.sku").waitFor();
+    const picker = await compactEditor(page, "Schema");
+    await picker.press("Enter");
+    await page.getByRole("option", { name: "Fields", exact: true }).click();
+    await button("Editor view · Fields").click();
+    await page.getByRole("option", { name: "Schema", exact: true }).click();
     await click("Configure product.sku");
     assert.equal(await page.getByLabel("Minimum length").inputValue(), "5");
     assert.deepEqual(errors, []);
@@ -194,4 +217,11 @@ test("a direct schema link and skip navigation preserve the current route", asyn
   await page.locator(".skip").press("Enter");
   assert.equal(page.url(), url);
   assert.ok(await page.locator("#editor").evaluate((node) => node === document.activeElement));
+  const picker = await compactEditor(page, "Schema", 320);
+  await picker.press("Enter");
+  await page.keyboard.press("Escape");
+  assert.ok(await picker.evaluate(node => node === document.activeElement));
+  await page.locator(".skip").press("Enter");
+  assert.equal(page.url(), url);
+  assert.ok(await page.locator("#editor").evaluate(node => node === document.activeElement));
 });

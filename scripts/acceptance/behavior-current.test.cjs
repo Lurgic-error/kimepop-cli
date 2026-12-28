@@ -201,7 +201,8 @@ test("retrospective results do not replace or double-count earlier matching fail
   assert.throws(() => loadPairs(original, replay.replace("second", "first")));
   assert.throws(() => loadPairs(original, replay.replace("retrospective", "recorded")));
 });
-test("the on-disk replay supplement stays separate and covers both the picker and tenant settings", () => {
+// Maintainer-only assertion. The public tree excludes private evidence.
+(require("node:fs").existsSync(require("node:path").resolve(__dirname, "../../docs/evidence/seven")) ? test : test.skip)("the on-disk replay supplement stays separate and covers both the picker and tenant settings", () => {
   const { readHistory } = require("./behavior-history.cjs");
   const { loadPairs } = require("./behavior-current.cjs");
   const folder = path.resolve(__dirname, "../../docs/evidence/seven");
@@ -239,7 +240,8 @@ test("supplementary inputs must be identical across the pinned and earlier test 
   assert.throws(() => verify(row));
 });
 
-test("the migration replay records only the two document drivers with reproducible JSON failures", () => {
+// Maintainer-only assertion. The public tree excludes private evidence.
+(require("node:fs").existsSync(require("node:path").resolve(__dirname, "../../docs/evidence/seven")) ? test : test.skip)("the migration replay records only the two document drivers with reproducible JSON failures", () => {
   const { readHistory } = require("./behavior-history.cjs");
   const root = path.resolve(__dirname, "../../docs/evidence/seven/history-current");
   const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
@@ -261,7 +263,8 @@ test("the migration replay records only the two document drivers with reproducib
   assert.ok(input && input.endsWith("summit/src," + before + "/src," + after + "/src"));
 });
 
-test("the old generator comparison checks both the parser and the generated examples against one catalog", () => {
+// Maintainer-only assertion. The public tree excludes private evidence.
+(require("node:fs").existsSync(require("node:path").resolve(__dirname, "../../docs/evidence/seven")) ? test : test.skip)("the old generator comparison checks both the parser and the generated examples against one catalog", () => {
   const { readHistory } = require("./behavior-history.cjs");
   const folder = path.resolve(__dirname, "../../docs/evidence/seven/history-current");
   const entries = readHistory(fs.readFileSync(path.join(folder, "replays.tsv"), "utf8"));
@@ -286,7 +289,8 @@ test("the old generator comparison checks both the parser and the generated exam
   }
 });
 
-test("the tenant review comparison retains identical test code and different product styles on the two pins", () => {
+// Maintainer-only assertion. The public tree excludes private evidence.
+(require("node:fs").existsSync(require("node:path").resolve(__dirname, "../../docs/evidence/seven")) ? test : test.skip)("the tenant review comparison retains identical test code and different product styles on the two pins", () => {
   const { readHistory } = require("./behavior-history.cjs");
   const folder = path.resolve(__dirname, "../../docs/evidence/seven/history-current");
   const entries = readHistory(fs.readFileSync(path.join(folder, "replays.tsv"), "utf8"));
@@ -308,7 +312,8 @@ test("the tenant review comparison retains identical test code and different pro
   assert.equal(new Set(records("gui/web/domain.css").map((r) => r[1])).size, 2);
 });
 
-test("the MongoDB docs comparison keeps the named test, common CLI invocation and native control separate", () => {
+// Maintainer-only assertion. The public tree excludes private evidence.
+(require("node:fs").existsSync(require("node:path").resolve(__dirname, "../../docs/evidence/seven")) ? test : test.skip)("the MongoDB docs comparison keeps the named test, common CLI invocation and native control separate", () => {
   const { readHistory } = require("./behavior-history.cjs");
   const folder = path.resolve(__dirname, "../../docs/evidence/seven/history-current");
   const read = (name) => fs.readFileSync(path.join(folder, name), "utf8");
@@ -332,7 +337,8 @@ test("the MongoDB docs comparison keeps the named test, common CLI invocation an
   assert.equal(input("docs1/explicit/exit")[1], input("docs1/later/exit")[1]);
 });
 
-test("only the matched IAM consumer assertions count, excluding the earlier unsupported file field", () => {
+// Maintainer-only assertion. The public tree excludes private evidence.
+(require("node:fs").existsSync(require("node:path").resolve(__dirname, "../../docs/evidence/seven")) ? test : test.skip)("only the matched IAM consumer assertions count, excluding the earlier unsupported file field", () => {
   const { readHistory } = require("./behavior-history.cjs");
   const folder = path.resolve(__dirname, "../../docs/evidence/seven/history-current");
   const read = (name) => fs.readFileSync(path.join(folder, name), "utf8");

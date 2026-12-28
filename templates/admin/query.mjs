@@ -95,6 +95,7 @@ export function mountQuery(container, { fields, rows, apply, across = false }, s
     const line = node("div", null, "query-line");
     const field = picker(t("Field"), choices, choices[0].value, () => {
       replaceComparison();
+      field.focus();
       pending();
     });
     let comparison, value;

@@ -48,10 +48,14 @@ The generator checks the profile before creating the output directory. Unknown, 
 
 ## Review and edit
 
+**Query scope** and **Match conditions** use inset buttons when space allows. At 480 CSS px or narrower, or earlier for long labels and narrow panels, choose the same value in a dropdown. Escape cancels a pending choice. Resizing preserves the query and results. See the Go and Node.js examples.
+
 1. Connect with an application token. It stays in memory until sign-out or reload. Use **Register** to choose a module when there is more than one. The app obtains an authorized page of up to 25 records.
 2. Choose **Add condition**, choose a field and comparison, then enter a value. **All** requires every condition. **Any** accepts a single matching condition. Choose **Sort by**, a direction and an optional integer **Total**. Choose **Group by** to see a record count and any selected total for each value. Choose [**This page** or **All pages**](QUERY-SCOPE.md). **Apply query** updates the results and summaries for that scope. On small screens the choices become dropdowns. The footer shows the service total before filtering. An explicit page or register change starts a new query.
 3. Use **Open** on a specific record. The app fetches its latest version and verifies the returned ID. Edit permitted fields and choose **Save**. A patch includes changed, visible inputs and the original record version. **Reset** returns to the snapshot opened in this dialog. **Close** guards unsaved edits. **Add record** starts a separate blank form.
 4. After a conflict, review the unsaved values before reopening the record. A rejected request leaves the form intact. If the response is lost, verify the actual change with the service owner before selecting **I verified the result**. A per-register pending marker in tab storage blocks new writes through reload. It holds no token, payload or record ID. The generic API has no common status-only lookup. Acknowledging the marker never repeats a request. Closing the tab removes that marker. The marker cannot protect another tab or device.
+
+**Awaiting verification** also appears when an edit receipt refers to a different record or fails to confirm the next version. The editor keeps your local values and suspends Save. Batch controls stay hidden until you verify the outcome. See the local recovery checks.
 
 ### Edit a selected set
 
@@ -68,6 +72,8 @@ The client compares the parent version again before it sends any file bytes. If 
 Upgrade the generated service first, then distribute the matching client. Older services can ignore the version header. Older clients can omit it. The browser’s initial version check alone cannot prevent a change during transfer.
 
 The client compares the SHA-256 digest and byte count against the service receipt. **Download** checks the returned bytes before handing them to the browser. A known rejection retains the selection. After an unknown outcome, verify the file list with the service owner before enabling new writes. Closing the file dialog discards unsent selections after confirmation. The client has no delete or replacement command.
+
+After upload, the refreshed list shows the record version, file type, byte count and upload time. Closing the dialog returns focus to **Files** for that record when it remains in the results.
 
 ## Design and reuse a form
 

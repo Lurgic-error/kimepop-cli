@@ -49,6 +49,7 @@
     "Add record to {name}": "Ongeza rekodi kwenye {name}",
     "Read only": "Kusoma pekee",
     "Unsaved changes": "Mabadiliko hayajahifadhiwa",
+    "Awaiting verification": "Inasubiri uthibitisho",
     "No changes": "Hakuna mabadiliko",
     "Discard your unsaved changes?": "Uondoe mabadiliko ambayo hujahifadhi?",
     "Only hidden values changed. Show the field to include it.": "Thamani zilizofichwa pekee zimebadilika. Onyesha sehemu hiyo ili kuijumuisha.",

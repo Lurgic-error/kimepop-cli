@@ -32,6 +32,8 @@ Run `npm run support:check -- 2026-12-27` for a UTC calendar date. Omit the date
 
 [The checker](../scripts/check-support.cjs) derives the first unsupported date two years after the start. It reports pending, supported, ending or expired, with the current 180-day or 90-day notice window. It checks the approval fields, evidence digest and recorded compatibility steps. Maintainers review the actual sign-off and must send notices separately.
 
+The compatibility run must start on or after the first supported day and finish before the first unsupported day. Keep the runner's UTC timestamps. Each earlier pair still supported on the new line's first day must appear together in an earlier stage. A Go version from one stage and a Node.js version from another cannot establish an upgrade from that pair. The checker uses the original overlap dates even when reviewing expired lines.
+
 ## Compatibility evidence
 
 Run `KP_HISTORY=1 node --test tests/support-lines.cjs` in a checkout containing both historical tags. The [test](../tests/support-lines.cjs) verifies the commits, exports each generator locally, creates a service, adds authored policy code, previews and applies the upgrade, regenerates and runs doctor. The first attempt exceeded the archive buffer. The bounded larger buffer passed for both Node.js tags on 27 December 2026.
@@ -42,6 +44,8 @@ Run `KP_HISTORY=1 node --test tests/support-lines.cjs` in a checkout containing 
 | v3.3.2 | 91fb4550597f4ad1ff930ab6c844dddbf7341688 |
 
 The [relational tests](../tests/relational-expansion.cjs) cover Go and Node.js development upgrades. The checkout contains no previous designated Go line. Historical tests cannot establish future maintenance or sustained cross-release compatibility.
+
+The 28 December local review records a further upgrade and recovery exercise, both pinned tag checks, and the checks for overlapping support windows. The release record remains empty.
 
 ### Replay available development history
 

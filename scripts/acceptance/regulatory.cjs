@@ -392,9 +392,23 @@ test(
     }
     const selected = { name: "minutes.txt", mimeType: "text/plain", buffer: bytes };
     await control.setInputFiles(selected);
+    const material = submitPage.locator("#material");
+    const limits = submitPage.locator("#upload-limits");
+    assert.match(await limits.innerText(), /Uploading adds a version/);
+    assert.equal(await material.getByRole("status").innerText(), "minutes.txt · text/plain · " + bytes.length + " bytes");
     await press("Clear file");
+    assert.equal(await material.getByRole("status").innerText(), "No file selected.");
+    assert.match(await limits.innerText(), /Choose it separately/);
     assert.equal(await control.inputValue(), "");
     await control.setInputFiles(selected);
+    await submitPage.setViewportSize({ width: 320, height: 690 });
+    await submitPage.evaluate(() => document.documentElement.style.fontSize = "200%");
+    await control.scrollIntoViewIfNeeded();
+    assert.ok(await submitPage.locator("#versions").evaluate(n => n.scrollWidth <= n.clientWidth + 1));
+    if (process.env.KP_EVIDENCE)
+      await submitPage.screenshot({ path: path.join(process.env.KP_EVIDENCE, "pilot-upload-small.png") });
+    await submitPage.evaluate(() => document.documentElement.style.fontSize = "100%");
+    await submitPage.setViewportSize({ width: 1120, height: 780 });
     if (process.env.KP_EVIDENCE)
       await submitPage.screenshot({ path: path.join(process.env.KP_EVIDENCE, "pilot-upload.png") });
     await press("Upload version");

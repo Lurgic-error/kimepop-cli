@@ -18,7 +18,8 @@ function goTest(title, pkg, name, env) {
 
 module.exports = async function verify(engine, setup, dir, env) {
   const fixture = await setup();
-  const admin = { ...env, ["KIMEPOP_TEST_" + engine.toUpperCase()]: fixture.owner };
+  const key = "KIMEPOP_TEST_" + engine.toUpperCase();
+  const admin = { ...env, [key]: fixture.owner };
   const name = engine === "oracle" ? "TestLiveOracle" : "TestLiveSQLServer";
   const profile = goTest("Native adapter", "addons/adapters", name, admin);
   const version = profile.match(/(?:Oracle Database|Microsoft SQL Server) \d+(?:\.\d+){1,5}/)?.[0];
@@ -37,10 +38,13 @@ module.exports = async function verify(engine, setup, dir, env) {
     ...env, KIMEPOP_TEST_VENDOR: engine, KIMEPOP_TEST_VENDOR_RUNTIME: fixture.runtime,
   });
   console.log("PASS TestLiveVendorRuntime · no DDL, audited rollback, commit, close, reopen, update, delete");
-  const compare = goTest("Generated HTTP parity", "scaffold", "TestLiveDocumentHTTP/" + engine, admin);
+  // The native adapter already installed the schema. Verify the generated
+  // routes with the same DML-only account used by the running application.
+  const compare = goTest("Generated HTTP parity", "scaffold", "TestLiveDocumentHTTP/" + engine,
+    { ...env, [key]: fixture.runtime });
   verifyComparisons(engine, compare);
   console.log("PASS TestLiveDocumentHTTP/" + engine +
-    " · strict 104 exact + 10 differences · compatibility 106 exact + 8 historical controls");
+    " · runtime login · strict 104 exact + 10 differences · compatibility 106 exact + 8 historical controls");
   // A fresh project and migration history, independent of comparison records.
   const cli = path.join(dir, "kimepop-go");
   run("Build local generator", "go", ["build", "-o", cli, "./cmd/kimepop-go"], { cwd: root, env });

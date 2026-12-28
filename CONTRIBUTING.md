@@ -7,3 +7,7 @@ Use Node.js with built-in SQLite, npm, Go 1.26 or later, and disposable database
 For changes to shared behavior, extend the live comparison before implementing the change. Exercise a new project and an upgrade, including a real request, a rejected request and regeneration with authored edits. Document any changes to compatibility, access, storage and recovery. Report tool versions and skipped checks with the change. Maintainers promote reviewed work from development to testing to main.
 
 Report sensitive issues through the [security process](SECURITY.md).
+
+## Public test scope
+
+The source includes the tests used for both generators. Checks that explicitly require private historical logs or the internal review register are marked as skipped in this distribution. They run on the private development checkout. All runtime features, shared contracts and synthetic application tests remain available.

@@ -1,6 +1,6 @@
 // Batch edits are individual conditional updates. Read authorization is not
 // proof of update authorization. Only the service decides that at commitment.
-import { node, button, picker } from "./controls.mjs";
+import { node, button, picker, describeError } from "./controls.mjs";
 import { formFields } from "./layout.mjs";
 import { t, formatValue } from "./i18n.mjs";
 
@@ -20,6 +20,7 @@ export function batchEditor(dialog, { key, fields, selection, request, update, p
   const status = node("span");
   status.role = "status";
   const message = node("p");
+  message.id = "batch-alert";
   message.role = "alert";
   message.hidden = true;
   const list = node("dl", null, "review");
@@ -29,6 +30,7 @@ export function batchEditor(dialog, { key, fields, selection, request, update, p
     t("Each record saves separately. The service checks permission at save time."),
   );
   let form,
+    validation,
     field,
     chosen,
     finished = false,
@@ -49,10 +51,18 @@ export function batchEditor(dialog, { key, fields, selection, request, update, p
     inputs.inert = working || reviewed;
     activity(working, !finished && form.dirty());
   }
+  function clearValidation() {
+    validation?.();
+    validation = undefined;
+    message.hidden = true;
+  }
   function inputFor(f) {
     field = f;
     const control = node("div");
-    form = formFields(control, [field], null, () => activity(false, form?.dirty() || false));
+    form = formFields(control, [field], null, () => {
+      clearValidation();
+      activity(false, form?.dirty() || false);
+    });
     inputs.replaceChildren(selectorFor(f), ...control.children);
     activity(false, false);
   }
@@ -93,14 +103,17 @@ export function batchEditor(dialog, { key, fields, selection, request, update, p
     t("Review changes"),
     async () => {
       if (busy || finished) return;
-      message.hidden = true;
+      clearValidation();
       try {
         chosen = form.values()[field.name];
-        if (chosen == null) throw Error(t("Enter a new value."));
+        if (chosen == null)
+          throw Object.assign(Error(t("Enter a new value.")), {
+            control: inputs.lastElementChild.querySelector("input, textarea, button"),
+          });
       } catch (error) {
         message.textContent = error.message;
         message.hidden = false;
-        error.control?.focus();
+        if (error.control) validation = describeError(error.control, message);
         return;
       }
       status.textContent = t("Checking versions…");

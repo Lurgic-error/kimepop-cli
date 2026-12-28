@@ -395,6 +395,23 @@ dialog.adm-reference-browser footer {
   padding-inline: 0;
   gap: 6px;
 }
+.adm .adm-sort-arrow {
+  flex: 0 0 1em;
+  width: 1em;
+  min-width: 1em;
+  text-align: center;
+}
+@container (width > 30rem) {
+  .adm .adm-table :is(th, td).adm-amount {
+    text-align: end;
+  }
+  .adm .adm-table th.adm-amount button {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    text-align: end;
+    width: 100%;
+  }
+}
 .adm .adm-table th .adm-matrix-role {
   color: var(--purple);
   padding-inline: 6px;
@@ -609,11 +626,15 @@ dialog.adm footer {
   }
   .adm .adm-table thead th {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     min-width: 0;
     max-width: 100%;
-    flex: 1 1 auto;
+    flex: 1 1 9.5rem;
     height: auto;
+  }
+  .adm .adm-table thead th button.plain {
+    width: 100%;
+    justify-content: space-between;
   }
   .adm .adm-table tbody tr {
     display: flex;

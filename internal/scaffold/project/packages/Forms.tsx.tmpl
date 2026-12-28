@@ -52,7 +52,7 @@ type EditorState = {
   reload: () => void
   title: string
 }
-function safeID(id: unknown): id is string {
+export function safeID(id: unknown): id is string {
   return (
     typeof id === "string" &&
     id.trim() === id &&

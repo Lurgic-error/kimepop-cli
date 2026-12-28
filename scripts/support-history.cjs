@@ -24,10 +24,21 @@ function tree(dir) {
   }
   return h.digest("hex");
 }
+function instant(value) {
+  const timestamp = new Date(value);
+  assert.equal(timestamp.toISOString(), value, "Expected a UTC timestamp from the history runner");
+  return timestamp;
+}
+function endExclusive(start) {
+  const date = new Date(start + "T00:00:00.000Z");
+  assert.equal(date.toISOString().slice(0, 10), start);
+  date.setUTCFullYear(date.getUTCFullYear() + 2);
+  return date;
+}
 function validate(report) {
   assert.equal(report.format, 1);
   assert.equal(report.database, "sqlite");
-  assert.ok(Date.parse(report.started) < Date.parse(report.finished));
+  assert.ok(instant(report.started) < instant(report.finished));
   const { stages, results } = report;
   assert.ok(stages.length >= 2);
   assert.equal(new Set(stages.map((s) => s.source)).size, stages.length);
@@ -56,15 +67,17 @@ function validate(report) {
     });
   }
 }
-function validateDesignation(report, line) {
+function validateDesignation(report, line, predecessors = []) {
   validate(report);
   assert.ok(Date.parse(report.started) >= Date.parse(line.start));
+  assert.ok(instant(report.finished) < endExclusive(line.start), "History finished after support ended");
   for (const runtime of runtimes) {
     let previous;
     for (const stage of report.stages) {
       const version = stage[runtime].version;
-      assert.match(version, /^\d+\.\d+\.\d+$/);
+      assert.match(version, /^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/);
       const parts = version.split(".").map(Number);
+      assert.ok(parts.every(Number.isSafeInteger));
       if (previous) {
         const diff = parts.findIndex((p, i) => p !== previous[i]);
         assert.ok(diff >= 0 && parts[diff] > previous[diff]);
@@ -72,6 +85,15 @@ function validateDesignation(report, line) {
       previous = parts;
     }
     assert.equal(previous.slice(0, 2).join("."), line[runtime]);
+  }
+  // Replaying the register years later must test the overlap at designation.
+  const earlier = report.stages.slice(0, -1);
+  for (const pair of predecessors) {
+    if (endExclusive(pair.start).getTime() <= Date.parse(line.start)) continue;
+    assert.ok(
+      earlier.some((stage) => runtimes.every((runtime) => stage[runtime].version.startsWith(pair[runtime] + "."))),
+      "Missing upgrade from supported predecessor Go " + pair.go + " and Node.js " + pair.node,
+    );
   }
 }
 function run(dir, env, cli, ...args) {
@@ -291,7 +313,7 @@ async function main([output, ...dirs]) {
     fs.rmSync(temp, { recursive: true, force: true });
   }
 }
-module.exports = { validate, validateDesignation };
+module.exports = { validate, validateDesignation, endExclusive };
 if (require.main === module)
   main(process.argv.slice(2)).catch((e) => {
     console.error(

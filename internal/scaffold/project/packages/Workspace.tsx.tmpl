@@ -3,6 +3,7 @@ import "./workspace.css"
 import "./choices.css"
 import {
   useBusiness,
+  safeID,
   Actions,
   Editor,
   RecordData,
@@ -292,9 +293,12 @@ function Queue({
     query || cursor ? { query: { ...(query ? { q: query } : {}), ...(cursor ? { cursor } : {}) } } : {}
   const result = useRead<Page>(read, screen.queue, input, !id)
   const { data } = result
-  const rows = [...(data?.rows ?? [])]
+  const rows = Array.isArray(data?.rows) ? [...data.rows] : []
   const valid =
-    rows.every((r) => r.id && r.reference && r.stage) && new Set(rows.map((r) => r.id)).size === rows.length
+    Array.isArray(data?.rows) &&
+    rows.every((r) => safeID(r?.id) && typeof r.reference === "string" && r.reference.trim() &&
+      typeof r.stage === "string" && r.stage.trim()) &&
+    new Set(rows.map((r) => r.id)).size === rows.length
   if (valid && direction)
     rows.sort((a, b) => direction * a.reference.localeCompare(b.reference, lang, { numeric: true }))
   useEffect(() => {
@@ -520,7 +524,7 @@ export function WorkflowQueue({ account, screens, read, titles, business }: Prop
     matches.length === 1 &&
     params.getAll("workflow").length === 1 &&
     params.size === (id ? 2 : 1) &&
-    (id === null || (!/[\\/%\u0000-\u001f]/.test(id) && id.trim() === id && id !== "." && id !== ".."))
+    (id === null || safeID(id))
       ? matches[0]
       : undefined
   return (

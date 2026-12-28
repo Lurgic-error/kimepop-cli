@@ -16,7 +16,8 @@ test("historical results require one exact terminal result, source digest and st
   assert.throws(() => verifyLine(Buffer.from(log.toString() + "changed\n"), title, "failed", failed));
   assert.throws(() => verifyLine(log, title, "unrecognized", failed));
 });
-test("historical index separates new observations, identifies paired retries and accounts for all 30 features", () => {
+// Maintainer-only assertion. The public tree excludes private evidence.
+(require("node:fs").existsSync(require("node:path").resolve(__dirname, "../../docs/evidence/seven")) ? test : test.skip)("historical index separates new observations, identifies paired retries and accounts for all 30 features", () => {
   const body = readFileSync(
     path.resolve(__dirname, "../../docs/evidence/seven/history/behavior-results.tsv"),
     "utf8",

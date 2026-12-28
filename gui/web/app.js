@@ -2882,6 +2882,11 @@ function render(mapSignal) {
       summary.replaceChildren(icon("server"), scoped.name, el("span", {}, "/"),icon("db"),databases[profile?.database] || profile?.database);
       summary.setAttribute("aria-label",(namedSchema?"Configure service":"Project settings")+" · "+summary.textContent);
     }
+    // Keep the full project identity in the accessible name, even when the
+    // compact schema toolbar only has room for its settings icon.
+    const context = el("span", { class: "schema-context" }, ...summary.childNodes);
+    summary.replaceChildren(context, icon("sliders"));
+    summary.title = summary.getAttribute("aria-label");
     let layoutDiagram;
     $("#module").replaceChildren(
       diagram({

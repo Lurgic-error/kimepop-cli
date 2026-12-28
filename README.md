@@ -1,4 +1,6 @@
-# Kimepop
+# Kimepop Community
+
+[All existing features are free](docs/COMMUNITY.md). No Kimepop account, activation or hosted subscription is required.
 
 Generate Node.js or Go APIs from a module specification. Both commands work locally and share a visual project builder.
 
@@ -6,16 +8,20 @@ Browse the [feature index](docs/PLATFORM-REGISTER.md) or start with [relational 
 
 Search locally with `kimepop-go handbook "relational"` or `kimepop handbook "relational"`. Browse [task walkthroughs](docs/DEVELOPER-TASKS.md), [SQL reports](docs/ADVANCED-QUERIES.md), [signed packages](docs/MARKETPLACE.md) and [service qualification](docs/SERVICE-QUALIFICATION.md).
 
-## Install the local candidate
+<a id="install-the-local-candidate"></a>
 
-This preview uses a local archive or source checkout. Run the commands from the extracted source root. Choose either edition or install both for the full console.
+## Install Kimepop
+
+The [Node.js 3.4.6 and Go 0.5.0-rc.7 downloads](https://github.com/Lurgic-error/kimepop-cli/releases/tag/v0.5.0-rc.7) are unsigned. Compare the SHA-256 digest of your download with its entry in `SHA256SUMS` before installing. This checks file integrity and does not authenticate the publisher.
+
+Choose either edition or install both for the full console. To build from source, run these commands from the extracted source root.
 
 | Edition | Prerequisite | Install from source | Verify |
 | --- | --- | --- | --- |
-| Node.js | Node.js 20.19+ and npm | `npm ci && npm pack && npm install -g ./kimepop-3.4.5.tgz` | `kimepop --version` |
+| Node.js | Node.js 20.19+ and npm | `npm ci && npm pack && npm install -g ./kimepop-3.4.6.tgz` | `kimepop --version` |
 | Go | Go 1.26+ | `go install ./cmd/kimepop-go` | `kimepop-go --version` |
 
-For a packed Node.js download use `npm install -g ./kimepop-3.4.5.tgz` in the folder containing the archive. For a prebuilt Go download extract the executable into a directory on PATH. Check the download against the supplied SHA-256 file first. The Go toolchain is still required to compile generated Go services.
+For a packed Node.js download use `npm install -g ./kimepop-3.4.6.tgz` in the folder containing the archive. For a prebuilt Go download extract the executable into a directory on PATH. Check the download against the supplied SHA-256 file first. The Go toolchain is still required to compile generated Go services.
 
 Run `kimepop gui --port 0` for the console or `kimepop-go gui --designer --port 0` for the standalone Go designer. Open the loopback address printed in the terminal. Keep this tool local and open only trusted folders.
 
@@ -375,7 +381,7 @@ want to read without failing the calling script.
 Update the CLI before creating a new project or upgrading an existing one:
 
 ```bash
-npm install -g ./kimepop-3.4.5.tgz
+npm install -g ./kimepop-3.4.6.tgz
 kimepop --version
 ```
 

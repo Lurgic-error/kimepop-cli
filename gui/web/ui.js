@@ -565,6 +565,7 @@ export function issuerPicker(selected, update) {
 }
 
 const openPickers = new WeakMap();
+let pickerSequence = 0;
 
 export function closePicker(trigger) {
   const open = openPickers.get(trigger);
@@ -605,13 +606,17 @@ export function picker(
     if (keyboard) trigger.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     const container = trigger.closest("dialog") || document.body;
     const list = el("div", { class: types ? "options catalog" : "options" });
-    const results = el("div", { class: "results", role: "listbox", "aria-label": name });
+    const results = el("div", { class: "results", role: "listbox", "aria-label": name, id: "picker-list-" + ++pickerSequence });
+    trigger.setAttribute("aria-controls", results.id);
     const events = new AbortController();
+    const anchor = new ResizeObserver(position);
     function close(restore = true) {
       if (events.signal.aborted) return;
       openPickers.delete(trigger);
+      anchor.disconnect();
       events.abort();
       list.remove();
+      trigger.removeAttribute("aria-controls");
       trigger.setAttribute("aria-expanded", "false");
       if (restore) trigger.focus({ preventScroll: true });
     }
@@ -630,6 +635,8 @@ export function picker(
           tabindex: -1,
           "aria-selected": key === value,
           onclick: () => {
+            if (events.signal.aborted) return;
+            if (!trigger.isConnected || trigger.matches(":disabled") || !trigger.getClientRects().length) return close(false);
             close();
             if (command || delegated) return update(key);
             trigger.firstChild.replaceWith(item(key, text, types));
@@ -652,6 +659,7 @@ export function picker(
     if (rows.length > 10) {
       search = input("", {
         "aria-label": "Search " + name,
+        "aria-controls": results.id,
         placeholder: types ? "Search " + rows.length + " types" : "Search…",
       });
       const empty = el("p", { role: "status" }, "No matches");
@@ -679,21 +687,34 @@ export function picker(
     trigger.setAttribute("aria-expanded", "true");
     function position() {
       const b = trigger.getBoundingClientRect();
-      const width = Math.min(Math.max(b.width, types ? 342 : 180), innerWidth - 16);
-      const below = innerHeight - b.bottom - 12;
-      const above = b.top - 12;
+      const viewport = window.visualViewport;
+      const top = viewport?.offsetTop || 0;
+      const bottom = top + (viewport?.height || innerHeight);
+      const left = (viewport?.offsetLeft || 0) + 8;
+      const right = left + (viewport?.width || innerWidth) - 16;
+      if (!trigger.isConnected || !b.width || b.bottom <= top || b.top >= bottom || b.right <= left || b.left >= right) {
+        return close(false);
+      }
+      // Keep one edge anchored, even when the catalogue is wider than the field.
+      const room = Math.max(right - b.left, b.right - left);
+      const width = Math.min(Math.max(b.width, types ? 342 : 180), room, right - left);
+      const start = b.left + width <= right ? b.left : b.right - width;
+      const below = bottom - b.bottom - 12;
+      const above = b.top - top - 12;
       const height = types ? 358 : 300;
       const flip =
         below < Math.min(results.scrollHeight + (search?.offsetHeight || 0), height) && above > below;
       Object.assign(list.style, {
         width: width + "px",
-        left: Math.max(8, Math.min(b.left, innerWidth - width - 8)) + "px",
+        left: Math.max(left, Math.min(start, right - width)) + "px",
         top: flip ? "auto" : b.bottom + 4 + "px",
-        bottom: flip ? innerHeight - b.top + 4 + "px" : "auto",
+        bottom: flip ? document.documentElement.clientHeight - b.top + 4 + "px" : "auto",
         maxHeight: Math.min(height, Math.max(48, flip ? above : below)) + "px",
       });
     }
     position();
+    if (events.signal.aborted) return;
+    anchor.observe(trigger);
     const focus = (row) => {
       tabStop(row);
       row.focus({ preventScroll: true });
@@ -730,18 +751,20 @@ export function picker(
       opts,
     );
     window.addEventListener("resize", position, opts);
+    window.visualViewport?.addEventListener("resize", position, opts);
+    window.visualViewport?.addEventListener("scroll", position, opts);
     document.addEventListener(
       "scroll",
       (e) => {
         if (list.contains(e.target)) return;
-        const rect = trigger.getBoundingClientRect();
-        if (!trigger.isConnected || rect.bottom <= 0 || rect.top >= innerHeight) close(false);
-        else position();
+        position();
       },
       opts,
     );
     if (container instanceof HTMLDialogElement) container.addEventListener("close", () => close(false), opts);
     list.onkeydown = (e) => {
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.activeElement === search && ["Home", "End"].includes(e.key)) return;
       const visible = rows.filter((row) => !row.hidden && !row.disabled);
       const index = visible.indexOf(document.activeElement);
       if (search && document.activeElement !== search && e.key.length === 1 && /[a-z0-9]/i.test(e.key)) {

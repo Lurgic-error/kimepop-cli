@@ -25,8 +25,8 @@ test(
       stdin: {
         contents: `import {createRoot} from "react-dom/client";
   import {WorkflowQueue} from "./Workspace";
-  const screens=[{id:"A",owner:"Review",label:"Claims",search:true,queue:"list",read:"read"}]
-  createRoot(document.querySelector("#root")).render(<WorkflowQueue account="Pilot" screens={screens} read={async()=>({rows:[]})}/>);`,
+  const screens=[{id:"A",owner:"Review",label:"Claims",search:true,queue:"list",read:"read",param:"id"}]
+  createRoot(document.querySelector("#root")).render(<WorkflowQueue account="Pilot" screens={screens} read={async(op,input)=>op==="list"?{rows:[{id:window.recordID||"A1",reference:"Claim 01",stage:"draft"}]}:{record:{id:input.path.id,reference:"Claim 01",stage:"draft",version:1,createdAt:"2026-12-17"}}}/>);`,
         loader: "tsx",
         resolveDir: dir,
       },
@@ -95,6 +95,26 @@ test(
     await en.waitFor();
     assert.ok(await en.evaluate((el) => el === document.activeElement));
     assert.equal(await en.getAttribute("aria-pressed"), "true");
+    await page.evaluate(() => {
+      window.recordID = " ";
+      location.hash = "workflow=A";
+    });
+    await page.locator("main :is(table,[role=alert])").waitFor();
+    await shot("bad-id");
+    assert.equal(await page.locator("main table").count(), 0);
+    await page.evaluate(() => {
+      window.recordID = "A1";
+    });
+    await page.getByRole("button", { name: "Reload" }).click();
+    const row = page.getByRole("link", { name: "Claim 01" });
+    await row.click();
+    await page.locator("dl").waitFor();
+    await page.getByRole("link", { name: "Back to queue" }).press("Enter");
+    await page.waitForFunction(() => document.activeElement.id === "row-A1");
+    await page.evaluate(() => {
+      location.hash = "workflow=A&record=A1&record=A2";
+    });
+    await page.getByText("This link is invalid or unavailable.").waitFor();
     assert.equal(await search.inputValue(), "Claims");
   },
 );

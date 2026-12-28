@@ -13,6 +13,8 @@ Without a matching package, the Go launcher serves the embedded offline designer
 
 ## Start here
 
+Use the joined buttons to switch views or choose one option. At 480 CSS px or narrower, or when the labels need more room, the same options appear in one labelled dropdown. Open it with Enter, use the arrow keys to move, then press Enter to choose or Escape to cancel. Resizing keeps your selection and unsaved edits. See examples across the console and generated apps.
+
 **Overview** shows the selected project, runtime, database, services and
 modules. The initial `inventory-api` example is editable. A module groups
 fields and behavior inside a service. A service runs independently with its

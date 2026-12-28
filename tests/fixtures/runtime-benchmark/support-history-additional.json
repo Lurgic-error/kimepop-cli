@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "database": "sqlite",
+  "started": "2026-12-27T21:52:20.095Z",
+  "finished": "2026-12-27T21:54:09.296Z",
+  "stages": [
+    {
+      "source": "aaed975be2ed8a0293e05c68a3afefb23f929521df4493de88234b71972ae1df",
+      "go": {
+        "version": "0.5.0-dev",
+        "cli": "ecbd797abc9d15b6cfc98a329c3ae4eb45a7fd40a02f36d3384fb3189e2244ea"
+      },
+      "node": {
+        "version": "3.3.2",
+        "cli": "01e9e2bb045e7aebdecf2731edc3c3040c737ff65a62d359eb31c6695a1d4f1c"
+      }
+    },
+    {
+      "source": "333542dad28420c083219ac6d62852a8120846d981407cb38ed0932ad11d7dc6",
+      "go": {
+        "version": "0.5.0-dev",
+        "cli": "fa7d28104d701aac6f1d973165df32e6df2501d8fd66032b19dbe2ab1eed4bab"
+      },
+      "node": {
+        "version": "3.3.2",
+        "cli": "000ed22140acb321bd941765dd9da8e82d6ea2597233685747a37b913a362159"
+      }
+    }
+  ],
+  "results": [
+    {
+      "runtime": "go",
+      "authored": "afeb4de41b0f9a057115357fab0c40ba8b31403ae77f5ea7ba01ac751a7bd8ba",
+      "steps": [
+        {
+          "source": "aaed975be2ed8a0293e05c68a3afefb23f929521df4493de88234b71972ae1df",
+          "project": "1d15da131ce4e2f3aaf06f2aa5c60e683573c2fe27c5d0e3bef0d2d4b7606a6e",
+          "authored": "afeb4de41b0f9a057115357fab0c40ba8b31403ae77f5ea7ba01ac751a7bd8ba",
+          "version": 1,
+          "read": true,
+          "denied": true,
+          "conflict": true,
+          "integrity": true,
+          "preview": true,
+          "regenerated": true
+        },
+        {
+          "source": "333542dad28420c083219ac6d62852a8120846d981407cb38ed0932ad11d7dc6",
+          "project": "87c14b69a61f9738d557d6be07d8efdfe7d4d612d3b4cd1912fbe8b340aa097b",
+          "authored": "afeb4de41b0f9a057115357fab0c40ba8b31403ae77f5ea7ba01ac751a7bd8ba",
+          "version": 2,
+          "read": true,
+          "denied": true,
+          "conflict": true,
+          "integrity": true,
+          "preview": true,
+          "regenerated": true
+        }
+      ],
+      "restored": true
+    },
+    {
+      "runtime": "node",
+      "authored": "6395159e9793079a44eab50899765828218972fd6eedd3145e18f3c439120eb8",
+      "steps": [
+        {
+          "source": "aaed975be2ed8a0293e05c68a3afefb23f929521df4493de88234b71972ae1df",
+          "project": "5c1902845ee1d7432650bb00e9e4c05aa9d4c69f172d52dfece6febc22547df7",
+          "authored": "6395159e9793079a44eab50899765828218972fd6eedd3145e18f3c439120eb8",
+          "version": 1,
+          "read": true,
+          "denied": true,
+          "conflict": true,
+          "integrity": true,
+          "preview": true,
+          "regenerated": true
+        },
+        {
+          "source": "333542dad28420c083219ac6d62852a8120846d981407cb38ed0932ad11d7dc6",
+          "project": "8061ec774d54378ee6611aebdecb61f758b6d901f77f818301f15de21d2ea503",
+          "authored": "6395159e9793079a44eab50899765828218972fd6eedd3145e18f3c439120eb8",
+          "version": 2,
+          "read": true,
+          "denied": true,
+          "conflict": true,
+          "integrity": true,
+          "preview": true,
+          "regenerated": true
+        }
+      ],
+      "restored": true
+    }
+  ]
+}

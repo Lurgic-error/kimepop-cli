@@ -27,7 +27,7 @@ import (
 	"time"
 )
 
-const version = "0.5.0-rc.6"
+const version = "0.5.0-rc.7"
 const metadataUsage = `  version                Print version and platform details as JSON
   -v | -V | --version    Print only the version
   completion bash|zsh|fish

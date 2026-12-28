@@ -196,3 +196,38 @@ test("both HTTP modes must have exact counts and no skips or failures", () => {
     }
   }
 });
+
+test("generated HTTP comparisons use only the restricted login after native installation", async (t) => {
+  const fixture = require("../scripts/vendor-live/fixture.cjs");
+  const service = require.resolve("../scripts/vendor-live/service.cjs");
+  t.after(() => { delete require.cache[service]; });
+  const identities = { owner: "synthetic-installer", runtime: "synthetic-runtime" };
+  const stop = new Error("comparison boundary reached");
+  t.mock.method(console, "log", () => {}); // No native receipts for simulated child processes.
+  for (const engine of ["sqlserver", "oracle"]) {
+    const key = "KIMEPOP_TEST_" + engine.toUpperCase();
+    const oracle = engine === "oracle";
+    const suite = oracle ? "TestLiveOracle" : "TestLiveSQLServer";
+    const child = t.mock.method(fixture, "run", (stage, cmd, args, { env }) => {
+      if (stage === "Generated HTTP parity") {
+        assert.equal(env[key], identities.runtime, engine + " comparison must use the runtime login");
+        assert.ok(!Object.values(env).includes(identities.owner));
+        throw stop;
+      }
+      if (stage === "Native adapter") {
+        assert.equal(env[key], identities.owner);
+        const cases = ["concurrent_unique_field", "large_Unicode_record", "managed_cross-pool_lock"];
+        return [oracle ? "Oracle Database 23.0" : "Microsoft SQL Server 16.0", "--- PASS: " + suite + " (",
+          ...cases.map((name) => "--- PASS: " + suite + "/" + name + " (")].join("\n");
+      }
+      assert.ok(!Object.values(env).includes(identities.owner));
+      return "--- PASS: " + (stage === "Oracle runtime rollback" ? "TestLiveOracleRuntime" : "TestLiveVendorRuntime") + " (";
+    });
+    delete require.cache[service];
+    await assert.rejects(require(service)(engine, async () => identities, ".", {}), (err) => {
+      if (err !== stop) throw err;
+      return true;
+    });
+    child.mock.restore();
+  }
+});

@@ -409,7 +409,16 @@ html[data-kp-theme="dark"] #kp-main .swagger-ui {
 .kp-dialog-content code { display: block; font: .88rem/1.45 var(--kp-mono); }
 .kp-dialog-content textarea { width: 100%; color: inherit; background: var(--kp-bg); border: 1px solid var(--kp-outline); border-radius: 7px; padding: 10px; }
 .kp-dialog-content details { margin-top: 18px; }
-.kp-dialog-content summary { color: var(--kp-active); cursor: pointer; }
+.kp-dialog-content summary {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  min-height: 44px; list-style: none; color: var(--kp-active); cursor: pointer;
+}
+.kp-dialog-content summary::-webkit-details-marker { display: none; }
+.kp-dialog-content details[open] summary .kp-icon { transform: rotate(180deg); }
+.kp-dialog-content img { max-width: 100%; height: auto; }
+.kp-dialog-content pre { white-space: pre-wrap; }
+.kp-dialog-title .kp-plain { flex: none; }
+.kp-dialog-actions button { max-width: 100%; }
 .kp-dialog-content a { color: var(--kp-active); }
 .kp-dialog-actions { justify-content: flex-end; box-shadow: inset 0 1px var(--kp-line); flex-wrap: wrap; }
 .kp-dialog-actions .kp-primary { background: var(--kp-accent); color: white; border-color: var(--kp-accent); }

@@ -36,6 +36,10 @@ Save `{}` as `facts.json` for an unconditional plan. For a conditional plan use 
 
 BPMN conversion accepts a sequential human-task profile with one group and one reviewer at each stage. Keep conditional rules, parallel groups, department restrictions and higher vote counts in JSON. Export reimports the XML and checks the task sequence and permissions before offering the download.
 
+## Edit offline
+
+Choose **Editor** and open the downloaded HTML in your browser. Move stages with **Move up** and **Move down**. Use distinct stage IDs across the workflow and distinct group IDs within each stage. **Download JSON** focuses the first invalid field and explains what to change. After correcting it, download the plan and use **Check** before sharing it. Save before closing the page.
+
 ## Manage a preparation
 
 **Hide** or Escape returns to the module while the local job runs. Choose **Workflow files** again to see the result. **Cancel preparation** abandons that result without starting a download. **Discard** clears prepared output. Switching tools clears the selection and leaving the page releases the files. A stale service revision blocks download. Reopen the project and check the chosen files again.

@@ -153,6 +153,9 @@ button[aria-pressed="true"] {
   min-height: 1.5em;
 }
 .actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   margin-inline-start: auto;
   align-items: stretch;
 }
@@ -350,6 +353,10 @@ td button {
   }
 }
 @media (max-width: 32rem) {
+  .actions {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
   .actions > *,
   .bar > *,
   footer > *,

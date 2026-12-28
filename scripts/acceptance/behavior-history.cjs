@@ -43,18 +43,23 @@ function readHistory(text) {
     return { features, name, order, failed: proof(f, line, fd), passed: proof(p, pass, pd) };
   });
 }
-function verifyLine(bytes, title, status, result) {
-  assert.ok(["failed", "passed"].includes(status));
-  assert.equal(sha256(bytes), result.digest, "The evidence file changed.");
-  const line = bytes.toString("utf8").split(/\r?\n/)[result.line - 1];
-  assert.ok(line, "Missing evidence line.");
+function parseResult(line) {
   const text = line.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, "").trim();
   const marker =
     /^(?:# )?(✗|✕|✖|×|not ok|✘|✓|✔|ok|FAIL|PASS)\s+(?:\d+ - )?(.+?)(?:\s+\(\d+(?:\.\d+)?(?:ms|s)\))?$/.exec(
       text,
     );
-  assert.ok(marker && marker[2] === title, "The exact test title is missing.");
-  assert.equal(["✓", "✔", "ok", "PASS"].includes(marker[1]), status === "passed", "Unexpected test outcome.");
+  if (!marker) return null;
+  return { title: marker[2], status: ["✓", "✔", "ok", "PASS"].includes(marker[1]) ? "passed" : "failed" };
+}
+function verifyLine(bytes, title, status, result) {
+  assert.ok(["failed", "passed"].includes(status));
+  assert.equal(sha256(bytes), result.digest, "The evidence file changed.");
+  const line = bytes.toString("utf8").split(/\r?\n/)[result.line - 1];
+  assert.ok(line, "Missing evidence line.");
+  const marker = parseResult(line);
+  assert.ok(marker && marker.title === title, "The exact test title is missing.");
+  assert.equal(marker.status, status, "Unexpected test outcome.");
   return true;
 }
 
@@ -109,4 +114,4 @@ if (require.main === module) {
     "feature groups.",
   );
 }
-module.exports = { readHistory, verifyLine, verifySources };
+module.exports = { readHistory, parseResult, verifyLine, verifySources };

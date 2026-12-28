@@ -1,6 +1,6 @@
 # Go and Node.js runtime guide
 
-Use the register for acceptance by requirement. R01–R13 cover the original roadmap. Implementation here is limited to Go and Node.js. Additional runtimes are deferred for this work. The separate planning entries describe future work.
+See the [feature index](PLATFORM-REGISTER.md) for the scope of both generators. R01–R13 cover the original roadmap. Implementation here is limited to Go and Node.js. Additional runtimes are deferred for this work. The separate planning entries describe future work.
 
 ## Start with a relation
 
@@ -107,13 +107,13 @@ Node.js permits one active lease per tenant, 60 seconds per attempt, 1–16 atte
 
 ## Follow-up on 27 December 2026
 
-The [roadmap view](http://127.0.0.1:4322/?group=roadmap) records the current checks. Of the ten previously partial objectives, nine met their recorded checks in the tested scope. R11 still lacks an approved release history. R01 covers native scalar SQL modules. R03 and R04 cover single-service administration profiles and reusable forms. R08 covers English and Kiswahili. R09 uses an operator-hosted catalogue. R10 covers the current task inventory. R13 compares the measured HTTP workload. R06 and R07 keep their existing results. No additional language was introduced.
+This section summarizes the local roadmap checks. Of the ten previously partial objectives, nine met their recorded checks in the tested scope. R11 still lacks an approved release history. R01 covers native scalar SQL modules. R03 and R04 cover single-service administration profiles and reusable forms. R08 covers English and Kiswahili. R09 uses an operator-hosted catalogue. R10 covers the current task inventory. R13 compares the measured HTTP workload. R06 and R07 keep their existing results. No additional language was introduced.
 
 | Objective | Demonstrated | Limits |
 | --- | --- | --- |
 | R02 · Advanced query builder | [14 matching Django result sets and scoped relationships](ADVANCED-QUERIES.md), [atomic commands](QUERY-MUTATIONS.md) and [visual queries](QUERY-SCOPE.md) | Measured behaviors only. All pages loads up to 500 authorized records. |
 | R05 · Production qualification | [Independent local observer, cutover, recovery and rollback](SERVICE-QUALIFICATION.md#local-failover-results) | Local machine only. No production deployment or infrastructure approval. |
-| R11 · Long-term support | [Two Node.js tags and three development snapshots per runtime](SUPPORT-POLICY.md) | No designated pair or sustained maintenance history. |
+| R11 · Long-term support | [Two Node.js tags and three development snapshots per runtime](SUPPORT-POLICY.md), plus a further local upgrade and rollback | No designated pair or sustained maintenance history. |
 
 The latest local results record 104 passes, four failures and one cancellation in the combined run. All five affected checks passed separately. The compact register checks cover resizing, keyboard selection and filtered downloads. The follow-up results include an 88-test combined run with no failures or skips, the separate deployment report and the initial failures and reruns. The latest query helpers also passed focused Go race and generated-project checks. The walkthrough outcomes preserve four initial failures and the passing reruns. The [administration checks](GENERATED-ADMIN.md#recovery-after-a-lost-batch-or-upload-response) cover a simulated response loss after real writes. Upgrade services before distributing a client that relies on the attachment version check. No release or hosted deployment was performed.
 
@@ -129,7 +129,7 @@ Use [local verification prerequisites](GO-PARITY.md#reproduce-the-checks-locally
 
 ```sh
 KP_REHEARSAL=1 KP_HISTORY=1 KP_PRIVATE_CACHE=1 KP_RELATIONAL_BACKUPS=1 KP_OPERATIONS_LIVE=1 npm run test:roadmap
-node --test scripts/register.test.cjs tests/browser/register.cjs tests/acceptance/command-coverage.cjs tests/acceptance/command-evidence.cjs
+node --test tests/acceptance/command-coverage.cjs tests/acceptance/command-evidence.cjs
 go test -race ./internal/analytics ./internal/jobs ./internal/integration ./internal/addons/locale
 go test -count=1 ./internal/scaffold -run 'TestGeneratedQuerySet|TestNative|TestExtensionSearch'
 go test -race -count=1 ./internal/store -run 'TestNative|TestPersistentQueue|TestJobIsolation'
@@ -144,7 +144,7 @@ Initial checks exposed missing forward joins, Node.js refusal of the storage opt
 
 ### Interface acceptance
 
-Chromium used synthetic designs and a static visual-query fixture. See [administration acceptance](GENERATED-ADMIN.md#local-acceptance) for generated Go and Node.js SQLite HTTP evidence, including denial, version conflict, localization and interrupted response handling. The [query test](../tests/browser/query-builder.cjs) used 1,440, 768 and 320 CSS px, including 320 with 200% root text in dark mode. The [storage test](../tests/browser/storage-choice.cjs) used 1,240, 768 and 320 with 200% text at the smallest width. [Register checks](../tests/browser/register.cjs) included 1,440, 768, 320 and 320 at 200%.
+Chromium used synthetic designs and a static visual-query fixture. See [administration acceptance](GENERATED-ADMIN.md#local-acceptance) for generated Go and Node.js SQLite HTTP evidence, including denial, version conflict, localization and interrupted response handling. The [query test](../tests/browser/query-builder.cjs) used 1,440, 768 and 320 CSS px, including 320 with 200% root text in dark mode. The [storage test](../tests/browser/storage-choice.cjs) used 1,240, 768 and 320 with 200% text at the smallest width. Separate maintainer register checks included 1,440, 768, 320 and 320 at 200%.
 
 | Check | Result | Observed outcome |
 | --- | --- | --- |

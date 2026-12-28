@@ -81,6 +81,32 @@ async function server(t, mode, { customDocumentation = false } = {}) {
   await open("files", "Upload file");
   await press("Upload file");
   const upload = dialog.locator('input[type="file"]');
+  await press("Store file", dialog);
+  await dialog.getByText(/Choose one nonempty file/).waitFor();
+  if (process.env.KP_EVIDENCE)
+    await dialog.screenshot({ path: path.join(process.env.KP_EVIDENCE, "workspace-upload.png") });
+  assert.ok(
+    await upload.evaluate((f) => {
+      const hints = (f.getAttribute("aria-describedby") || "")
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent)
+        .join(" ");
+      return (
+        document.activeElement === f &&
+        f.getAttribute("aria-invalid") === "true" &&
+        hints.includes("Choose one nonempty file") &&
+        hints.includes("Text (.txt)")
+      );
+    }),
+    "The file field must receive focus with its formats and correction",
+  );
+  await upload.setInputFiles({ name: "untitled.csv", mimeType: "text/csv", buffer: bytes });
+  await press("Store file", dialog);
+  await dialog.getByText(/allowed formats/).waitFor();
+  assert.equal((await status()).files.length, 0);
+  await press("Remove file", dialog);
+  assert.equal(await upload.getAttribute("aria-invalid"), null);
+  assert.match(await upload.getAttribute("aria-describedby"), /^formats-/);
   const source = path.join(parent, "sample.txt");
   fs.writeFileSync(source, bytes, { flag: "wx", mode: 0o600 });
   const pick = async (activate) => {

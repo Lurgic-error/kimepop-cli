@@ -1362,10 +1362,6 @@ export function apiStudio({ ctx, main, info, call, ui, selected, open, clearBear
         "Store file",
         async () => {
           const file = doc.read();
-          if (!types.includes(file.type))
-            throw Object.assign(Error("Choose a file in one of the allowed formats."), {
-              invalidControl: input,
-            });
           modal.querySelector('button[type="submit"]').textContent = "Storing file…";
           doc.ui.inert = true;
           try {

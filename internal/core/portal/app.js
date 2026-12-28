@@ -8,6 +8,10 @@ const statusLine = get("#status"),
 const rows = get("#rows"),
   section = get("section"),
   search = get("#search input");
+get(".skip").onclick = (event) => {
+  event.preventDefault();
+  get("#content").focus();
+};
 let token = "",
   ticket = 0,
   current,
@@ -354,6 +358,10 @@ get("#next").onclick = () => {
   load();
 };
 get("#create").onclick = () => edit();
+function validRecordID(key) {
+  return typeof key === "string" && key !== "" && key === key.trim() &&
+    !/[\\/%\u0000-\u001f]/.test(key) && key !== "." && key !== "..";
+}
 async function load(message = "", focusID) {
   const id = ++ticket;
   statusLine.textContent = message || "Loading records…";
@@ -369,6 +377,12 @@ async function load(message = "", focusID) {
     if (stage) params.set("status", stage);
     const { data, meta } = await request(current.path + "?" + params);
     if (id !== ticket) return;
+    // Missing keys must never fall through to the create form. Duplicate
+    // keys would also make return focus and the update target ambiguous.
+    const keys = Array.isArray(data) && data.map((record) => record?.[current.id]);
+    if (!keys || !keys.every(validRecordID) || new Set(keys).size !== keys.length) {
+      throw Object.assign(new Error("Cannot identify every record on this page. Reload the list to continue."), { status: 422 });
+    }
     const total = meta?.total;
     if(current.dashboard){
       if(Number.isSafeInteger(total))summary.append(element("strong",total+" matching record"+(total===1?"":"s")));
@@ -470,12 +484,18 @@ function fieldControl(field, value, creating) {
   }
   control.disabled = creating ? !field.create : !current.edit || !field.edit;
   const label = element("label", field.name);
-  label.append(control);
+  if (control.tagName === "SELECT") {
+    const wrapper = element("span");
+    wrapper.className = "enum-choice";
+    label.className = "kp-choices";
+    wrapper.append(control);
+    label.append(wrapper);
+  } else label.append(control);
   return { label, control, field, initial: control.value, checked: control.checked };
 }
 async function edit(key) {
   const creating = key === undefined;
-  if (!creating && (typeof key !== "string" || !key || key === "." || key === "..")) return;
+  if (!creating && !validRecordID(key)) return;
   const id = ++ticket,
     path = current.path + (creating ? "" : "/" + encodeURIComponent(key));
   const fields = get(".fields");
@@ -513,9 +533,16 @@ async function edit(key) {
       actionButtons.forEach((b) => (b.disabled = dirty));
     };
     editor.oninput = () => {
-      dirty = true;
+      dirty = inputs.some(({ control, initial, checked }) =>
+        control.value !== initial || control.checked !== checked || control.validity.badInput);
       allowCommands();
-      if (actionButtons.length && !blocked) alertLine.textContent = "Save edits before changing status.";
+      const hint = "Save edits before changing status.";
+      if (get("#discard").hidden === false) {
+        get("#discard").hidden = true;
+        if (alertLine.textContent === "Discard your unsaved changes?") alertLine.textContent = "";
+      }
+      if (!dirty && alertLine.textContent === hint) alertLine.textContent = "";
+      if (dirty && actionButtons.length && !blocked && !alertLine.textContent) alertLine.textContent = hint;
     };
     if (!creating && current.timeline) {
       actions.hidden = false;
@@ -796,11 +823,15 @@ async function versions(path, key, data, tag) {
       const extensions = formats.flatMap((type) => type === "jpeg" ? ["jpg", "jpeg"] : [type]);
       control.accept = extensions.map((type) => "." + type).join(",");
       label.append(control);
-      const detail = element(
+      const limits = element(
         "span",
         "One file (" + formats.join(", ").toUpperCase() + "), up to " + sizeLabel +
           ". Uploading adds a version. Choose it separately after reopening.",
       );
+      limits.id = "upload-limits";
+      control.setAttribute("aria-describedby", limits.id);
+      const detail = element("span", "No file selected.");
+      detail.setAttribute("role", "status");
       const send = action("Upload version", async () => {
         const file = control.files[0];
         if (!file || !file.size || file.size > limit * 1024) return say("Choose a nonempty file up to " + sizeLabel + ".");
@@ -838,7 +869,7 @@ async function versions(path, key, data, tag) {
       control.onchange = () => {
         const f = control.files[0];
         send.disabled = !f;
-        if (f) detail.textContent = f.name + " · " + (f.type || "Unknown type") + " · " + f.size + " bytes";
+        detail.textContent = f ? f.name + " · " + (f.type || "Unknown type") + " · " + f.size + " bytes" : "No file selected.";
       };
       const remove = action("Clear file", () => {
         control.value = "";
@@ -847,7 +878,7 @@ async function versions(path, key, data, tag) {
       });
       const group = element("div");
       group.className = "bar";
-      group.append(label, detail, remove, send);
+      group.append(label, limits, detail, remove, send);
       body.append(group);
     }
     for (const item of files) {

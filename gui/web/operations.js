@@ -84,9 +84,20 @@ export function asBase64(bytes) {
 }
 export function documentPicker(name, accept, limit) {
   const control = el("input", { type: "file", accept, "aria-label": name });
+  // Storage accepts MIME types. Signed bundles use the .json extension
+  // and have their own content and signature checks.
+  const types = accept.split(",").filter((type) => type.includes("/"));
+  const hint = types.length
+    ? note("Allowed formats · " + types.map((type) => formats[type] || type).join(", "))
+    : null;
+  if (hint) {
+    hint.id = "formats-" + crypto.randomUUID();
+    control.setAttribute("aria-describedby", hint.id);
+  }
   const meta = el("div", { class: "ops-file", role: "status" });
   const remove = button("Remove file", "x", () => {
     control.value = "";
+    control.dispatchEvent(new Event("input", { bubbles: true }));
     control.dispatchEvent(new Event("change", { bubbles: true }));
     control.focus();
   });
@@ -102,13 +113,14 @@ export function documentPicker(name, accept, limit) {
   control.addEventListener("change", refresh);
   refresh();
   return {
-    ui: el("div", { class: "stack" }, label(name, control), meta),
+    ui: el("div", { class: "stack" }, hint, label(name, control), meta),
     read: () => {
       const f = control.files[0];
-      check(
-        f && f.size && f.size <= limit,
-        "Choose one nonempty file up to " + limit.toLocaleString() + " bytes.",
-      );
+      const invalid = (message) => Object.assign(Error(message), { invalidControl: control });
+      if (!f || !f.size || f.size > limit)
+        throw invalid("Choose one nonempty file up to " + limit.toLocaleString() + " bytes.");
+      if (types.length && !types.includes(f.type))
+        throw invalid("Choose a file in one of the allowed formats.");
       return f;
     },
   };
@@ -534,14 +546,17 @@ export async function renderOperations(ctx) {
     const returnKey = opener.closest("[data-return-key]")?.dataset.returnKey;
     const alert = el("p", { role: "alert", tabindex: -1 });
     const body = el("div", { class: "body" }, ...parts, alert);
-    // Only field-specific validation from a read-only review expires with
-    // the input. Keep write and recovery messages until reconciled.
-    if (reviewField) {
+    // Only local validation and read-only review errors expire with the
+    // input. Keep write and recovery messages until reconciled.
+    const field = reviewField || body.querySelector('input[type="file"]');
+    const hint = field?.getAttribute("aria-describedby");
+    if (field) {
       alert.id = "review-" + crypto.randomUUID();
-      reviewField.addEventListener("input", () => {
-        if (!reviewField.hasAttribute("aria-invalid") || reviewField.disabled) return;
-        reviewField.removeAttribute("aria-invalid");
-        reviewField.removeAttribute("aria-describedby");
+      field.addEventListener("input", () => {
+        if (!field.hasAttribute("aria-invalid") || field.disabled) return;
+        field.removeAttribute("aria-invalid");
+        if (hint) field.setAttribute("aria-describedby", hint);
+        else field.removeAttribute("aria-describedby");
         alert.textContent = "";
       });
     }
@@ -571,12 +586,15 @@ export async function renderOperations(ctx) {
         for (const field of fields) field.disabled = false;
         save.disabled = cancel.disabled = close.disabled = false;
         if (dialog.open) {
-          if (reviewField && e.httpStatus === 422) {
-            reviewField.setAttribute("aria-invalid", "true");
-            reviewField.setAttribute("aria-describedby", alert.id);
-            reviewField.focus();
-          } else alert.focus();
-          alert.scrollIntoView({ block: "center" });
+          if (field && (e.invalidControl === field || (reviewField && e.httpStatus === 422))) {
+            field.setAttribute("aria-invalid", "true");
+            field.setAttribute("aria-describedby", hint ? hint + " " + alert.id : alert.id);
+            if (!reviewField) field.closest(".control").after(alert);
+            field.focus();
+          } else {
+            alert.focus();
+            alert.scrollIntoView({ block: "center" });
+          }
         }
       }
     });

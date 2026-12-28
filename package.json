@@ -1,6 +1,6 @@
 {
   "name": "kimepop",
-  "version": "3.4.5",
+  "version": "3.4.6",
   "description": "Generate Node.js APIs and use the local Kimepop project builder with Node.js and Go.",
   "bin": {
     "kimepop": "bin/cli.js"

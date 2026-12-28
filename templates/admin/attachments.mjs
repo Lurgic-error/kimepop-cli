@@ -1,4 +1,4 @@
-import { t } from "./i18n.mjs";
+import { t, formatValue } from "./i18n.mjs";
 import { node, input, button } from "./controls.mjs";
 
 const limit = 8 * 1024 * 1024;
@@ -42,9 +42,10 @@ export function attachments(
     "wide",
   );
   field.className = "wide choose-file";
+  guide.id = "file-guide";
   details.id = "file-details";
   details.role = "status";
-  picker.setAttribute("aria-describedby", details.id);
+  picker.setAttribute("aria-describedby", guide.id + " " + details.id);
   const list = node("div"),
     actions = node("div", null, "actions wide");
   let working = false,
@@ -136,7 +137,13 @@ export function attachments(
       row.append(
         node(
           "span",
-          file.contentType + " · " + t("{count} bytes", { count: file.size }) + " · " + file.fileId,
+          [
+            file.contentType,
+            t("{count} bytes", { count: file.size }),
+            file.createdAt && formatValue({ type: "timestamp" }, file.createdAt),
+          ]
+            .filter(Boolean)
+            .join(" · "),
         ),
         canDownload
           ? button(t("Download {name}", { name: file.name }), () => download(file))
@@ -172,7 +179,7 @@ export function attachments(
         picker.value = "";
         confirmed = changed = true;
         await read();
-        status.textContent = t("Uploaded and verified.");
+        status.textContent = t("Uploaded and verified.") + " " + t("Version {version}", { version });
       } catch (error) {
         if (!confirmed && error.status === 409) return staleParent();
         status.textContent = confirmed

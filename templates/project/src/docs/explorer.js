@@ -196,13 +196,17 @@
       const about = $$(".information-container .info > :not(hgroup)", root)
         .filter((node) => node.textContent.trim()).map((node) => node.cloneNode(true));
       for (const node of about) for (const part of [node, ...$$("[id]", node)]) part.removeAttribute("id");
-      showDialog("Using the explorer", [
+      const { dialog, previous } = showDialog("Using the explorer", [
         el("p", {}, "Select an endpoint, choose Try it out and fill in the required values. Choose Execute to send a real request."),
         el("p", {}, getOnly ? "Only GET requests can run here. Other methods show documentation."
           : "Writes affect the connected service. Use a test database and check the result before repeating a write."),
         ...shortcuts.map(([key, label]) => el("div", { class: "kp-shortcut" }, label, el("kbd", {}, key))),
-        about.length ? el("details", {}, el("summary", {}, "About this API"), ...about) : null,
+        about.length ? el("details", {}, el("summary", {}, "About this API", icon("down")), ...about) : null,
       ]);
+      dialog.addEventListener("close", () => {
+        // Navigation can move into the closed drawer while help is open.
+        if (navigation.contains(previous) && !previous.getClientRects().length) navToggle.focus();
+      }, { once: true });
     }
     const openAPI = el("a", { class: "kp-download", href: "/docs.json", download: "openapi.json",
       "aria-label": "Download OpenAPI JSON", title: "Download OpenAPI JSON" }, icon("download"), el("span", {}, "OpenAPI"));

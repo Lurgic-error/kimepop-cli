@@ -4,8 +4,8 @@ const fs = require("node:fs"),
   path = require("node:path"),
   os = require("node:os"),
   { execFileSync } = require("node:child_process");
-test("support window is derived from the approved date and requires both runtime attestations", () => {
-  const { review } = require("../scripts/check-support.cjs");
+test("support window is derived from the approved date and requires both runtime lines", () => {
+  const { schedule } = require("../scripts/check-support.cjs");
   const pair = {
     start: "2027-01-15",
     owner: "release team",
@@ -15,8 +15,7 @@ test("support window is derived from the approved date and requires both runtime
     go: "0.5",
     node: "3.4",
   };
-  const verified = (p) => ["approvals/annual", "evidence/checks"].includes(p);
-  const at = (day) => review([pair], day, verified)[0];
+  const at = (day) => schedule([pair], day)[0];
   assert.equal(at("2027-01-14").status, "pending");
   assert.equal(at("2027-01-15").status, "supported");
   assert.equal(at("2028-10-20").status, "ending");
@@ -27,13 +26,14 @@ test("support window is derived from the approved date and requires both runtime
     { start: "2027-07-01" },
     { go: "0.5.0-dev" },
     { node: undefined },
-    { approval: "pending" },
-    { evidence: "missing" },
+    { approval: "" },
+    { evidence: null },
+    { approval: pair.evidence },
   ])
-    assert.throws(() => review([{ ...pair, ...bad }], "2027-12-15", verified));
-  assert.throws(() => review([pair, pair], "2027-12-15", verified));
+    assert.throws(() => schedule([{ ...pair, ...bad }], "2027-12-15"));
+  assert.throws(() => schedule([pair, pair], "2027-12-15"));
   assert.throws(() =>
-    review([pair, { ...pair, start: "2028-01-15", go: "0.4", node: "3.5" }], "2027-12-15", verified),
+    schedule([pair, { ...pair, start: "2028-01-15", go: "0.4", node: "3.5" }], "2027-12-15"),
   );
 });
 for (const [tag, commit] of [

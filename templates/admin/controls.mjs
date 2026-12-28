@@ -19,6 +19,20 @@ export function input(label, type, value) {
   wrapper.append(field);
   return wrapper;
 }
+// Both record and batch editors use these bindings. Restore the control's
+// existing description (for example a character counter) after correction.
+export function describeError(control, message) {
+  const field = control.querySelector("button") || control;
+  const previous = field.getAttribute("aria-describedby");
+  field.setAttribute("aria-describedby", [previous, message.id].filter(Boolean).join(" "));
+  field.setAttribute("aria-invalid", "true");
+  field.focus();
+  return () => {
+    field.removeAttribute("aria-invalid");
+    if (previous) field.setAttribute("aria-describedby", previous);
+    else field.removeAttribute("aria-describedby");
+  };
+}
 let serial = 0;
 // Keep focus inside the containing dialog. A shift to the scrollbar or
 // another control inside the list must not close it before a click fires.

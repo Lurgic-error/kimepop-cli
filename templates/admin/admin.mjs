@@ -1,6 +1,6 @@
 import { configureLocale, localizeRegisters, formatValue, t } from "./i18n.mjs";
 let regional, registers;
-import { node, button, picker, choiceGroup } from "./controls.mjs";
+import { node, button, picker, choiceGroup, describeError } from "./controls.mjs";
 import { layout, formFields, settingsFor, editLayout } from "./layout.mjs";
 import { attachments } from "./attachments.mjs";
 import { batchEditor } from "./batch.mjs";
@@ -19,6 +19,7 @@ let manifest,
   page,
   fields,
   revision = 0,
+  opening,
   refresh,
   across = false,
   busy = false,
@@ -106,10 +107,18 @@ function hasPending() {
   }
 }
 function permissions() {
+  const pending = hasPending();
   $("#create").hidden = !current.create;
-  $("#create").disabled = !current.create || hasPending();
+  $("#create").disabled = !current.create || pending;
   $("#design").hidden = $("#design").disabled = !current.design;
-  $("#pending").hidden = !hasPending();
+  $("#pending").hidden = !pending;
+  // Uncertain writes block all write paths now, including a preselected batch.
+  // Resolving the marker reloads fresh versions and rebuilds the selection.
+  if (pending) {
+    $("#selection").hidden = true;
+    $("#edit-selected").disabled = true;
+    for (const cell of $("#results").querySelectorAll(".select-cell")) cell.hidden = true;
+  }
 }
 
 const selected = new Map();
@@ -194,6 +203,12 @@ $("#edit-selected").onclick = () => {
 };
 
 function render(rows) {
+  // Local filtering and sorting replace the row that started a detail read,
+  // even when they do not issue a new request to the service.
+  if (opening === revision) {
+    revision++;
+    status.textContent = "";
+  }
   const results = $("#results");
   results.replaceChildren();
   const ids = new Set(rows.map((r) => r[current.key]));
@@ -267,9 +282,10 @@ function render(rows) {
             trackedWrite,
             pending: hasPending,
             activity,
-            finish: (changed) => (changed ? load(page, t("Files updated."), id) : trigger.focus()),
+            finish: (changed) => (changed ? load(page, t("Files updated."), id, true) : trigger.focus()),
           });
         });
+        trigger.dataset.files = id;
         cell.append(trigger);
       }
     } else cell.textContent = id;
@@ -320,7 +336,7 @@ function changeScope(next) {
 }
 let scopeChoice;
 
-async function load(next = 1, notice = "", returnID) {
+async function load(next = 1, notice = "", returnID, returnToFiles = false) {
   const ticket = ++revision;
   $("#scope").hidden = !current.query;
   scopeChoice.setValue(across);
@@ -400,7 +416,8 @@ async function load(next = 1, notice = "", returnID) {
       (rows.length ? t("Connected to {name}.", { name: manifest.name }) : t("No records are available."));
     if (hadSelection) status.textContent += " " + t("Selection cleared because the results changed.");
     if (returnID) {
-      const target = document.querySelector('[data-record="' + returnID + '"]');
+      const attr = returnToFiles ? "data-files" : "data-record";
+      const target = $("#results").querySelector(`[${attr}="${returnID}"]`);
       if (!target) status.textContent += " " + t("The record is outside the current results.");
       (target || $("#title")).focus();
     }
@@ -430,6 +447,7 @@ async function load(next = 1, notice = "", returnID) {
 async function inspect(id, trigger) {
   if (!current?.find || !trigger.isConnected) return;
   const ticket = ++revision;
+  opening = ticket;
   status.textContent = t("Opening the record…");
   try {
     const { data } = await request("/" + id);
@@ -443,6 +461,8 @@ async function inspect(id, trigger) {
       status.textContent = error.status
         ? error.message
         : t("Could not verify this record. Reload the register.");
+  } finally {
+    if (opening === ticket) opening = undefined;
   }
 }
 
@@ -454,6 +474,7 @@ function openEditor(record, trigger) {
     reset = $("#reset"),
     close = $("#close");
   let form,
+    uncertain = false,
     locked = readonly;
   $("#heading").textContent = id
     ? current.title + " · " + id + " · " + t("Version {version}", { version: record.version })
@@ -467,7 +488,7 @@ function openEditor(record, trigger) {
     advance = $("#advance");
   const guided = !readonly && fields.at(-1).step > 1;
   let step,
-    validation = false,
+    validation,
     savedFeedback = "";
   editor.noValidate = true;
   errorLine.id = "editor-alert";
@@ -495,23 +516,16 @@ function openEditor(record, trigger) {
   function invalid(error) {
     if (error.control) {
       if (guided) show(error.step, false);
-      const el = error.control.querySelector("button") || error.control;
-      el.setAttribute("aria-describedby", errorLine.id);
-      el.setAttribute("aria-invalid", "true");
-      validation = true;
       report(error.message);
-      el.focus();
+      validation = describeError(error.control, errorLine);
     } else report(error.message);
   }
   function clearValidation() {
     if (!validation) return;
-    validation = false;
+    validation();
+    validation = undefined;
     errorLine.hidden = !savedFeedback;
     errorLine.textContent = savedFeedback;
-    for (const el of inputs.querySelectorAll('[aria-invalid="true"]')) {
-      el.removeAttribute("aria-invalid");
-      el.removeAttribute("aria-describedby");
-    }
   }
   advance.onclick = () => {
     if (busy) return;
@@ -546,7 +560,13 @@ function openEditor(record, trigger) {
     dirty = form?.dirty() ?? false;
     save.disabled = locked || !dirty || busy;
     reset.disabled = !dirty || busy;
-    $("#changes").textContent = readonly ? t("Read only") : dirty ? t("Unsaved changes") : t("No changes");
+    $("#changes").textContent = readonly
+      ? t("Read only")
+      : uncertain
+        ? t("Awaiting verification")
+        : dirty
+          ? t("Unsaved changes")
+          : t("No changes");
   }
   function build() {
     form = null;
@@ -605,7 +625,13 @@ function openEditor(record, trigger) {
     try {
       if (id) payload.version = record.version;
       const { data } = await request(id ? "/" + id : "", id ? "PATCH" : "POST", payload);
-      if (!recordID(data?.[current.key]) || (id && data[current.key] !== id)) throw Error();
+      if (
+        !recordID(data?.[current.key]) ||
+        !Number.isSafeInteger(data.version) ||
+        data.version < 1 ||
+        (id && (data[current.key] !== id || data.version !== record.version + 1))
+      )
+        throw Error();
       sessionStorage.removeItem(storageKey());
       dirty = false;
       dialog.close();
@@ -616,6 +642,7 @@ function openEditor(record, trigger) {
         locked = [409, 412].includes(error.status);
         report(error.message);
       } else {
+        uncertain = true;
         locked = true;
         report(t("Save outcome unknown. Check with the service owner before submitting another change."));
       }
